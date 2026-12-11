@@ -19,6 +19,7 @@ import {
   selectionToLinkQuery,
   type ConfiguratorCatalogue,
 } from "@/lib/configurator/options";
+import { cn } from "@/lib/utils";
 import { useConfigurator } from "@/stores/configurator";
 import type { SavedConfiguration } from "@/types";
 
@@ -28,30 +29,67 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
 });
 
-const action =
-  "text-gold hover:text-gold-soft flex h-9 items-center gap-2 text-[0.62rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300";
+const actionShape =
+  "flex h-9 items-center gap-2 text-[0.62rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300";
+const action = `text-gold hover:text-gold-soft ${actionShape}`;
+
+/*
+  The lists are drawn on the site's dark pages and on the Configurator's
+  light Summary screen. "tone" picks the colours for each.
+*/
+type Tone = "dark" | "light";
+const TONES = {
+  dark: {
+    line: "border-ivory/10",
+    name: "text-ivory",
+    detail: "text-muted",
+    date: "text-muted/70",
+    action,
+    quiet: "text-silver hover:text-ivory",
+    icon: "text-muted hover:text-gold",
+  },
+  light: {
+    line: "border-black/10",
+    name: "text-ink",
+    detail: "text-ink-soft",
+    date: "text-ink-soft/80",
+    action: `text-gold-deep hover:text-ink ${actionShape}`,
+    quiet: "text-ink-soft hover:text-ink",
+    icon: "text-ink-soft hover:text-ink",
+  },
+} as const;
 
 /** One saved configuration, with its main action and a two-step delete. */
 export function SavedConfigurationRow({
   item,
   detail,
+  tone = "dark",
   children,
 }: {
   item: SavedConfiguration;
   /** What it changes, in one line. */
   detail: string;
+  tone?: Tone;
   /** The main action: "Load" on the car's page, "Open" in the overview. */
   children: ReactNode;
 }) {
   const remove = useConfigurator((state) => state.remove);
   const [confirming, setConfirming] = useState(false);
+  const colours = TONES[tone];
 
   return (
-    <li className="border-ivory/10 flex items-start justify-between gap-5 border-b py-4">
+    <li
+      className={cn(
+        "flex items-start justify-between gap-5 border-b py-4",
+        colours.line,
+      )}
+    >
       <div className="min-w-0">
-        <p className="text-ivory truncate text-sm">{item.name}</p>
-        <p className="text-muted mt-1 text-xs leading-relaxed">{detail}</p>
-        <p className="text-muted/70 mt-1 text-[0.68rem]">
+        <p className={cn("truncate text-sm", colours.name)}>{item.name}</p>
+        <p className={cn("mt-1 text-xs leading-relaxed", colours.detail)}>
+          {detail}
+        </p>
+        <p className={cn("mt-1 text-[0.68rem]", colours.date)}>
           Saved {dateFormat.format(new Date(item.savedAt))}
         </p>
       </div>
@@ -60,14 +98,17 @@ export function SavedConfigurationRow({
           <>
             <button
               type="button"
-              className={action}
+              className={colours.action}
               onClick={() => remove(item.id)}
             >
               Delete
             </button>
             <button
               type="button"
-              className="text-silver hover:text-ivory flex h-9 items-center text-[0.62rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300"
+              className={cn(
+                "flex h-9 items-center text-[0.62rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300",
+                colours.quiet,
+              )}
               onClick={() => setConfirming(false)}
             >
               Keep
@@ -80,7 +121,10 @@ export function SavedConfigurationRow({
               type="button"
               aria-label={`Delete “${item.name}”`}
               title="Delete"
-              className="text-muted hover:text-gold flex size-9 items-center justify-center transition-colors duration-300"
+              className={cn(
+                "flex size-9 items-center justify-center transition-colors duration-300",
+                colours.icon,
+              )}
               onClick={() => setConfirming(true)}
             >
               <Trash2 className="size-4" strokeWidth={1.5} />
@@ -96,10 +140,12 @@ export function SavedConfigurationRow({
 export function SavedForVehicle({
   slug,
   catalogue,
+  tone = "dark",
   onLoad,
 }: {
   slug: string;
   catalogue: ConfiguratorCatalogue;
+  tone?: Tone;
   onLoad: (item: SavedConfiguration) => void;
 }) {
   const saved = useConfigurator((state) => state.saved);
@@ -107,17 +153,22 @@ export function SavedForVehicle({
   if (mine.length === 0) return null;
 
   return (
-    <ul className="border-ivory/10 mt-6 border-t">
+    <ul className={cn("mt-6 border-t", TONES[tone].line)}>
       {mine.map((item) => (
         <SavedConfigurationRow
           key={item.id}
           item={item}
+          tone={tone}
           detail={describeSelection(
             catalogue,
             cleanSelection(catalogue, item.selection).selection,
           )}
         >
-          <button type="button" className={action} onClick={() => onLoad(item)}>
+          <button
+            type="button"
+            className={TONES[tone].action}
+            onClick={() => onLoad(item)}
+          >
             Load
           </button>
         </SavedConfigurationRow>

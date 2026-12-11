@@ -91,7 +91,8 @@ export type ConfiguratorCatalogue = {
 /* ---------- The palette ---------- */
 
 type Colour = { id: string; label: string; hex: string };
-type Finish = Colour & { look: SurfaceLook };
+/** A colour that also changes the surface. `description` says how, in a few words. */
+type Finish = Colour & { look: SurfaceLook; description: string };
 
 const PAINT_COLOURS: Colour[] = [
   { id: "obsidian-black", label: "Obsidian Black", hex: "#0b0b0d" },
@@ -155,36 +156,42 @@ const WHEEL_FINISHES: Finish[] = [
     id: "bright-silver",
     label: "Bright Silver",
     hex: "#c9ccd1",
+    description: "Polished bright metal",
     look: { metalness: 1, roughness: 0.24 },
   },
   {
     id: "gunmetal",
     label: "Gunmetal",
     hex: "#4a4d52",
+    description: "Dark satin metal",
     look: { metalness: 1, roughness: 0.3 },
   },
   {
     id: "gloss-black",
     label: "Gloss Black",
     hex: "#0c0c0e",
+    description: "Black with a mirror shine",
     look: { metalness: 0.6, roughness: 0.22 },
   },
   {
     id: "satin-black",
     label: "Satin Black",
     hex: "#131315",
+    description: "Black with a soft, low sheen",
     look: { metalness: 0.4, roughness: 0.62 },
   },
   {
     id: "bronze",
     label: "Bronze",
     hex: "#8a6a3c",
+    description: "Warm satin metal",
     look: { metalness: 1, roughness: 0.34 },
   },
   {
     id: "champagne-gold",
     label: "Champagne Gold",
     hex: "#b89a5e",
+    description: "Pale gold satin metal",
     look: { metalness: 1, roughness: 0.3 },
   },
 ];
@@ -250,7 +257,7 @@ function colourOption(input: {
   label: string;
   materials: string[];
   original: OriginalColour;
-  palette: (Colour & { look?: SurfaceLook })[];
+  palette: (Colour & { look?: SurfaceLook; description?: string })[];
   note?: string;
 }): ConfigOption {
   return {
@@ -273,6 +280,7 @@ function colourOption(input: {
           id: colour.id,
           label: colour.label,
           swatch: colour.hex,
+          description: colour.description,
           original: false,
           look: { color: colour.hex, ...colour.look },
         })),

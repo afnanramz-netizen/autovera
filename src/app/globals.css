@@ -22,6 +22,26 @@
 
   --tracking-luxe: 0.28em;
   --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /*
+    The Configurator's studio. A deeper, neutral black for the room, and a
+    warm paper with dark ink for its light Summary screen. Gold stays the
+    accent; "gold-deep" is the same gold, dark enough to read on paper.
+  */
+  --color-studio: #08090a;
+  --color-studio-surface: #121416;
+  --color-studio-raised: #1a1d20;
+  --color-studio-dim: #a4a4a2;
+  --color-paper: #f0eeeb;
+  --color-paper-raised: #f8f6f3;
+  --color-ink: #222222;
+  --color-ink-soft: #6a6864;
+  --color-gold-deep: #80622a;
+
+  /* The studio's easing curves (see src/lib/configurator/transitions.ts). */
+  --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 html {
@@ -79,4 +99,35 @@ body {
 html[data-explorer-expanded] .page-fade {
   position: relative;
   z-index: 60;
+}
+
+/*
+  The Configurator's studio, on its light Summary screen: the gold focus
+  outline would be hard to see on paper, so it is drawn in ink there.
+*/
+[data-studio-tone="light"] :focus-visible {
+  outline-color: var(--color-ink);
+}
+
+/* Option cards and panels arriving in the studio. */
+@keyframes studio-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.studio-rise {
+  animation: studio-rise 0.45s var(--ease-out-cubic) both;
+  animation-delay: calc(var(--studio-order, 0) * 55ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-rise {
+    animation: none;
+  }
 }

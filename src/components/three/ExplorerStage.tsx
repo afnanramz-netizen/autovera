@@ -12,7 +12,8 @@
   - This file loads the model and draws it.
   - src/lib/three/explorer-rig.ts decides where the camera is.
   - src/lib/three/appearance.ts changes colours and finishes, when the
-    Configurator asks for it.
+    Configurator asks for it. In the Configurator's studio it also sweeps
+    the new look over the car and spins the wheels (src/lib/three/reveal.ts).
   - src/components/explorer/VehicleExplorer.tsx is the page around it: the
     buttons, the loading bar and the error message.
 */
@@ -21,6 +22,7 @@ import { ContactShadows, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { Suspense, useCallback, useEffect, useMemo } from "react";
 import { CanvasTexture } from "three";
+import type { Vector3 } from "three";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { usePixelRatioLimit } from "@/hooks/usePixelRatioLimit";
@@ -78,7 +80,7 @@ export function ExplorerStage(props: ExplorerStageProps) {
           powerPreference: "high-performance",
         }}
       >
-        <StudioLighting />
+        <StudioLighting look={props.studio ? "studio" : "classic"} />
         <GraphicsWatch onLost={handleError} />
         <Suspense fallback={null}>
           <Scene {...props} />
@@ -96,6 +98,7 @@ function Scene({
   interiorViews,
   covered,
   appearance = AS_MODELLED,
+  studio,
   reducedMotion,
   onProgress,
   onReady,
@@ -133,6 +136,7 @@ function Scene({
   const width = useThree((state) => state.size.width);
   const height = useThree((state) => state.size.height);
 
+  const inStudio = studio !== undefined;
   const rig = useMemo(
     () =>
       createExplorerRig({
@@ -141,8 +145,9 @@ function Scene({
         interiorViews,
         onViewChange,
         onInteract,
+        studio: inStudio,
       }),
-    [getState, model, interiorViews, onViewChange, onInteract],
+    [getState, model, interiorViews, onViewChange, onInteract, inStudio],
   );
 
   useEffect(() => {
@@ -150,9 +155,11 @@ function Scene({
   }, [rig, reducedMotion]);
 
   // Declared before "begin" below, so the very first view is framed with it.
+  const coveredLeft = covered.left ?? 0;
+  const coveredRight = covered.right ?? 0;
   useEffect(() => {
-    rig.setCovered(covered.top, covered.bottom);
-  }, [rig, covered.top, covered.bottom]);
+    rig.setCovered(covered.top, covered.bottom, coveredLeft, coveredRight);
+  }, [rig, covered.top, covered.bottom, coveredLeft, coveredRight]);
 
   // Start once the orbit controls below have registered themselves.
   useEffect(() => {
@@ -171,10 +178,31 @@ function Scene({
     exactly as the file has it.
   */
   const look = useMemo(
-    () => createAppearance(model, () => getState().invalidate()),
-    [model, getState],
+    () =>
+      createAppearance(
+        model,
+        () => getState().invalidate(),
+        // The studio's sweeps start in the middle of the picture, so they
+        // need to know where the camera is and what it looks at.
+        inStudio
+          ? () => {
+              const { camera, controls } = getState();
+              const orbit = controls as unknown as { target: Vector3 } | null;
+              return {
+                position: camera.position,
+                target: orbit?.target ?? camera.position,
+              };
+            }
+          : undefined,
+      ),
+    [model, getState, inStudio],
   );
   useEffect(() => () => look.restore(), [look]);
+  // Declared before the look is first set, so the parts are ready for it.
+  const studioMaterials = studio?.materials;
+  useEffect(() => {
+    if (studioMaterials) look.prepare(studioMaterials);
+  }, [look, studioMaterials]);
   useEffect(() => {
     look.set(appearance, { animate: !reducedMotion });
   }, [look, appearance, reducedMotion]);
@@ -192,8 +220,12 @@ function Scene({
     const host = window as unknown as {
       __explorerDrawTime?: (frames?: number) => number;
       __explorerLook?: typeof look.report;
+      __explorerEffects?: typeof look.effects;
+      __explorerHoldSpin?: typeof look.holdSpin;
     };
     host.__explorerLook = look.report;
+    host.__explorerEffects = look.effects;
+    host.__explorerHoldSpin = look.holdSpin;
     host.__explorerDrawTime = (frames = 30) => {
       const { gl, scene, camera } = getState();
       const context = gl.getContext();
@@ -220,6 +252,8 @@ function Scene({
     return () => {
       delete host.__explorerDrawTime;
       delete host.__explorerLook;
+      delete host.__explorerEffects;
+      delete host.__explorerHoldSpin;
     };
   }, [getState, look]);
 
@@ -228,15 +262,40 @@ function Scene({
       <primitive object={model} />
       <ShowroomFloor />
       {/* A soft shadow under the car, drawn once because the car is still. */}
-      <ContactShadows
-        frames={1}
-        position={[0, 0.001, 0]}
-        scale={9}
-        far={1.6}
-        blur={2.4}
-        opacity={0.75}
-        resolution={512}
-      />
+      {inStudio ? (
+        <>
+          {/* The studio: a wide, soft shadow, and a darker one where the
+              tyres meet the floor. Together they sit the car on the ground. */}
+          <ContactShadows
+            frames={1}
+            position={[0, 0.001, 0]}
+            scale={11}
+            far={1.7}
+            blur={3}
+            opacity={0.62}
+            resolution={512}
+          />
+          <ContactShadows
+            frames={1}
+            position={[0, 0.002, 0]}
+            scale={8}
+            far={0.42}
+            blur={0.85}
+            opacity={0.6}
+            resolution={512}
+          />
+        </>
+      ) : (
+        <ContactShadows
+          frames={1}
+          position={[0, 0.001, 0]}
+          scale={9}
+          far={1.6}
+          blur={2.4}
+          opacity={0.75}
+          resolution={512}
+        />
+      )}
       {/*
         Dragging to rotate. Zooming and moving sideways are switched off
         here: the rig does the zooming itself, so that it can be eased and

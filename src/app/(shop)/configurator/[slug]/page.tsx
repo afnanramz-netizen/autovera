@@ -5,6 +5,7 @@ import { VehicleConfigurator } from "@/components/configurator/VehicleConfigurat
 import { ExplorerDetails } from "@/components/explorer/ExplorerDetails";
 import { ExplorerUnavailable } from "@/components/explorer/ExplorerUnavailable";
 import { buildCatalogue, categorySummary } from "@/lib/configurator/options";
+import { formatNumber } from "@/lib/format";
 import {
   getConfiguratorModel,
   getConfiguratorVehicles,
@@ -24,6 +25,10 @@ import {
   What can be changed is decided by the vehicle data alone
   (src/lib/data/vehicle-models.ts): this page turns a model's record into a
   list of options (buildCatalogue) and hands it to the Configurator.
+
+  The Configurator is a studio that fills the screen and has its own
+  header. The site's navigation bar and footer step aside for it (see
+  OutsideStudio in the layout). The "cannot be configured" page keeps them.
 */
 
 export function generateStaticParams() {
@@ -85,47 +90,76 @@ async function Content({
   const hasBrakes = model.customization.caliperColor.support !== "unsupported";
 
   return (
-    <>
-      <VehicleConfigurator
-        // A fresh Configurator for each car, so nothing carries over.
-        key={vehicle.slug}
-        slug={vehicle.slug}
-        catalogue={catalogue}
-        viewer={{
-          name: model.name,
-          path: model.path,
-          fileBytes: model.fileBytes,
-          interiorViews: model.interiorViews,
-          difference: model.differenceFromListing,
-          identity: model.matchesListing
-            ? null
-            : { shown: model.label, listed: vehicle.model },
-          wheelLabel: hasBrakes ? "Wheel & brake" : "Wheel",
-          credit: {
-            title: model.credit.title,
-            author: model.credit.author,
-            license: model.credit.license,
+    <VehicleConfigurator
+      // A fresh Configurator for each car, so nothing carries over.
+      key={vehicle.slug}
+      slug={vehicle.slug}
+      catalogue={catalogue}
+      viewer={{
+        name: model.name,
+        path: model.path,
+        fileBytes: model.fileBytes,
+        interiorViews: model.interiorViews,
+        differs: !model.matchesListing,
+        wheelLabel: hasBrakes ? "Wheel & brake" : "Wheel",
+        credit: {
+          title: model.credit.title,
+          author: model.credit.author,
+          license: model.credit.license,
+        },
+      }}
+      // The listing's own figures. They are demonstration data, and the
+      // Summary step labels them as such.
+      listing={{
+        name: vehicleName(vehicle),
+        href: `/inventory/${vehicle.slug}`,
+        price: vehicle.price,
+        figures: [
+          { label: "Power", value: `${formatNumber(vehicle.powerHp)} hp` },
+          ...(vehicle.torqueNm
+            ? [
+                {
+                  label: "Torque",
+                  value: `${formatNumber(vehicle.torqueNm)} Nm`,
+                },
+              ]
+            : []),
+          {
+            label: "0–100 km/h",
+            value: `${vehicle.zeroToHundred.toFixed(1)} s`,
           },
-          listing: {
-            name: vehicleName(vehicle),
-            href: `/inventory/${vehicle.slug}`,
+          {
+            label: "Top speed",
+            value: `${formatNumber(vehicle.topSpeedKmh)} km/h`,
           },
-        }}
-      />
-      <ExplorerDetails
-        vehicle={vehicle}
-        model={model}
-        others={configurable.filter((other) => other.slug !== vehicle.slug)}
-        page="configurator"
-        crossLink={
-          getExplorerModel(vehicle)
-            ? {
-                label: "Open the 3D Explorer",
-                href: `/inventory/${vehicle.slug}/explore`,
-              }
-            : undefined
-        }
-      />
-    </>
+          { label: "Engine", value: vehicle.engine },
+        ],
+        note:
+          (vehicle.specsVerified
+            ? "Figures checked against the manufacturer's published data."
+            : "Demonstration specifications, not verified against the manufacturer's data.") +
+          (model.matchesListing
+            ? ""
+            : ` They describe the listed ${vehicle.model}, not the ${model.label} shown in 3D.`),
+      }}
+      // The studio fills the screen, so the details that used to sit under
+      // it open in a layer of their own (see DetailsDrawer).
+      details={
+        <ExplorerDetails
+          vehicle={vehicle}
+          model={model}
+          others={configurable.filter((other) => other.slug !== vehicle.slug)}
+          page="configurator"
+          crossLink={
+            getExplorerModel(vehicle)
+              ? {
+                  label: "Open the 3D Explorer",
+                  href: `/inventory/${vehicle.slug}/explore`,
+                }
+              : undefined
+          }
+        />
+      }
+    />
   );
 }
