@@ -10,6 +10,7 @@ import { Logo } from "@/components/layout/Logo";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { mainNav } from "@/lib/constants";
+import { useAccount } from "@/stores/account";
 import { useWishlist } from "@/stores/wishlist";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +33,11 @@ export function Navbar() {
   // Number of saved vehicles, shown once the browser has loaded the wishlist.
   const wishlistReady = useHydrated(useWishlist);
   const wishlistCount = useWishlist((state) => state.ids.length);
+
+  // "Account" for a signed-in visitor, "Login" for everyone else. This only
+  // chooses a label: the account page checks the visitor itself.
+  const signedIn = useAccount((state) => state.status === "signed-in");
+  const accountHref = signedIn ? "/account" : "/login";
 
   return (
     <header
@@ -97,11 +103,17 @@ export function Navbar() {
             )}
           </Link>
           <Link
-            href="/login"
-            className="tracking-luxe text-silver hover:text-gold hidden items-center gap-2.5 text-[0.7rem] font-medium uppercase transition-colors sm:flex"
+            href={accountHref}
+            aria-current={pathname === "/account" ? "page" : undefined}
+            className={cn(
+              "tracking-luxe hidden items-center gap-2.5 text-[0.7rem] font-medium uppercase transition-colors sm:flex",
+              pathname === "/account"
+                ? "text-gold"
+                : "text-silver hover:text-gold",
+            )}
           >
             <User className="size-4" strokeWidth={1.4} />
-            Login
+            {signedIn ? "Account" : "Login"}
           </Link>
           <Button
             href="/test-drive"
@@ -164,12 +176,12 @@ export function Navbar() {
                 Book a Viewing
               </Button>
               <Button
-                href="/login"
+                href={accountHref}
                 variant="outline"
                 size="lg"
                 onClick={() => setOpen(false)}
               >
-                Login / Account
+                {signedIn ? "Your Account" : "Login / Create Account"}
               </Button>
             </div>
           </motion.nav>

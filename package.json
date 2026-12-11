@@ -9,7 +9,13 @@
     "lint": "eslint",
     "models:inspect": "node scripts/models/inspect.mjs",
     "models:draco": "node scripts/models/copy-draco.mjs",
-    "models:check": "node scripts/models/check.mjs"
+    "models:check": "node scripts/models/check.mjs",
+    "check:forms": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/checks/validation.mjs",
+    "db:seed:build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/db/build-seed.mjs",
+    "db:bundle": "node scripts/db/build-setup.mjs",
+    "db:build": "npm run db:seed:build && npm run db:bundle",
+    "db:test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/db/test.mjs",
+    "db:probe": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/db/probe-live.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -34,6 +40,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",

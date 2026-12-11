@@ -2,11 +2,11 @@
 
 /*
   Step 04, Summary: everything chosen for the car on one light page, and
-  what can be done with it. Save it (in this browser), load a saved one, or
-  share a link.
+  what can be done with it. Save it, load a saved one, or share a link.
 
-  Nothing here reaches a server. A saved configuration stays on this
-  device, and a share link simply carries the choices in the web address.
+  A saved configuration goes to the visitor's account when they are signed
+  in, and stays in this browser when they are not. The page says which. A
+  share link simply carries the choices in the web address.
 
   Honesty rules for this page:
   - Every card shows a real choice from this car's own options. A step the
@@ -121,7 +121,10 @@ export function SummaryStep({
   ref?: Ref<SummaryHandle>;
 }) {
   const save = useConfigurator((state) => state.save);
-  const savedCount = useConfigurator((state) => state.saved.length);
+  const saved = useConfigurator((state) => state.saved);
+  // True when saved configurations are kept with a signed-in account.
+  const inAccount = useConfigurator((state) => state.savedOwner !== null);
+  const [saving, setSaving] = useState(false);
 
   const linkField = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState("");
@@ -141,19 +144,44 @@ export function SummaryStep({
   );
   const link = `${origin}/configurator/${slug}?${selectionToLinkQuery(catalogue, selection)}`;
 
-  function saveNow() {
+  /** "Configuration 3": the first number this car has not used yet. */
+  function freeName() {
+    const used = new Set(
+      saved
+        .filter((item) => item.vehicleSlug === slug)
+        .map((item) => item.name.toLowerCase()),
+    );
+    let number = 1;
+    while (used.has(`configuration ${number}`)) number += 1;
+    return `Configuration ${number}`;
+  }
+
+  async function saveNow() {
+    if (saving) return;
     const given = title.trim().slice(0, NAME_LENGTH);
-    const finalName = given || `Configuration ${savedCount + 1}`;
-    save(slug, finalName, selection);
+    const finalName = given || freeName();
+    setSaving(true);
+    setSaveNote(null);
+    const outcome = await save(slug, finalName, selection);
+    setSaving(false);
+    // Only say "saved" once it is true.
+    if (!outcome.ok) {
+      setSaveNote(`Not saved. ${outcome.message}`);
+      return;
+    }
     setTitle("");
-    setSaveNote(`Saved as “${finalName}” on this device.`);
+    setSaveNote(
+      outcome.where === "account"
+        ? `Saved as “${finalName}” to your account.`
+        : `Saved as “${finalName}” on this device.`,
+    );
     onSaved();
   }
-  useImperativeHandle(ref, () => ({ save: saveNow }));
+  useImperativeHandle(ref, () => ({ save: () => void saveNow() }));
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    saveNow();
+    void saveNow();
   }
 
   async function copyLink() {
@@ -379,8 +407,8 @@ export function SummaryStep({
             onChange={(event) => setTitle(event.target.value)}
             className={field}
           />
-          <button type="submit" className={solidButton}>
-            Save
+          <button type="submit" disabled={saving} className={solidButton}>
+            {saving ? "Saving" : "Save"}
           </button>
         </form>
         <p
@@ -393,10 +421,25 @@ export function SummaryStep({
           {saveNote}
         </p>
         <p className={cn(small, "mt-3")}>
-          Saved in this browser, on this device only. AUTOVÉRA has no customer
-          accounts yet, so nothing is uploaded or synced to other devices.
-          Clearing the browser&apos;s data removes it. Up to{" "}
-          {MAX_SAVED_CONFIGURATIONS} are kept.
+          {inAccount ? (
+            <>
+              Saved with your AUTOVÉRA account, so it is there wherever you sign
+              in. An account holds up to 50.
+            </>
+          ) : (
+            <>
+              Saved in this browser, on this device only. Clearing the
+              browser&apos;s data removes it. Up to {MAX_SAVED_CONFIGURATIONS}{" "}
+              are kept.{" "}
+              <Link
+                href={`/login?next=${encodeURIComponent(`/configurator/${slug}`)}`}
+                className="text-gold-deep hover:text-ink underline underline-offset-2"
+              >
+                Sign in
+              </Link>{" "}
+              to keep your configurations with your account instead.
+            </>
+          )}
         </p>
         <SavedForVehicle
           slug={slug}

@@ -3,7 +3,9 @@ import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { OutsideStudio } from "@/components/layout/OutsideStudio";
+import { AccountSync } from "@/components/providers/AccountSync";
 import { ClientEffects } from "@/components/providers/ClientEffects";
+import { NoticeBar } from "@/components/ui/NoticeBar";
 import { Preloader } from "@/components/ui/Preloader";
 import { CompareTray } from "@/components/vehicles/CompareTray";
 import { siteConfig } from "@/lib/constants";
@@ -44,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </noscript>
         <Preloader />
         <ClientEffects />
+        <AccountSync />
         {/* The Configurator's studio has its own header and fills the
             screen: the site's bar, footer and comparison bar step aside. */}
         <OutsideStudio>
@@ -56,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <OutsideStudio>
           <CompareTray />
         </OutsideStudio>
+        <NoticeBar />
       </body>
     </html>
   );
