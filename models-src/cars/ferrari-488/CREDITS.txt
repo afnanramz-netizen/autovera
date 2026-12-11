@@ -1,0 +1,64 @@
+FERRARI 488 GTB - 3D MODEL CREDITS
+==================================
+
+File:      ferrari-488-gtb.glb
+
+Source model
+------------
+Title:     "Ferrari 488GTB 2015"
+Author:    Jayakrishnan Marath  (https://sketchfab.com/jayhystic22)
+Source:    https://sketchfab.com/3d-models/ferrari-488gtb-2015-f523b51c1c4a4a8d8b04773aa54efde9
+Licence:   CC BY 4.0  (https://creativecommons.org/licenses/by/4.0/)
+           Author must be credited. Commercial use is allowed.
+
+Credit line to show on the website wherever the model appears:
+
+  This work is based on "Ferrari 488GTB 2015"
+  (https://sketchfab.com/3d-models/ferrari-488gtb-2015-f523b51c1c4a4a8d8b04773aa54efde9)
+  by Jayakrishnan Marath (https://sketchfab.com/jayhystic22)
+  licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for AUTOVERA.
+
+About the origin
+----------------
+The author describes the model as "crafted in Maya" with textures from Substance, and links a personal
+ArtStation portfolio. The materials carry hand-given names and the Sketchfab page has the author's
+own annotations. That is the author's statement; it has not been independently verified.
+
+Changes made for AUTOVERA (11 Dec 2026)
+---------------------------------------
+- All 76 original textures removed. 23 of the 25 colour textures were plain or near-plain
+  single-colour fills, so each surface now uses that same colour as a plain material. Lost with the
+  textures: the carbon-fibre weave and the fine tyre and brake surface detail (these were bump
+  textures), the horse picture on the wheel centre caps (now plain yellow), the small red emblem on
+  the nose (now plain red) and any faint marks on the yellow calipers.
+- Paint colour changed from the author's very dark maroon to a deeper red that reads as red on screen.
+- Windows changed from a black mirror to opaque dark glass.
+- 63 unnamed objects regrouped into 19 named parts, one per material (28 original materials -> 19).
+- One headlight's light elements used a different material from the other; both now use lamp_white.
+- Triangle count reduced from 1,460,376 to 579,382. Tyre tread, wheels, brakes, exhaust and small
+  trim were simplified the most; the painted body was reduced by 15%.
+- Surface normals recalculated, duplicate points merged.
+- Scaled to real size from the wheelbase (2.650 m): 4.621 m long, 1.97 m wide at the body
+  (2.25 m with mirrors), 1.24 m high including the wing. Centred, tyres on the ground.
+- Geometry compressed with Draco. 79.5 MB download -> 2.04 MB .glb.
+
+Notes for the website (three.js)
+--------------------------------
+- Needs the Draco decoder (same as the other cars). No textures.
+- Front of the car faces +Z.
+- Materials: paint, carbon, trim_gloss, grille, black, wheel_rim, metal_dark, brake_disc, caliper,
+  tyre, lamp_chrome, lamp_white, lamp_glass, window_glass, lamp_red, badge, wheel_logo, mirror,
+  accent_red.
+- Good candidates for a configurator: paint, caliper, wheel_rim, carbon.
+- EXTERIOR ONLY. There is no interior: the windows are opaque dark glass.
+  Do not offer an interior view for this car.
+- Doors, bonnet and engine cover are NOT separate parts, so they cannot open. Wheels do not spin.
+- This is NOT a stock 488 GTB. It has a carbon bonnet, a fixed rear wing, a front splitter and side
+  skirts (the author's material for these parts is named "Zacoe", an aftermarket body-kit maker).
+  Label it honestly, for example "488 GTB with aftermarket body kit".
+
+Trademark note
+--------------
+"Ferrari", "488 GTB" and the prancing horse are trademarks of Ferrari S.p.A. The model carries a
+prancing-horse badge and Ferrari lettering at the rear. AUTOVERA is a demo project and is not
+affiliated with or endorsed by Ferrari.

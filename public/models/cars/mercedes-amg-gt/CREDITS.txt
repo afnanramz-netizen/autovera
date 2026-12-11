@@ -1,0 +1,62 @@
+MERCEDES-AMG GT R - 3D MODEL CREDITS
+====================================
+
+File:      mercedes-amg-gt-r.glb
+
+Source model
+------------
+Title:     "AMG Merc GT"
+Author:    KrystofKlestil  (https://sketchfab.com/KrystofKlestil)
+Source:    https://sketchfab.com/3d-models/amg-merc-gt-a100d545462848549dfb707764e697a4
+Licence:   CC BY 4.0  (https://creativecommons.org/licenses/by/4.0/)
+           Author must be credited. Commercial use is allowed.
+
+Credit line to show on the website wherever the model appears:
+
+  This work is based on "AMG Merc GT"
+  (https://sketchfab.com/3d-models/amg-merc-gt-a100d545462848549dfb707764e697a4)
+  by KrystofKlestil (https://sketchfab.com/KrystofKlestil)
+  licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for AUTOVERA.
+
+About the origin
+----------------
+The author gave no description. Signs that it is their own work: Sketchfab marks it "Uploaded with
+Blender" (April 2018), the parts carry Blender's default shape names (Cube, Plane, Cylinder, Circle),
+the materials have hand-given names, and there are no textures. This is indirect evidence, not a
+statement from the author; it has not been independently verified.
+
+Changes made for AUTOVERA (11 Dec 2026)
+---------------------------------------
+- Showroom floor and backdrop planes removed.
+- The front-left tyre and rim barrel arrived lying flat in the download. They were replaced with
+  mirror copies of the front-right ones.
+- Front wheels lowered by about 1 cm so all four tyres touch the ground.
+- 59 unnamed objects regrouped into 11 named parts, one per material.
+- The author's 7 materials re-created as 11 plain colour materials. Paint, trim, tyre and metal keep
+  the author's values. Headlight covers were made light chrome and tail-light covers red with a
+  light glow (the author had both as black glass).
+- Surface normals recalculated, duplicate points merged.
+- Rotated so the front faces forward, scaled to real size: 4.551 m long, 1.98 m wide, 1.30 m high.
+  Centred, tyres on the ground.
+- Geometry compressed with Draco. 6.2 MB download -> 1.17 MB .glb, 521,304 triangles.
+
+Notes for the website (three.js)
+--------------------------------
+- Needs the Draco decoder (same as the other cars). No textures.
+- Front of the car faces +Z.
+- Materials: paint, trim_dark, grille, black, metal_dark, wheel_rim, tyre, window_glass, lamp_lens,
+  lamp_red, badge.
+- Good candidates for a configurator: paint, wheel_rim.
+- EXTERIOR ONLY. There is no interior: the cabin is empty, so the windows are opaque dark glass.
+  Do not offer an interior view for this car.
+- Headlights and tail lights are covers only, with nothing modelled behind them.
+- No brake discs or calipers behind the wheel spokes.
+- Doors, bonnet and boot are NOT separate parts, so they cannot open. Wheels do not spin.
+- The shape is the AMG GT R (wide grille with vertical bars, fixed rear wing). The author's title
+  only says "AMG Merc GT". Label it honestly.
+
+Trademark note
+--------------
+"Mercedes-Benz", "Mercedes-AMG" and the three-pointed star are trademarks of Mercedes-Benz Group AG.
+The model carries a star badge. AUTOVERA is a demo project and is not affiliated with or endorsed by
+Mercedes-Benz.
