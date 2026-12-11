@@ -11,6 +11,8 @@
   What goes where:
   - This file loads the model and draws it.
   - src/lib/three/explorer-rig.ts decides where the camera is.
+  - src/lib/three/appearance.ts changes colours and finishes, when the
+    Configurator asks for it.
   - src/components/explorer/VehicleExplorer.tsx is the page around it: the
     buttons, the loading bar and the error message.
 */
@@ -22,7 +24,8 @@ import { CanvasTexture } from "three";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { usePixelRatioLimit } from "@/hooks/usePixelRatioLimit";
-import type { ExplorerStageProps } from "@/lib/explorer/views";
+import type { ExplorerStageProps, ModelAppearance } from "@/lib/explorer/views";
+import { createAppearance } from "@/lib/three/appearance";
 import { DRACO_DECODER_PATH } from "@/lib/three/config";
 import { createExplorerRig, EXTERIOR_FOV } from "@/lib/three/explorer-rig";
 import { ModelErrorBoundary } from "./ModelErrorBoundary";
@@ -37,6 +40,9 @@ function withDraco(loader: GLTFLoader) {
   dracoLoader ??= new DRACOLoader().setDecoderPath(DRACO_DECODER_PATH);
   loader.setDRACOLoader(dracoLoader);
 }
+
+/** The look of a car nobody has changed: exactly as in its file. */
+const AS_MODELLED: ModelAppearance = {};
 
 export function ExplorerStage(props: ExplorerStageProps) {
   const { path, onError } = props;
@@ -89,6 +95,7 @@ function Scene({
   fileBytes,
   interiorViews,
   covered,
+  appearance = AS_MODELLED,
   reducedMotion,
   onProgress,
   onReady,
@@ -97,9 +104,28 @@ function Scene({
 }: ExplorerStageProps) {
   // Downloads the file and unpacks it. While that happens React shows the
   // Suspense fallback above; if it fails, the error boundary takes over.
-  const { scene: model } = useLoader(GLTFLoader, path, withDraco, (event) =>
+  const { scene: loaded } = useLoader(GLTFLoader, path, withDraco, (event) =>
     onProgress(Math.min(1, event.loaded / fileBytes)),
   );
+
+  /*
+    This view gets its own copy of the car's parts.
+
+    The loaded file is kept in memory and shared by every 3D page. Next.js
+    also keeps the page a visitor just left alive, hidden, for the Back
+    button, and a hidden 3D view switches its objects off. Two pages sharing
+    one set of objects (a car's Configurator and its Explorer) would
+    therefore switch the car off for each other. The copy is cheap: it only
+    repeats the list of parts, and still shares the heavy data (the shapes,
+    the materials and the textures).
+  */
+  const model = useMemo(() => {
+    const copy = loaded.clone(true);
+    // The shared original may itself be switched off at this moment, by a
+    // hidden page that draws it directly (the development test bench).
+    copy.visible = true;
+    return copy;
+  }, [loaded]);
 
   const getState = useThree((state) => state.get);
   const canvas = useThree((state) => state.gl.domElement);
@@ -139,15 +165,35 @@ function Scene({
     rig.resize();
   }, [rig, width, height]);
 
-  useFrame((_, delta) => rig.frame(delta));
+  /*
+    Colours and finishes. The loaded model is kept in memory and shared with
+    the other 3D pages, so when this page is left every material is put back
+    exactly as the file has it.
+  */
+  const look = useMemo(
+    () => createAppearance(model, () => getState().invalidate()),
+    [model, getState],
+  );
+  useEffect(() => () => look.restore(), [look]);
+  useEffect(() => {
+    look.set(appearance, { animate: !reducedMotion });
+  }, [look, appearance, reducedMotion]);
+
+  useFrame((_, delta) => {
+    rig.frame(delta);
+    look.frame(delta);
+  });
 
   // While developing only: `__explorerDrawTime()` in the browser console
-  // reports how many milliseconds one picture of the car takes to draw.
+  // reports how many milliseconds one picture of the car takes to draw, and
+  // `__explorerLook()` lists the materials the Configurator has changed.
   useEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
     const host = window as unknown as {
       __explorerDrawTime?: (frames?: number) => number;
+      __explorerLook?: typeof look.report;
     };
+    host.__explorerLook = look.report;
     host.__explorerDrawTime = (frames = 30) => {
       const { gl, scene, camera } = getState();
       const context = gl.getContext();
@@ -173,8 +219,9 @@ function Scene({
     };
     return () => {
       delete host.__explorerDrawTime;
+      delete host.__explorerLook;
     };
-  }, [getState]);
+  }, [getState, look]);
 
   return (
     <>

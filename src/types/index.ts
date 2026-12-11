@@ -47,15 +47,23 @@ export type CustomizationOption = {
   materials: string[];
   /** Plain-language reason or limit. */
   note: string;
+  /**
+   * Something the visitor should know while choosing, shown beside the
+   * option in the Configurator. Leave out when there is nothing to add.
+   */
+  visitorNote?: string;
 };
 
-/** The options a future configurator may offer for one model. */
+/** The options the 3D Configurator may offer for one model. */
 export type ModelCustomization = {
   /** Changing the colour of the body paint. */
   paintColor: CustomizationOption;
   /** Switching the paint between gloss, metallic and matte. */
   paintFinish: CustomizationOption;
-  /** Changing the wheels: their colour, and swapping the wheel design. */
+  /**
+   * Changing the wheels: their colour, and swapping the wheel design.
+   * `materials` lists only the parts that are safe to recolour.
+   */
   wheels: CustomizationOption;
   caliperColor: CustomizationOption;
   interiorColor: CustomizationOption;
@@ -88,6 +96,57 @@ export type ModelDimensions = {
   length: number;
   width: number;
   height: number;
+};
+
+/* ---------- 3D Configurator (built in Phase 6) ---------- */
+
+export type PaintFinishId = "gloss" | "metallic" | "matte";
+
+/** A colour exactly as the model file has it, with a name for visitors. */
+export type OriginalColour = {
+  label: string;
+  /** "#rrggbb". Checked against the model file by `npm run models:check`. */
+  hex: string;
+};
+
+/**
+ * How the model looks as it comes out of its file. The Configurator starts
+ * from this, and "Reset" returns to it.
+ */
+export type ModelOriginals = {
+  /** `finish` says which of the three paint finishes the model's own paint is. */
+  paint: OriginalColour & { finish: PaintFinishId };
+  wheels: OriginalColour;
+  /** Null when the model has no brake calipers. */
+  calipers: OriginalColour | null;
+  /** Null when the model has no interior. */
+  interior: {
+    /** The seats. Their material is named in `customization.interiorColor`. */
+    seats: OriginalColour;
+    /** Dashboard, centre console, steering wheel and door panels. */
+    cabin: OriginalColour & { material: string };
+  } | null;
+};
+
+/**
+ * What a visitor chose in the Configurator: option name → choice name, for
+ * example { paint: "midnight-blue", finish: "matte" }. Options left as the
+ * model came are not listed.
+ */
+export type ConfigSelection = Record<string, string>;
+
+/**
+ * A configuration the visitor saved. For now these live in the browser only
+ * (see src/stores/configurator.ts). The shape mirrors the table planned for
+ * Supabase, which will add the owner's user id.
+ */
+export type SavedConfiguration = {
+  id: string;
+  vehicleSlug: string;
+  name: string;
+  selection: ConfigSelection;
+  /** When it was saved, as an ISO date-time. */
+  savedAt: string;
 };
 
 type Point3 = [x: number, y: number, z: number];
@@ -139,7 +198,7 @@ export type VehicleModel3d = {
   testedOn: string | null;
   /** True when the tested model is suitable for the 3D Explorer. */
   explorerAvailable: boolean;
-  /** True when the tested model has at least one option a configurator can change. */
+  /** True when the tested model has at least one option the Configurator can change. */
   configuratorAvailable: boolean;
   /** False for exterior-only models: never offer an interior view for those. */
   hasInterior: boolean;
@@ -156,6 +215,8 @@ export type VehicleModel3d = {
    */
   interiorViews: InteriorView[];
   customization: ModelCustomization;
+  /** The model's own colours: where the Configurator starts and resets to. */
+  originals: ModelOriginals;
   /** The licence requires this credit wherever the model is shown. */
   credit: ModelCredit;
   /** Honest limits of this model, in plain language, for the people who build the site. */

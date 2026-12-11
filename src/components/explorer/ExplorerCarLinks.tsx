@@ -1,20 +1,25 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { buildCatalogue, categorySummary } from "@/lib/configurator/options";
 import { vehicleName } from "@/lib/data/vehicles";
 import { cn } from "@/lib/utils";
 import type { Vehicle } from "@/types";
 
 /**
- * Links to the cars that can be opened in the 3D Explorer.
+ * Links to the cars that have a 3D model: to their 3D Explorer, or to their
+ * Configurator.
  *
  * Each link is named after what the 3D model really shows, with the listing
  * it belongs to underneath, so nobody expects a car the model is not.
  */
 export function ExplorerCarLinks({
   vehicles,
+  to = "explorer",
   className,
 }: {
   vehicles: Vehicle[];
+  /** Which 3D page the links open. */
+  to?: "explorer" | "configurator";
   className?: string;
 }) {
   return (
@@ -30,7 +35,11 @@ export function ExplorerCarLinks({
         return (
           <li key={vehicle.slug} className="border-ivory/10 border-b">
             <Link
-              href={`/inventory/${vehicle.slug}/explore`}
+              href={
+                to === "configurator"
+                  ? `/configurator/${vehicle.slug}`
+                  : `/inventory/${vehicle.slug}/explore`
+              }
               className="group flex items-center gap-5 py-6"
             >
               <span className="min-w-0 flex-1">
@@ -42,9 +51,12 @@ export function ExplorerCarLinks({
                     ? "The listed vehicle"
                     : `Shown for the ${vehicleName(vehicle)} listing`}
                   {" · "}
-                  {model.interiorViewAvailable
-                    ? "Exterior and interior"
-                    : "Exterior"}
+                  {to === "configurator"
+                    ? // What can really be changed on this model.
+                      categorySummary(buildCatalogue(model))
+                    : model.interiorViewAvailable
+                      ? "Exterior and interior"
+                      : "Exterior"}
                 </span>
               </span>
               <ArrowUpRight

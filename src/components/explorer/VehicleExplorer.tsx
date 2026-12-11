@@ -8,10 +8,20 @@
   This file must not import three.js. The 3D picture itself is
   LazyExplorerStage, which downloads three.js and the model only once this
   component is on screen, and only if the browser can show 3D at all.
+
+  The 3D Configurator uses this same component as its 3D view (the
+  "configurator" variant): it stays in sight while the visitor scrolls the
+  options, and it shows the colours and finishes the visitor has chosen.
 */
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
+import type { KeyboardEvent, ReactNode, Ref } from "react";
 import { useReducedMotion } from "motion/react";
 import {
   ArrowDown,
@@ -34,11 +44,12 @@ import {
   sameView,
   type ExplorerApi,
   type ExplorerView,
+  type ModelAppearance,
 } from "@/lib/explorer/views";
 import { cn } from "@/lib/utils";
 import type { InteriorView } from "@/types";
 
-type VehicleExplorerProps = {
+export type VehicleExplorerProps = {
   /** What the 3D model really shows, e.g. "Porsche 911 Carrera 4S". */
   name: string;
   path: string;
@@ -56,7 +67,35 @@ type VehicleExplorerProps = {
   wheelLabel: string;
   credit: { title: string; author: string; license: string };
   listing: { name: string; href: string };
+  /** What this page is, as the last step of the breadcrumb trail. */
+  pageLabel?: string;
+  /**
+   * "explorer" is the 3D Explorer page. "configurator" is the same view
+   * beside the Configurator's options: it stays in sight while the page
+   * scrolls, and leaves the small print to the options panel.
+   */
+  variant?: "explorer" | "configurator";
+  /** Colours and finishes to show. Left out, the model looks as in its file. */
+  appearance?: ModelAppearance;
+  /** Lets the page around the 3D view move the camera. */
+  ref?: Ref<ExplorerHandle>;
+  /** Called when the 3D view starts loading, is ready, or cannot be shown. */
+  onStatus?: (status: ExplorerStatus) => void;
 };
+
+/** The part of the 3D view another component may drive. */
+export type ExplorerHandle = {
+  /**
+   * Moves the camera to a view. With `unlessIn`, it stays where it is when
+   * it is already in one of those kinds of view.
+   */
+  show: (
+    view: ExplorerView,
+    options?: { unlessIn?: ExplorerView["kind"][] },
+  ) => void;
+};
+
+export type ExplorerStatus = "loading" | "ready" | "failed" | "unsupported";
 
 const HOME: ExplorerView = { kind: "exterior", id: HOME_VIEW };
 const WHEEL: ExplorerView = { kind: "detail", id: "wheel" };
@@ -78,7 +117,13 @@ export function VehicleExplorer({
   wheelLabel,
   credit,
   listing,
+  pageLabel = "3D Explorer",
+  variant = "explorer",
+  appearance,
+  ref,
+  onStatus,
 }: VehicleExplorerProps) {
+  const configuring = variant === "configurator";
   const reducedMotion = useReducedMotion() ?? false;
   const webgl = useWebglSupport();
 
@@ -140,6 +185,11 @@ export function VehicleExplorer({
   }, []);
   const handleInteract = useCallback(() => setInteracted(true), []);
 
+  const status: ExplorerStatus = webgl === false ? "unsupported" : phase;
+  useEffect(() => {
+    onStatus?.(status);
+  }, [onStatus, status]);
+
   /* ---------- Framing ---------- */
 
   // Measure how much of the picture the title and the buttons cover, and
@@ -154,12 +204,13 @@ export function VehicleExplorer({
       const choice = switcher.current?.getBoundingClientRect();
       const bar = bottomBar.current?.getBoundingClientRect();
       // Whichever reaches further down: the title or the outside/inside switch.
-      // (A hidden title measures as nothing at all.)
+      // (A hidden one measures as nothing at all. From tablet size up the
+      // Configurator keeps its switch in the bottom bar instead.)
       const top = Math.round(
         Math.max(
           0,
           heading?.height ? heading.bottom - area.top : 0,
-          choice ? choice.bottom - area.top : 0,
+          choice?.height ? choice.bottom - area.top : 0,
         ),
       );
       const bottom = Math.round(bar ? area.bottom - bar.top : 0);
@@ -178,7 +229,7 @@ export function VehicleExplorer({
       if (element) observer.observe(element);
     }
     return () => observer.disconnect();
-  }, [fullscreen, inside]);
+  }, [fullscreen, inside, configuring]);
 
   /* ---------- Loading ---------- */
 
@@ -232,6 +283,16 @@ export function VehicleExplorer({
     // Inside the cabin, "reset" looks straight ahead again from the same seat.
     show(inside && view ? view : HOME);
   }
+
+  useImperativeHandle(ref, () => ({
+    show(next, options) {
+      // No view is selected once the visitor has turned the car by hand,
+      // which only happens outside.
+      const kind = view?.kind ?? "exterior";
+      if (options?.unlessIn?.includes(kind)) return;
+      show(next);
+    },
+  }));
 
   // Keep the chosen view's button in sight when the row of buttons scrolls.
   useEffect(() => {
@@ -352,6 +413,36 @@ export function VehicleExplorer({
     ? interiorViews.find((item) => item.id === view?.id)
     : undefined;
 
+  /** Outside or inside the car. Only for a model that has an interior. */
+  const outsideInside = (place: "top" | "bar") =>
+    interiorViews.length > 0 && (
+      <div
+        ref={place === "top" ? switcher : undefined}
+        role="group"
+        aria-label="Outside or inside"
+        className={cn(
+          "border-ivory/12 bg-obsidian/60 pointer-events-auto border backdrop-blur-md",
+          // The Configurator shows it at the top of a phone's small picture,
+          // and with the views at the bottom from tablet size up.
+          !configuring
+            ? "flex"
+            : place === "top"
+              ? "flex md:hidden"
+              : "hidden md:flex",
+        )}
+      >
+        <Choice active={!inside} onClick={() => show(HOME)}>
+          Exterior
+        </Choice>
+        <Choice
+          active={inside}
+          onClick={() => show({ kind: "interior", id: interiorViews[0].id })}
+        >
+          Interior
+        </Choice>
+      </div>
+    );
+
   return (
     <section
       ref={frame}
@@ -360,7 +451,12 @@ export function VehicleExplorer({
         "bg-obsidian flex flex-col",
         expanded
           ? "fixed inset-0 z-[60] h-dvh"
-          : "relative md:h-svh md:min-h-[40rem]",
+          : configuring
+            ? // Stays in sight below the navigation bar while the options scroll.
+              // On a very low screen it would leave no room for them, so there
+              // it scrolls with the page instead.
+              "sticky top-20 z-20 self-start md:top-0 md:h-[56svh] md:min-h-[26rem] lg:h-svh lg:min-h-[40rem] [@media(max-height:560px)]:relative [@media(max-height:560px)]:top-0"
+            : "relative md:h-svh md:min-h-[40rem]",
       )}
     >
       {/* Name of the car. Above the 3D view on phones, laid over it on desktop. */}
@@ -369,36 +465,23 @@ export function VehicleExplorer({
         className={cn(
           "relative z-30 px-6 pb-5 md:pointer-events-none md:absolute md:top-0 md:left-0 md:max-w-xl md:px-10 md:pb-0",
           // Full screen on a phone gives the whole screen to the car: the
-          // name moves to the small print under the picture.
-          fullscreen ? "hidden md:block md:pt-10" : "pt-26 md:pt-28",
+          // name moves to the small print under the picture. The
+          // Configurator's phone layout prints the name above this view.
+          fullscreen
+            ? "hidden md:block md:pt-10"
+            : configuring
+              ? "hidden md:block md:pt-28"
+              : "pt-26 md:pt-28",
         )}
       >
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <Breadcrumbs
-            className="pointer-events-auto"
-            items={[
-              { label: listing.name, href: listing.href },
-              { label: "3D Explorer" },
-            ]}
-          />
-          {difference &&
-            (fullscreen ? (
-              // The details are behind the full-screen view: a label, not a link.
-              <span className="border-gold/40 text-gold border px-2.5 py-1.5 text-[0.58rem] font-semibold tracking-[0.18em] uppercase">
-                Not the exact car in the listing
-              </span>
-            ) : (
-              <a
-                href="#explorer-details"
-                className="border-gold/40 text-gold hover:border-gold pointer-events-auto border px-2.5 py-1.5 text-[0.58rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300"
-              >
-                Not the exact car in the listing
-              </a>
-            ))}
-        </div>
-        <h1 className="text-ivory mt-4 font-serif text-4xl leading-[1.05] font-light text-balance md:text-[2.75rem]">
-          {name}
-        </h1>
+        <ExplorerHeading
+          name={name}
+          listing={listing}
+          pageLabel={pageLabel}
+          differs={difference !== null}
+          // The details are behind the full-screen view: a label, not a link.
+          linked={!fullscreen}
+        />
       </header>
 
       <div
@@ -407,7 +490,9 @@ export function VehicleExplorer({
           "relative overflow-hidden",
           fullscreen
             ? "min-h-0 flex-1"
-            : "h-[58svh] min-h-[22rem] md:h-auto md:min-h-0 md:flex-1",
+            : configuring
+              ? "h-[42svh] min-h-[17rem] md:h-auto md:min-h-0 md:flex-1"
+              : "h-[58svh] min-h-[22rem] md:h-auto md:min-h-0 md:flex-1",
         )}
       >
         {/* The showroom: a dark room with a pool of light where the car stands. */}
@@ -445,6 +530,7 @@ export function VehicleExplorer({
                 fileBytes={fileBytes}
                 interiorViews={interiorViews}
                 covered={covered}
+                appearance={appearance}
                 reducedMotion={reducedMotion}
                 onProgress={handleProgress}
                 onReady={handleReady}
@@ -490,34 +576,30 @@ export function VehicleExplorer({
           <>
             {/* Top row: outside or inside, and the tools. */}
             <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-3 md:inset-x-10 md:top-28 md:justify-end">
-              {interiorViews.length > 0 ? (
-                <div
-                  ref={switcher}
-                  role="group"
-                  aria-label="Outside or inside"
-                  className="border-ivory/12 bg-obsidian/60 pointer-events-auto flex border backdrop-blur-md"
-                >
-                  <Choice active={!inside} onClick={() => show(HOME)}>
-                    Exterior
-                  </Choice>
-                  <Choice
-                    active={inside}
-                    onClick={() =>
-                      show({ kind: "interior", id: interiorViews[0].id })
-                    }
-                  >
-                    Interior
-                  </Choice>
-                </div>
-              ) : (
-                <span />
-              )}
+              {outsideInside("top") || <span />}
 
-              <div className="pointer-events-auto flex flex-col gap-2 md:absolute md:top-[calc(50svh-13rem)] md:right-0">
-                <Tool label="Zoom in" onClick={() => api.current?.zoom("in")}>
+              <div
+                className={cn(
+                  "pointer-events-auto flex flex-col gap-2 md:absolute md:right-0",
+                  // Half-way up the picture, whose height differs per layout.
+                  configuring
+                    ? "md:top-[calc(28svh-13rem)] lg:top-[calc(50svh-13rem)]"
+                    : "md:top-[calc(50svh-13rem)]",
+                )}
+              >
+                {/* A phone zooms with two fingers: its small picture is left free. */}
+                <Tool
+                  label="Zoom in"
+                  className={cn(configuring && "hidden md:flex")}
+                  onClick={() => api.current?.zoom("in")}
+                >
                   <Plus />
                 </Tool>
-                <Tool label="Zoom out" onClick={() => api.current?.zoom("out")}>
+                <Tool
+                  label="Zoom out"
+                  className={cn(configuring && "hidden md:flex")}
+                  onClick={() => api.current?.zoom("out")}
+                >
                   <Minus />
                 </Tool>
                 <Tool label="Reset view" onClick={reset}>
@@ -559,6 +641,7 @@ export function VehicleExplorer({
                   </>
                 )}
               </p>
+              {configuring && outsideInside("bar")}
               <div
                 ref={strip}
                 role="group"
@@ -578,7 +661,7 @@ export function VehicleExplorer({
               </div>
             </div>
 
-            {!fullscreen && (
+            {!fullscreen && !configuring && (
               <a
                 href="#explorer-details"
                 className="text-muted hover:text-gold pointer-events-auto absolute right-10 bottom-8 hidden h-11 items-center gap-2.5 text-[0.62rem] tracking-[0.2em] uppercase transition-colors duration-300 xl:flex"
@@ -653,51 +736,138 @@ export function VehicleExplorer({
         )}
       </div>
 
-      {/* Credit: the model's licence asks for it wherever the model is shown. */}
-      <div className="relative z-30 px-6 py-4 xl:absolute xl:bottom-8 xl:left-10 xl:max-w-[17rem] xl:p-0">
-        {/* Full screen on a phone hides the title above: name the car here. */}
-        {fullscreen && (
-          <p className="text-ivory mb-2 font-serif text-xl leading-tight font-light md:hidden">
-            {name}
-          </p>
-        )}
-        {identity && (
-          <dl className="mb-3 grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-1 text-xs">
-            <dt className="text-muted text-[0.58rem] tracking-[0.18em] uppercase">
-              Shown in 3D
-            </dt>
-            <dd className="text-ivory">{identity.shown}</dd>
-            <dt className="text-muted text-[0.58rem] tracking-[0.18em] uppercase">
-              Listed as
-            </dt>
-            <dd className="text-silver/80">{identity.listed}</dd>
-          </dl>
-        )}
-        {difference && !fullscreen && (
-          <p className="text-silver/80 mb-3 text-xs leading-relaxed xl:hidden">
-            {difference}
-          </p>
-        )}
-        <p className="text-muted text-[0.68rem] leading-relaxed">
-          3D model: “{credit.title}” by {credit.author}, {credit.license}.{" "}
-          {!fullscreen && (
-            <a
-              href="#model-credit"
-              className="text-silver hover:text-gold underline decoration-white/25 underline-offset-4 transition-colors duration-300"
-            >
-              Credit and licence
-            </a>
+      {/*
+        Credit: the model's licence asks for it wherever the model is shown.
+        The Configurator prints it at the foot of its options panel instead,
+        except in full screen, where the panel is out of sight.
+      */}
+      {(!configuring || fullscreen) && (
+        <div className="relative z-30 px-6 py-4 xl:absolute xl:bottom-8 xl:left-10 xl:max-w-[17rem] xl:p-0">
+          {/* Full screen on a phone hides the title above: name the car here. */}
+          {fullscreen && (
+            <p className="text-ivory mb-2 font-serif text-xl leading-tight font-light md:hidden">
+              {name}
+            </p>
           )}
-        </p>
-      </div>
+          <ExplorerSmallPrint
+            identity={identity}
+            difference={fullscreen ? null : difference}
+            credit={credit}
+            linked={!fullscreen}
+          />
+        </div>
+      )}
     </section>
+  );
+}
+
+/* ---------- Parts shared with the Configurator ---------- */
+
+/** The breadcrumb trail, the "not the exact car" label and the car's name. */
+export function ExplorerHeading({
+  name,
+  listing,
+  pageLabel,
+  differs,
+  linked,
+}: {
+  name: string;
+  listing: { name: string; href: string };
+  pageLabel: string;
+  /** True when the 3D model is not the exact car in the listing. */
+  differs: boolean;
+  /** False where the page's details are out of reach, as in full screen. */
+  linked: boolean;
+}) {
+  const label =
+    "border-gold/40 text-gold border px-2.5 py-1.5 text-[0.58rem] font-semibold tracking-[0.18em] uppercase";
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <Breadcrumbs
+          className="pointer-events-auto"
+          items={[
+            { label: listing.name, href: listing.href },
+            { label: pageLabel },
+          ]}
+        />
+        {differs &&
+          (linked ? (
+            <a
+              href="#explorer-details"
+              className={cn(
+                label,
+                "hover:border-gold pointer-events-auto transition-colors duration-300",
+              )}
+            >
+              Not the exact car in the listing
+            </a>
+          ) : (
+            <span className={label}>Not the exact car in the listing</span>
+          ))}
+      </div>
+      <h1 className="text-ivory mt-4 font-serif text-4xl leading-[1.05] font-light text-balance md:text-[2.75rem]">
+        {name}
+      </h1>
+    </>
+  );
+}
+
+/**
+ * The small print that goes with the 3D view: which car the model shows,
+ * which car is listed, and the credit its licence requires.
+ */
+export function ExplorerSmallPrint({
+  identity,
+  difference,
+  credit,
+  linked,
+}: {
+  identity: { shown: string; listed: string } | null;
+  /** The longer explanation. Hidden on wide screens, where it is below. */
+  difference: string | null;
+  credit: { title: string; author: string; license: string };
+  /** False where the full credit is out of reach, as in full screen. */
+  linked: boolean;
+}) {
+  return (
+    <>
+      {identity && (
+        <dl className="mb-3 grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-1 text-xs">
+          <dt className="text-muted text-[0.58rem] tracking-[0.18em] uppercase">
+            Shown in 3D
+          </dt>
+          <dd className="text-ivory">{identity.shown}</dd>
+          <dt className="text-muted text-[0.58rem] tracking-[0.18em] uppercase">
+            Listed as
+          </dt>
+          <dd className="text-silver/80">{identity.listed}</dd>
+        </dl>
+      )}
+      {difference && (
+        <p className="text-silver/80 mb-3 text-xs leading-relaxed xl:hidden">
+          {difference}
+        </p>
+      )}
+      <p className="text-muted text-[0.68rem] leading-relaxed">
+        3D model: “{credit.title}” by {credit.author}, {credit.license}.{" "}
+        {linked && (
+          <a
+            href="#model-credit"
+            className="text-silver hover:text-gold underline decoration-white/25 underline-offset-4 transition-colors duration-300"
+          >
+            Credit and licence
+          </a>
+        )}
+      </p>
+    </>
   );
 }
 
 /* ---------- Small parts ---------- */
 
 /** One button in a row of choices. The chosen one is gold and underlined. */
-function Choice({
+export function Choice({
   active,
   gap,
   onClick,
@@ -736,10 +906,12 @@ function Choice({
 function Tool({
   label,
   onClick,
+  className,
   children,
 }: {
   label: string;
   onClick: () => void;
+  className?: string;
   children: ReactNode;
 }) {
   return (
@@ -748,7 +920,10 @@ function Tool({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="border-ivory/12 bg-obsidian/60 text-silver hover:border-gold/60 hover:text-gold flex size-10 items-center justify-center border backdrop-blur-md transition-colors duration-300 md:size-11 [&>svg]:size-4 [&>svg]:stroke-[1.5]"
+      className={cn(
+        "border-ivory/12 bg-obsidian/60 text-silver hover:border-gold/60 hover:text-gold flex size-10 items-center justify-center border backdrop-blur-md transition-colors duration-300 md:size-11 [&>svg]:size-4 [&>svg]:stroke-[1.5]",
+        className,
+      )}
     >
       {children}
     </button>

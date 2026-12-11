@@ -6,7 +6,8 @@
   It re-inspects every model file, then compares src/lib/data/vehicle-models.ts
   against what the files really contain. It fails (and says why) if, for
   example, the data claims a model can change its brake caliper colour but the
-  file has no caliper part, or a model is marked ready without being tested.
+  file has no caliper part, a model is marked ready without being tested, or
+  the "original" colours the Configurator starts from are not the file's own.
 */
 
 import { execFileSync } from "node:child_process";
@@ -164,6 +165,76 @@ for (const [slug, model] of Object.entries(vehicleModels)) {
     customization.paintColor.support !== "unsupported"
   ) {
     fail('paintColor must be "unsupported": the file has no paint material');
+  }
+
+  /* The Configurator starts from the model's real colours. */
+  const colourOf = (name) =>
+    facts.materials.find((material) => material.name === name)?.colour;
+  const { originals } = model;
+  const expectColour = (what, materials, original) => {
+    if (!original) return;
+    if (!original.label) fail(`originals.${what} has no label`);
+    for (const name of materials) {
+      const real = colourOf(name);
+      if (real && real.toLowerCase() !== original.hex.toLowerCase()) {
+        fail(
+          `originals.${what} says ${original.hex} but the material "${name}" is ${real} in the file`,
+        );
+      }
+    }
+  };
+  expectColour("paint", customization.paintColor.materials, originals.paint);
+  expectColour("wheels", customization.wheels.materials, originals.wheels);
+  expectColour(
+    "calipers",
+    customization.caliperColor.materials,
+    originals.calipers,
+  );
+  if (!["gloss", "metallic", "matte"].includes(originals.paint.finish)) {
+    fail("originals.paint.finish must be gloss, metallic or matte");
+  }
+  if (
+    Boolean(originals.calipers) !==
+    (customization.caliperColor.support !== "unsupported")
+  ) {
+    fail(
+      "originals.calipers must be given exactly when caliperColor is supported",
+    );
+  }
+  if (Boolean(originals.interior) !== model.hasInterior) {
+    fail(
+      "originals.interior must be given exactly when the model has an interior",
+    );
+  }
+  if (originals.interior) {
+    const { seats, cabin } = originals.interior;
+    expectColour(
+      "interior.seats",
+      customization.interiorColor.materials,
+      seats,
+    );
+    if (!names.has(cabin.material)) {
+      fail(
+        `originals.interior.cabin names a material the file does not have: ${cabin.material}`,
+      );
+    }
+    expectColour("interior.cabin", [cabin.material], cabin);
+  }
+  // A colour change must never spill onto another part of the car.
+  const claimedBy = new Map();
+  for (const [option, claim] of Object.entries(customization)) {
+    for (const name of claim.materials) {
+      const group = option.startsWith("paint")
+        ? "paint"
+        : option.startsWith("interior")
+          ? "interior"
+          : option;
+      const other = claimedBy.get(name);
+      if (other && other !== group) {
+        fail(`the material "${name}" is claimed by both ${other} and ${group}`);
+      }
+      claimedBy.set(name, group);
+    }
   }
 
   /* What the 3D Explorer tells visitors is true. */

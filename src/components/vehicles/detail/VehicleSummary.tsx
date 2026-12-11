@@ -4,7 +4,12 @@ import { Button } from "@/components/ui/Button";
 import { AvailabilityBadge } from "@/components/vehicles/AvailabilityBadge";
 import { CompareButton } from "@/components/vehicles/CompareButton";
 import { WishlistButton } from "@/components/vehicles/WishlistButton";
-import { getExplorerModel, vehicleName } from "@/lib/data/vehicles";
+import { buildCatalogue, categorySummary } from "@/lib/configurator/options";
+import {
+  getConfiguratorModel,
+  getExplorerModel,
+  vehicleName,
+} from "@/lib/data/vehicles";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Vehicle } from "@/types";
@@ -31,6 +36,15 @@ export function VehicleSummary({ vehicle }: { vehicle: Vehicle }) {
         ? "360° view, zoom and interior"
         : "360° view and zoom";
 
+  // The Configurator, likewise. Its note lists what this model can really
+  // change, e.g. "Paint, wheels and brakes" for a model without an interior.
+  const configurable = getConfiguratorModel(vehicle);
+  const configuratorNote = !configurable
+    ? "No 3D model of this car yet"
+    : !configurable.matchesListing
+      ? `On a ${configurable.label}, not this exact car`
+      : categorySummary(buildCatalogue(configurable));
+
   // "live" is true once the experience is built and open for this car.
   const experiences = [
     {
@@ -42,13 +56,12 @@ export function VehicleSummary({ vehicle }: { vehicle: Vehicle }) {
       status: model ? "Available" : "Not yet",
     },
     {
-      // Planned. It is not built yet and says so.
       label: "Customize Vehicle",
-      note: "Paint, wheels and interior",
+      note: configuratorNote,
       href: `/configurator/${vehicle.slug}`,
       icon: Palette,
-      live: false,
-      status: "Coming soon",
+      live: configurable !== null,
+      status: configurable ? "Available" : "Not yet",
     },
   ];
 

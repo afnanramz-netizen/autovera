@@ -10,7 +10,8 @@ import { ExplorerCarLinks } from "./ExplorerCarLinks";
 
 /*
   Everything under the 3D view: what the model shows and what it leaves out,
-  the listing it belongs to, and the credit its licence requires.
+  the listing it belongs to, and the credit its licence requires. Used under
+  the 3D Explorer and under the Configurator.
 
   The two are kept apart on purpose. The facts on the left come from the 3D
   model; the figures on the right belong to the listing. When the model is
@@ -20,11 +21,17 @@ export function ExplorerDetails({
   vehicle,
   model,
   others,
+  page = "explorer",
+  crossLink,
 }: {
   vehicle: Vehicle;
   model: VehicleModel3d;
-  /** The other cars that can be opened in the Explorer. */
+  /** The other cars that have this kind of 3D page. */
   others: Vehicle[];
+  /** Which 3D page these details sit under. */
+  page?: "explorer" | "configurator";
+  /** A button to the car's other 3D page, when it has one. */
+  crossLink?: { label: string; href: string };
 }) {
   const listingName = vehicleName(vehicle);
   const megabytes = (model.fileBytes / 1048576).toFixed(1);
@@ -170,6 +177,15 @@ export function ExplorerDetails({
               <Button href={`/inventory/${vehicle.slug}`} className="h-12">
                 View the Full Listing
               </Button>
+              {crossLink && (
+                <Button
+                  href={crossLink.href}
+                  variant="outline"
+                  className="h-12"
+                >
+                  {crossLink.label}
+                </Button>
+              )}
               <Button
                 href={`/test-drive?vehicle=${vehicle.slug}`}
                 variant="outline"
@@ -245,8 +261,12 @@ export function ExplorerDetails({
 
         {others.length > 0 && (
           <section className="lg:col-span-12">
-            <Eyebrow>More cars in 3D</Eyebrow>
-            <ExplorerCarLinks vehicles={others} className="mt-8" />
+            <Eyebrow>
+              {page === "configurator"
+                ? "More cars to configure"
+                : "More cars in 3D"}
+            </Eyebrow>
+            <ExplorerCarLinks vehicles={others} to={page} className="mt-8" />
           </section>
         )}
       </Container>
