@@ -23,25 +23,15 @@ import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { Suspense, useCallback, useEffect, useMemo } from "react";
 import { CanvasTexture } from "three";
 import type { Vector3 } from "three";
-import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { usePixelRatioLimit } from "@/hooks/usePixelRatioLimit";
 import type { ExplorerStageProps, ModelAppearance } from "@/lib/explorer/views";
 import { createAppearance } from "@/lib/three/appearance";
-import { DRACO_DECODER_PATH } from "@/lib/three/config";
+import { withDraco } from "@/lib/three/draco";
 import { createExplorerRig, EXTERIOR_FOV } from "@/lib/three/explorer-rig";
+import { GraphicsWatch } from "./GraphicsWatch";
 import { ModelErrorBoundary } from "./ModelErrorBoundary";
 import { StudioLighting } from "./StudioLighting";
-
-/*
-  Our models are compressed with Draco. One decoder is shared by every model,
-  so moving from one car to the next does not start a new one.
-*/
-let dracoLoader: DRACOLoader | null = null;
-function withDraco(loader: GLTFLoader) {
-  dracoLoader ??= new DRACOLoader().setDecoderPath(DRACO_DECODER_PATH);
-  loader.setDRACOLoader(dracoLoader);
-}
 
 /** The look of a car nobody has changed: exactly as in its file. */
 const AS_MODELLED: ModelAppearance = {};
@@ -361,26 +351,4 @@ function ShowroomFloor() {
       />
     </mesh>
   );
-}
-
-/* ---------- Graphics failures ---------- */
-
-/**
- * A browser can take the graphics card away from a page, for example when
- * the device runs low on memory. The picture would freeze; this reports it
- * instead, so the page can offer to load the view again.
- */
-function GraphicsWatch({ onLost }: { onLost: (error: Error) => void }) {
-  const canvas = useThree((state) => state.gl.domElement);
-
-  useEffect(() => {
-    const report = (event: Event) => {
-      event.preventDefault();
-      onLost(new Error("The browser stopped the 3D graphics."));
-    };
-    canvas.addEventListener("webglcontextlost", report);
-    return () => canvas.removeEventListener("webglcontextlost", report);
-  }, [canvas, onLost]);
-
-  return null;
 }

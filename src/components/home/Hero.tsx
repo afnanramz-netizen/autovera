@@ -11,7 +11,7 @@ const headline = ["Beyond", "the", "Drive."];
 const facts = [
   { value: "05", label: "Featured marques" },
   { value: "04", label: "Curated categories" },
-  { value: "3D", label: "Showroom in development" },
+  { value: "3D", label: "Virtual showroom" },
 ];
 
 export function Hero() {
