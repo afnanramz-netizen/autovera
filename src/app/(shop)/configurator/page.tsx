@@ -55,6 +55,7 @@ export default function ConfiguratorPage() {
             <ExplorerCarLinks
               vehicles={vehicles}
               to="configurator"
+              photos
               className="mt-8"
             />
           ) : (
@@ -66,7 +67,9 @@ export default function ConfiguratorPage() {
             Only cars with a tested 3D model can be configured, and each one
             offers only what its model can really show: a model without an
             interior has no interior options. The colours are AUTOVÉRA
-            demonstration colours, not manufacturer paint codes.
+            demonstration colours, not manufacturer paint codes. Each photograph
+            is of the listed car, which can differ from the 3D model named
+            beside it.
           </p>
         </section>
 
