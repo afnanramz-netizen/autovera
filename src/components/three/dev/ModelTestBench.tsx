@@ -305,8 +305,8 @@ export function ModelTestBench({ entries }: { entries: BenchEntry[] }) {
       </h1>
       <p className="text-muted mt-3 max-w-2xl text-sm">
         This page checks that each model loads and which options it really
-        supports. It is not the 3D Explorer (that is on each car&rsquo;s own
-        page) or the Configurator, which is not built yet.
+        supports. It is not the 3D Explorer or the Configurator: those are on
+        each car&rsquo;s own pages.
       </p>
 
       <div className="mt-8 flex flex-wrap gap-2">

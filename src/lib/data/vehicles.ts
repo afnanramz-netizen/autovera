@@ -3076,12 +3076,19 @@ export function getExplorerVehicles() {
   return vehicles.filter((vehicle) => getExplorerModel(vehicle) !== null);
 }
 
-/** Vehicles whose 3D model is tested and has options a configurator can change. */
+/**
+ * The 3D model the Configurator shows for this vehicle, or null when the
+ * vehicle has no model that was tested and has something to change.
+ */
+export function getConfiguratorModel(vehicle: Vehicle) {
+  return hasTested3dModel(vehicle) && vehicle.model3d?.configuratorAvailable
+    ? vehicle.model3d
+    : null;
+}
+
+/** Vehicles whose 3D model is tested and has options the Configurator can change. */
 export function getConfiguratorVehicles() {
-  return vehicles.filter(
-    (vehicle) =>
-      hasTested3dModel(vehicle) && vehicle.model3d?.configuratorAvailable,
-  );
+  return vehicles.filter((vehicle) => getConfiguratorModel(vehicle) !== null);
 }
 
 export function vehicleName(vehicle: Vehicle) {

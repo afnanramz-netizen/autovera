@@ -2,7 +2,7 @@
 
 Everything about the 3D car models: where they live, how to add one, and how to check one. Written in Phase 4 (3D asset preparation).
 
-The 3D Explorer was built in Phase 5 and uses these models (see "The 3D Explorer" at the end of this page). The Configurator and the Virtual Showroom are **not built yet**.
+The 3D Explorer was built in Phase 5 and the 3D Configurator in Phase 6; both use these models (see "The 3D Explorer" and "The 3D Configurator" at the end of this page). The Virtual Showroom is **not built yet**.
 
 ## Where things live
 
@@ -69,6 +69,42 @@ What a model needs in `vehicle-models.ts` for the Explorer:
 - `credit`: author, licence, what we changed, and `shareAlike: true` for a share-alike licence, which makes the page offer our modified file under the same licence.
 
 `npm run models:check` checks all of the above.
+
+## The 3D Configurator
+
+Built in Phase 6. Every car has the address `/configurator/<car>`, and `/configurator` lists the cars that can be configured. A car whose model is `tested` and has `configuratorAvailable: true` gets the Configurator; any other car gets a plain "cannot be configured yet" page.
+
+The Configurator does not have its own 3D engine. Its 3D view is the Explorer's (`VehicleExplorer`), given the colours and finishes to show.
+
+| File                                                   | What it does                                                                                                          |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `src/app/(shop)/configurator/`                         | The two pages: the list of cars, and one car's Configurator.                                                          |
+| `src/lib/configurator/options.ts`                      | Turns a model's record into the list of steps and choices, and a visitor's choices into a look, a link and a summary. |
+| `src/components/configurator/VehicleConfigurator.tsx`  | Joins the 3D view and the options panel, and keeps the choices in step with the web address and the browser's memory. |
+| `src/components/configurator/ConfiguratorPanel.tsx`    | The steps (Exterior, Paint finish, Wheels, Brakes, Interior, Summary) and the swatches inside them.                   |
+| `src/components/configurator/ConfigurationSummary.tsx` | The Summary step: what was chosen, save, load, share.                                                                 |
+| `src/lib/three/appearance.ts`                          | Changes the materials of the loaded model, fades between looks, and puts everything back when the page is left.       |
+| `src/stores/configurator.ts`                           | Remembers the choices in the browser (localStorage): one configuration in progress per car, and the saved ones.       |
+
+What a model needs in `vehicle-models.ts` for the Configurator:
+
+- `customization`: which options the model supports and **which materials each one may recolour**. The Configurator shows a step only if its option is not `unsupported`, and touches only the materials listed. Check in the browser which parts a material really covers before listing it: on the Porsche, `wheel_metal` is the spokes _and_ the brake discs, so only `wheel_rim` is listed.
+- `visitorNote` (optional, per option): a limit the visitor should know about, shown under the choices.
+- `originals`: the model's own colours with a name for each, copied from the inspection. The Configurator starts from these and "Reset" returns to them. `originals.paint.finish` says which of gloss, metallic or matte the model's own paint is.
+
+Rules the Configurator keeps:
+
+- **Nothing invented.** A model without brake calipers has no Brakes step; a model without an interior has no Interior step. The panel lists what is missing and why.
+- **One wheel design per car**: the wheels in its own model. Another design needs a real, matching 3D wheel model first. The place to add it is marked in `options.ts`.
+- **Demonstration colours.** The palette in `options.ts` is AUTOVÉRA's own. It is not a manufacturer's paint list and the page says so.
+- **Model files stay untouched.** Colours are changed on the loaded materials in the browser only, and restored when the page is left, because the Explorer shares those materials.
+- **One loaded file, one list of parts per view.** The loaded file is kept in memory and shared. Each 3D view makes its own copy of the car's list of parts (`loaded.clone(true)` in `ExplorerStage.tsx`), which still shares the shapes, materials and textures. Without it, a car's Explorer and Configurator would switch the car off for each other, because Next.js keeps the page a visitor just left alive but hidden.
+- **A colour looks like its swatch.** The bright studio makes a plain colour paler on the car than on a flat swatch, so a chosen colour is deepened on non-metal surfaces (`PALE_CORRECTION` in `appearance.ts`). The model's own colours are never altered.
+- **Saved in the browser only.** There is no backend yet. `SavedConfiguration` in `src/types` is shaped like the table planned for Supabase.
+
+A share link is the page address with the choices in it, for example `/configurator/lamborghini-huracan-tecnica?paint=midnight-blue&finish=matte`. Only changed options appear. Unknown values are ignored and the page says so.
+
+`npm run models:check` also checks that `originals` matches the colours in the model file, and that no material is claimed by two different options.
 
 ## Reports
 

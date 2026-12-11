@@ -5,8 +5,9 @@ import type { CustomizationOption, VehicleModel3d } from "@/types";
 
   This file is part of the central vehicle data: vehicles.ts attaches each
   record to its vehicle as `vehicle.model3d`. The 3D Explorer
-  (/inventory/<slug>/explore) reads everything it shows from here: which file
-  to load, what the model really is, where the cabin views are, and whom to
+  (/inventory/<slug>/explore) and the 3D Configurator (/configurator/<slug>)
+  read everything they show from here: which file to load, what the model
+  really is, where the cabin views are, what can be changed, and whom to
   credit.
 
   Rules for editing it:
@@ -20,8 +21,11 @@ import type { CustomizationOption, VehicleModel3d } from "@/types";
   - `name` and `differenceFromListing` are what visitors read. When the model
     is not the exact car in the listing, say so plainly: the Explorer must
     never pass one car off as another.
-  - "configuratorAvailable" describes the model, not the website: the
-    Configurator page is not built yet and still says "Coming soon".
+  - "configuratorAvailable" opens the Configurator for the car. The
+    Configurator only offers what `customization` marks as supported, and
+    only recolours the materials listed there.
+  - `originals` holds the model's own colours, copied from the inspection.
+    The Configurator starts from them and "Reset" returns to them.
   - Never mark an option "supported", or add an interior view, unless the
     model has the parts for it.
 */
@@ -75,8 +79,12 @@ export const vehicleModels = {
       },
       wheels: {
         support: "partial",
-        materials: ["wheel_rim", "wheel_metal"],
-        note: WHEEL_DESIGN_LIMIT,
+        // Checked in the browser: "wheel_metal" is the spokes AND the brake
+        // discs in one part, so recolouring it would paint the discs too.
+        materials: ["wheel_rim"],
+        note: "Only the inner rim and the hub can be recoloured. The spokes stay bright metal, because in this model they are one part with the brake discs. Swapping to a different wheel design is not supported: no alternative wheel models exist.",
+        visitorNote:
+          "On this model the colour applies to the inner rim and the hub. The spokes stay bright metal, because they are one part with the brake discs.",
       },
       caliperColor: {
         support: "supported",
@@ -85,6 +93,12 @@ export const vehicleModels = {
       },
       interiorColor: unsupported(NO_INTERIOR),
       interiorMaterial: unsupported(NO_INTERIOR),
+    },
+    originals: {
+      paint: { label: "Silver", hex: "#8e8e8d", finish: "metallic" },
+      wheels: { label: "Black", hex: "#191919" },
+      calipers: { label: "Yellow", hex: "#ffbe00" },
+      interior: null,
     },
     credit: {
       title: "(FREE) Porsche 911 Carrera 4S",
@@ -189,7 +203,18 @@ export const vehicleModels = {
       interiorMaterial: {
         support: "partial",
         materials: ["interior_leather", "interior_dark", "interior_trim"],
-        note: "Only the surface finish can change, for example smooth leather to a matte suede look. Patterned materials such as carbon weave, perforated leather or stitching are not supported, because the model has no texture coordinates to place a pattern.",
+        note: "Only the surface finish can change, for example smooth leather to a matte suede look. Patterned materials such as carbon weave, perforated leather or stitching are not supported, because the model has no texture coordinates to place a pattern. The Configurator does not offer the metal seat-back shells (interior_trim): they can be recoloured, but no camera view shows them.",
+        visitorNote:
+          "The suede effect changes how the seats catch the light, and shows most on darker colours. The model cannot show a fabric grain, stitching or perforation.",
+      },
+    },
+    originals: {
+      paint: { label: "Orange", hex: "#d94a08", finish: "metallic" },
+      wheels: { label: "Silver", hex: "#9ea3a8" },
+      calipers: { label: "Red", hex: "#e51f05" },
+      interior: {
+        seats: { label: "Tan", hex: "#733312" },
+        cabin: { label: "Black", hex: "#0d0d0d", material: "interior_dark" },
       },
     },
     credit: {
@@ -240,6 +265,8 @@ export const vehicleModels = {
         support: "supported",
         materials: ["paint"],
         note: "The body paint is its own part with a plain colour, so any colour can be applied. The carbon bonnet, wing, splitter and skirts are a separate part and keep their own colour.",
+        visitorNote:
+          "The carbon bonnet, rear wing, front splitter and side skirts keep their own dark finish.",
       },
       paintFinish: {
         support: "supported",
@@ -258,6 +285,12 @@ export const vehicleModels = {
       },
       interiorColor: unsupported(NO_INTERIOR),
       interiorMaterial: unsupported(NO_INTERIOR),
+    },
+    originals: {
+      paint: { label: "Deep Red", hex: "#890d12", finish: "gloss" },
+      wheels: { label: "Dark Grey", hex: "#505050" },
+      calipers: { label: "Yellow", hex: "#f8eb03" },
+      interior: null,
     },
     credit: {
       title: "Ferrari 488GTB 2015",
@@ -323,6 +356,12 @@ export const vehicleModels = {
       ),
       interiorColor: unsupported(NO_INTERIOR),
       interiorMaterial: unsupported(NO_INTERIOR),
+    },
+    originals: {
+      paint: { label: "Green", hex: "#70bb5a", finish: "metallic" },
+      wheels: { label: "Grey", hex: "#7c7c7e" },
+      calipers: null,
+      interior: null,
     },
     credit: {
       title: "AMG Merc GT",

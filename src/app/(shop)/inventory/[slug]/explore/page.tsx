@@ -5,6 +5,7 @@ import { ExplorerDetails } from "@/components/explorer/ExplorerDetails";
 import { ExplorerUnavailable } from "@/components/explorer/ExplorerUnavailable";
 import { VehicleExplorer } from "@/components/explorer/VehicleExplorer";
 import {
+  getConfiguratorModel,
   getExplorerModel,
   getExplorerVehicles,
   getVehicleBySlug,
@@ -102,6 +103,14 @@ async function Content({
         vehicle={vehicle}
         model={model}
         others={explorable.filter((other) => other.slug !== vehicle.slug)}
+        crossLink={
+          getConfiguratorModel(vehicle)
+            ? {
+                label: "Customize in 3D",
+                href: `/configurator/${vehicle.slug}`,
+              }
+            : undefined
+        }
       />
     </>
   );

@@ -90,6 +90,31 @@ export type CameraReport = {
   safeBand: { top: number; bottom: number };
 };
 
+/**
+ * How one material of the model should look. Every value is optional: what
+ * is left out stays as it is in the model file.
+ */
+export type SurfaceLook = {
+  /** Colour, as "#rrggbb". */
+  color?: string;
+  /** 0 is paint or plastic, 1 is bare metal. */
+  metalness?: number;
+  /** 0 is a mirror, 1 is completely dull. */
+  roughness?: number;
+  /** A clear, glossy layer on top, like lacquer. 0 is none, 1 is full. */
+  clearcoat?: number;
+  clearcoatRoughness?: number;
+  /** A soft glow at the edges, as fabric has. Used for the suede effect. */
+  sheen?: number;
+  sheenRoughness?: number;
+};
+
+/**
+ * Looks by material name, for example { paint: { color: "#0f1e45" } }.
+ * A material that is not listed looks as it does in the model file.
+ */
+export type ModelAppearance = Record<string, SurfaceLook>;
+
 export type ExplorerApi = {
   /** Move the camera to a view. Glides there unless `instant` is set. */
   show: (view: ExplorerView, options?: { instant?: boolean }) => void;
@@ -110,6 +135,11 @@ export type ExplorerStageProps = {
    * and its buttons (bottom). The car is framed in the space between.
    */
   covered: { top: number; bottom: number };
+  /**
+   * Colours and finishes chosen in the Configurator. Left out by the
+   * Explorer, which always shows the model as it is in its file.
+   */
+  appearance?: ModelAppearance;
   /** True when the visitor asked their device for less animation. */
   reducedMotion: boolean;
   /** Called while the model downloads, with a value from 0 to 1. */
