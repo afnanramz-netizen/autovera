@@ -1,0 +1,2471 @@
+{
+  "models": [
+    {
+      "file": "public/models/cars/ferrari-488/ferrari-488-gtb.glb",
+      "url": "/models/cars/ferrari-488/ferrari-488-gtb.glb",
+      "bytes": 2037204,
+      "generator": "Khronos glTF Blender I/O v5.4.23",
+      "extensionsUsed": [
+        "KHR_draco_mesh_compression",
+        "KHR_materials_clearcoat"
+      ],
+      "extensionsRequired": [
+        "KHR_draco_mesh_compression"
+      ],
+      "dracoCompressed": true,
+      "nodes": 19,
+      "meshCount": 19,
+      "materialCount": 19,
+      "triangles": 579382,
+      "vertices": 402745,
+      "animations": 0,
+      "textures": 0,
+      "images": [],
+      "dimensions": {
+        "width": 2.2465643882751465,
+        "height": 1.239626407623291,
+        "length": 4.62052059173584
+      },
+      "lowestPoint": 0,
+      "centre": [
+        0,
+        0.6198132038116455,
+        0
+      ],
+      "checks": {
+        "realWorldScale": true,
+        "lengthAlongZ": true,
+        "tyresOnGround": true,
+        "centred": true
+      },
+      "parts": {
+        "trim and other": [
+          "accent_red",
+          "black",
+          "carbon",
+          "trim_gloss",
+          "grille",
+          "metal_dark",
+          "mirror"
+        ],
+        "badges and plates": [
+          "badge"
+        ],
+        "body paint": [
+          "paint"
+        ],
+        "brake calipers": [
+          "caliper"
+        ],
+        "brake discs": [
+          "brake_disc"
+        ],
+        "glass": [
+          "window_glass"
+        ],
+        "lights": [
+          "lamp_chrome",
+          "lamp_glass",
+          "lamp_red",
+          "lamp_white"
+        ],
+        "tyres": [
+          "tyre"
+        ],
+        "wheels": [
+          "wheel_logo",
+          "wheel_rim"
+        ]
+      },
+      "meshes": [
+        {
+          "name": "accent_red",
+          "materials": [
+            "accent_red"
+          ],
+          "primitives": 1,
+          "triangles": 124,
+          "size": [
+            0.021798333153128624,
+            0.06067323684692383,
+            0.05946493148803711
+          ]
+        },
+        {
+          "name": "badges",
+          "materials": [
+            "badge"
+          ],
+          "primitives": 1,
+          "triangles": 6978,
+          "size": [
+            0.13384724408388138,
+            0.13336169719696045,
+            0.31331467628479004
+          ]
+        },
+        {
+          "name": "body_black",
+          "materials": [
+            "black"
+          ],
+          "primitives": 1,
+          "triangles": 17044,
+          "size": [
+            1.9408427476882935,
+            0.6139262914657593,
+            3.4854001998901367
+          ]
+        },
+        {
+          "name": "body_carbon",
+          "materials": [
+            "carbon"
+          ],
+          "primitives": 1,
+          "triangles": 53509,
+          "size": [
+            2.0362073183059692,
+            0.896678626537323,
+            4.62052059173584
+          ]
+        },
+        {
+          "name": "body_paint",
+          "materials": [
+            "paint"
+          ],
+          "primitives": 1,
+          "triangles": 172285,
+          "size": [
+            1.966060996055603,
+            1.0662413239479065,
+            4.5710225105285645
+          ]
+        },
+        {
+          "name": "body_trim_gloss",
+          "materials": [
+            "trim_gloss"
+          ],
+          "primitives": 1,
+          "triangles": 41668,
+          "size": [
+            1.8420342206954956,
+            0.7461415529251099,
+            1.8968753218650818
+          ]
+        },
+        {
+          "name": "brake_calipers",
+          "materials": [
+            "caliper"
+          ],
+          "primitives": 1,
+          "triangles": 26589,
+          "size": [
+            1.8159483671188354,
+            0.32891958951950073,
+            2.770304560661316
+          ]
+        },
+        {
+          "name": "brake_discs",
+          "materials": [
+            "brake_disc"
+          ],
+          "primitives": 1,
+          "triangles": 16400,
+          "size": [
+            1.7579141855239868,
+            0.4054473638534546,
+            3.0622951984405518
+          ]
+        },
+        {
+          "name": "glass_windows",
+          "materials": [
+            "window_glass"
+          ],
+          "primitives": 1,
+          "triangles": 20064,
+          "size": [
+            1.5946414470672607,
+            0.38400453329086304,
+            3.2018226385116577
+          ]
+        },
+        {
+          "name": "grilles",
+          "materials": [
+            "grille"
+          ],
+          "primitives": 1,
+          "triangles": 25640,
+          "size": [
+            1.7804597616195679,
+            0.6737954616546631,
+            3.3337132930755615
+          ]
+        },
+        {
+          "name": "lamp_chrome",
+          "materials": [
+            "lamp_chrome"
+          ],
+          "primitives": 1,
+          "triangles": 15525,
+          "size": [
+            1.6303081512451172,
+            0.24274247884750366,
+            0.602800726890564
+          ]
+        },
+        {
+          "name": "lamp_glass",
+          "materials": [
+            "lamp_glass"
+          ],
+          "primitives": 1,
+          "triangles": 4768,
+          "size": [
+            1.666003704071045,
+            0.24693894386291504,
+            0.6099247932434082
+          ]
+        },
+        {
+          "name": "lamp_red",
+          "materials": [
+            "lamp_red"
+          ],
+          "primitives": 1,
+          "triangles": 9088,
+          "size": [
+            1.6850908398628235,
+            0.1522984504699707,
+            0.2133328914642334
+          ]
+        },
+        {
+          "name": "lamp_white",
+          "materials": [
+            "lamp_white"
+          ],
+          "primitives": 1,
+          "triangles": 14145,
+          "size": [
+            1.6546676754951477,
+            0.09000152349472046,
+            0.176055908203125
+          ]
+        },
+        {
+          "name": "metal_dark",
+          "materials": [
+            "metal_dark"
+          ],
+          "primitives": 1,
+          "triangles": 41345,
+          "size": [
+            2.2465643882751465,
+            0.7614065408706665,
+            4.482849836349487
+          ]
+        },
+        {
+          "name": "mirror_glass",
+          "materials": [
+            "mirror"
+          ],
+          "primitives": 1,
+          "triangles": 900,
+          "size": [
+            2.2033132314682007,
+            0.11474019289016724,
+            0.07913804054260254
+          ]
+        },
+        {
+          "name": "tyres",
+          "materials": [
+            "tyre"
+          ],
+          "primitives": 1,
+          "triangles": 61380,
+          "size": [
+            1.9208524823188782,
+            0.7628210783004761,
+            3.4197072982788086
+          ]
+        },
+        {
+          "name": "wheel_logos",
+          "materials": [
+            "wheel_logo"
+          ],
+          "primitives": 1,
+          "triangles": 3244,
+          "size": [
+            1.9064078330993652,
+            0.05574774742126465,
+            2.71268892288208
+          ]
+        },
+        {
+          "name": "wheels_rim",
+          "materials": [
+            "wheel_rim"
+          ],
+          "primitives": 1,
+          "triangles": 48686,
+          "size": [
+            1.9221205711364746,
+            0.5889623165130615,
+            3.2459036111831665
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "accent_red",
+          "part": "trim and other",
+          "colour": "#e00000",
+          "opacity": 1,
+          "metallic": 0.05000000074505806,
+          "roughness": 0.12999999523162842,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 124,
+          "meshes": [
+            "accent_red"
+          ]
+        },
+        {
+          "index": 1,
+          "name": "badge",
+          "part": "badges and plates",
+          "colour": "#f5f5f5",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.20000000298023224,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 6978,
+          "meshes": [
+            "badges"
+          ]
+        },
+        {
+          "index": 2,
+          "name": "black",
+          "part": "trim and other",
+          "colour": "#0f0f12",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.3499999940395355,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 17044,
+          "meshes": [
+            "body_black"
+          ]
+        },
+        {
+          "index": 3,
+          "name": "carbon",
+          "part": "trim and other",
+          "colour": "#292929",
+          "opacity": 1,
+          "metallic": 0.8999999761581421,
+          "roughness": 0.20000000298023224,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 53509,
+          "meshes": [
+            "body_carbon"
+          ]
+        },
+        {
+          "index": 4,
+          "name": "paint",
+          "part": "body paint",
+          "colour": "#890d12",
+          "opacity": 1,
+          "metallic": 0.10000000149011612,
+          "roughness": 0.15000000596046448,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [
+            "KHR_materials_clearcoat"
+          ],
+          "hasUvs": false,
+          "triangles": 172285,
+          "meshes": [
+            "body_paint"
+          ]
+        },
+        {
+          "index": 5,
+          "name": "trim_gloss",
+          "part": "trim and other",
+          "colour": "#252525",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.07999999821186066,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 41668,
+          "meshes": [
+            "body_trim_gloss"
+          ]
+        },
+        {
+          "index": 6,
+          "name": "caliper",
+          "part": "brake calipers",
+          "colour": "#f8eb03",
+          "opacity": 1,
+          "metallic": 0.4000000059604645,
+          "roughness": 0.550000011920929,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 26589,
+          "meshes": [
+            "brake_calipers"
+          ]
+        },
+        {
+          "index": 7,
+          "name": "brake_disc",
+          "part": "brake discs",
+          "colour": "#3b3b3b",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.3799999952316284,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 16400,
+          "meshes": [
+            "brake_discs"
+          ]
+        },
+        {
+          "index": 8,
+          "name": "window_glass",
+          "part": "glass",
+          "colour": "#0d0d10",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.029999999329447746,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 20064,
+          "meshes": [
+            "glass_windows"
+          ]
+        },
+        {
+          "index": 9,
+          "name": "grille",
+          "part": "trim and other",
+          "colour": "#101014",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.20000000298023224,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 25640,
+          "meshes": [
+            "grilles"
+          ]
+        },
+        {
+          "index": 10,
+          "name": "lamp_chrome",
+          "part": "lights",
+          "colour": "#f2f2f2",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.20000000298023224,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 15525,
+          "meshes": [
+            "lamp_chrome"
+          ]
+        },
+        {
+          "index": 11,
+          "name": "lamp_glass",
+          "part": "lights",
+          "colour": "#cccccc",
+          "opacity": 0.2199999988079071,
+          "metallic": 0,
+          "roughness": 0.05000000074505806,
+          "alphaMode": "BLEND",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 4768,
+          "meshes": [
+            "lamp_glass"
+          ]
+        },
+        {
+          "index": 12,
+          "name": "lamp_red",
+          "part": "lights",
+          "colour": "#9e0104",
+          "opacity": 1,
+          "metallic": 0.30000001192092896,
+          "roughness": 0.10000000149011612,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": "#cb1d1d",
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 9088,
+          "meshes": [
+            "lamp_red"
+          ]
+        },
+        {
+          "index": 13,
+          "name": "lamp_white",
+          "part": "lights",
+          "colour": "#bbbbbb",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.30000001192092896,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": "#bcbcbc",
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 14145,
+          "meshes": [
+            "lamp_white"
+          ]
+        },
+        {
+          "index": 14,
+          "name": "metal_dark",
+          "part": "trim and other",
+          "colour": "#505050",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.17000000178813934,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 41345,
+          "meshes": [
+            "metal_dark"
+          ]
+        },
+        {
+          "index": 15,
+          "name": "mirror",
+          "part": "trim and other",
+          "colour": "#6a6a6a",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.019999999552965164,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 900,
+          "meshes": [
+            "mirror_glass"
+          ]
+        },
+        {
+          "index": 16,
+          "name": "tyre",
+          "part": "tyres",
+          "colour": "#1c1c1c",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.6000000238418579,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 61380,
+          "meshes": [
+            "tyres"
+          ]
+        },
+        {
+          "index": 17,
+          "name": "wheel_logo",
+          "part": "wheels",
+          "colour": "#d1c70a",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.38999998569488525,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 3244,
+          "meshes": [
+            "wheel_logos"
+          ]
+        },
+        {
+          "index": 18,
+          "name": "wheel_rim",
+          "part": "wheels",
+          "colour": "#505050",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.17000000178813934,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 48686,
+          "meshes": [
+            "wheels_rim"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "public/models/cars/lamborghini-huracan/lamborghini-huracan-coupe.glb",
+      "url": "/models/cars/lamborghini-huracan/lamborghini-huracan-coupe.glb",
+      "bytes": 1349332,
+      "generator": "Khronos glTF Blender I/O v5.4.23",
+      "extensionsUsed": [
+        "KHR_draco_mesh_compression",
+        "KHR_materials_clearcoat"
+      ],
+      "extensionsRequired": [
+        "KHR_draco_mesh_compression"
+      ],
+      "dracoCompressed": true,
+      "nodes": 20,
+      "meshCount": 20,
+      "materialCount": 20,
+      "triangles": 346195,
+      "vertices": 257274,
+      "animations": 0,
+      "textures": 0,
+      "images": [],
+      "dimensions": {
+        "width": 2.221808433532715,
+        "height": 1.186383843421936,
+        "length": 4.459000110626221
+      },
+      "lowestPoint": 0,
+      "centre": [
+        0,
+        0.593191921710968,
+        0
+      ],
+      "checks": {
+        "realWorldScale": true,
+        "lengthAlongZ": true,
+        "tyresOnGround": true,
+        "centred": true
+      },
+      "parts": {
+        "badges and plates": [
+          "badge_gold"
+        ],
+        "trim and other": [
+          "black",
+          "trim_dark",
+          "chassis",
+          "engine_red",
+          "grille",
+          "metal_bright",
+          "metal_dark"
+        ],
+        "body paint": [
+          "paint"
+        ],
+        "brake calipers": [
+          "caliper"
+        ],
+        "glass": [
+          "glass"
+        ],
+        "interior": [
+          "interior_dark",
+          "interior_leather",
+          "interior_trim"
+        ],
+        "lights": [
+          "lamp_amber",
+          "lamp_glass",
+          "lamp_red",
+          "lamp_white"
+        ],
+        "tyres": [
+          "tyre"
+        ],
+        "wheels": [
+          "wheel_rim"
+        ]
+      },
+      "meshes": [
+        {
+          "name": "badges",
+          "materials": [
+            "badge_gold"
+          ],
+          "primitives": 1,
+          "triangles": 4510,
+          "size": [
+            1.902004361152649,
+            0.1983155608177185,
+            3.621042490005493
+          ]
+        },
+        {
+          "name": "body_black",
+          "materials": [
+            "black"
+          ],
+          "primitives": 1,
+          "triangles": 6238,
+          "size": [
+            1.9019953608512878,
+            0.7134422957897186,
+            4.281320333480835
+          ]
+        },
+        {
+          "name": "body_paint",
+          "materials": [
+            "paint"
+          ],
+          "primitives": 1,
+          "triangles": 12652,
+          "size": [
+            2.221808433532715,
+            1.035357505083084,
+            4.402027368545532
+          ]
+        },
+        {
+          "name": "body_trim_dark",
+          "materials": [
+            "trim_dark"
+          ],
+          "primitives": 1,
+          "triangles": 14454,
+          "size": [
+            1.8693867325782776,
+            0.942362904548645,
+            4.459000110626221
+          ]
+        },
+        {
+          "name": "brake_calipers",
+          "materials": [
+            "caliper"
+          ],
+          "primitives": 1,
+          "triangles": 8339,
+          "size": [
+            1.7815220355987549,
+            0.7014608681201935,
+            2.7476781606674194
+          ]
+        },
+        {
+          "name": "chassis",
+          "materials": [
+            "chassis"
+          ],
+          "primitives": 1,
+          "triangles": 15518,
+          "size": [
+            1.877025067806244,
+            0.7284311056137085,
+            3.974427342414856
+          ]
+        },
+        {
+          "name": "engine_red",
+          "materials": [
+            "engine_red"
+          ],
+          "primitives": 1,
+          "triangles": 55782,
+          "size": [
+            0.5322529971599579,
+            0.1755976676940918,
+            0.7466862797737122
+          ]
+        },
+        {
+          "name": "glass_windows",
+          "materials": [
+            "glass"
+          ],
+          "primitives": 1,
+          "triangles": 1430,
+          "size": [
+            1.6578873991966248,
+            0.36625635623931885,
+            3.2021082639694214
+          ]
+        },
+        {
+          "name": "grilles",
+          "materials": [
+            "grille"
+          ],
+          "primitives": 1,
+          "triangles": 36482,
+          "size": [
+            1.7778857946395874,
+            0.8733843266963959,
+            4.238874912261963
+          ]
+        },
+        {
+          "name": "interior_dark",
+          "materials": [
+            "interior_dark"
+          ],
+          "primitives": 1,
+          "triangles": 18112,
+          "size": [
+            1.6343016028404236,
+            0.9315163493156433,
+            2.745069742202759
+          ]
+        },
+        {
+          "name": "interior_leather",
+          "materials": [
+            "interior_leather"
+          ],
+          "primitives": 1,
+          "triangles": 11431,
+          "size": [
+            1.737181842327118,
+            0.7477498054504395,
+            4.133620381355286
+          ]
+        },
+        {
+          "name": "interior_trim",
+          "materials": [
+            "interior_trim"
+          ],
+          "primitives": 1,
+          "triangles": 2152,
+          "size": [
+            1.4203453660011292,
+            0.669035017490387,
+            1.2455748915672302
+          ]
+        },
+        {
+          "name": "lamp_amber",
+          "materials": [
+            "lamp_amber"
+          ],
+          "primitives": 1,
+          "triangles": 334,
+          "size": [
+            1.8844849467277527,
+            0.24373072385787964,
+            3.795873284339905
+          ]
+        },
+        {
+          "name": "lamp_glass",
+          "materials": [
+            "lamp_glass"
+          ],
+          "primitives": 1,
+          "triangles": 93,
+          "size": [
+            1.7341408133506775,
+            0.595960944890976,
+            4.1171040534973145
+          ]
+        },
+        {
+          "name": "lamp_red",
+          "materials": [
+            "lamp_red"
+          ],
+          "primitives": 1,
+          "triangles": 149,
+          "size": [
+            1.6597892045974731,
+            0.11895859241485596,
+            0.20647180080413818
+          ]
+        },
+        {
+          "name": "lamp_white",
+          "materials": [
+            "lamp_white"
+          ],
+          "primitives": 1,
+          "triangles": 1091,
+          "size": [
+            1.588344931602478,
+            0.16305696964263916,
+            0.35585927963256836
+          ]
+        },
+        {
+          "name": "metal_bright",
+          "materials": [
+            "metal_bright"
+          ],
+          "primitives": 1,
+          "triangles": 39423,
+          "size": [
+            2.1866445541381836,
+            0.7884471118450165,
+            3.988762855529785
+          ]
+        },
+        {
+          "name": "metal_dark",
+          "materials": [
+            "metal_dark"
+          ],
+          "primitives": 1,
+          "triangles": 5099,
+          "size": [
+            1.7476025819778442,
+            0.8544202744960785,
+            3.9500787258148193
+          ]
+        },
+        {
+          "name": "tyres",
+          "materials": [
+            "tyre"
+          ],
+          "primitives": 1,
+          "triangles": 84480,
+          "size": [
+            1.9049071073532104,
+            0.7070518136024475,
+            3.320084571838379
+          ]
+        },
+        {
+          "name": "wheels_rim",
+          "materials": [
+            "wheel_rim"
+          ],
+          "primitives": 1,
+          "triangles": 28426,
+          "size": [
+            1.9069671630859375,
+            0.5920246243476868,
+            3.2050557136535645
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "badge_gold",
+          "part": "badges and plates",
+          "colour": "#d4ab42",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.30000001192092896,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 4510,
+          "meshes": [
+            "badges"
+          ]
+        },
+        {
+          "index": 1,
+          "name": "black",
+          "part": "trim and other",
+          "colour": "#050505",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.3499999940395355,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 6238,
+          "meshes": [
+            "body_black"
+          ]
+        },
+        {
+          "index": 2,
+          "name": "paint",
+          "part": "body paint",
+          "colour": "#d94a08",
+          "opacity": 1,
+          "metallic": 0.5,
+          "roughness": 0.44999998807907104,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [
+            "KHR_materials_clearcoat"
+          ],
+          "hasUvs": false,
+          "triangles": 12652,
+          "meshes": [
+            "body_paint"
+          ]
+        },
+        {
+          "index": 3,
+          "name": "trim_dark",
+          "part": "trim and other",
+          "colour": "#0d0d0e",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.5,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 14454,
+          "meshes": [
+            "body_trim_dark"
+          ]
+        },
+        {
+          "index": 4,
+          "name": "caliper",
+          "part": "brake calipers",
+          "colour": "#e51f05",
+          "opacity": 1,
+          "metallic": 0.20000000298023224,
+          "roughness": 0.4000000059604645,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 8339,
+          "meshes": [
+            "brake_calipers"
+          ]
+        },
+        {
+          "index": 5,
+          "name": "chassis",
+          "part": "trim and other",
+          "colour": "#191919",
+          "opacity": 1,
+          "metallic": 0.30000001192092896,
+          "roughness": 0.6499999761581421,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 15518,
+          "meshes": [
+            "chassis"
+          ]
+        },
+        {
+          "index": 6,
+          "name": "engine_red",
+          "part": "trim and other",
+          "colour": "#b30808",
+          "opacity": 1,
+          "metallic": 0.4000000059604645,
+          "roughness": 0.3499999940395355,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 55782,
+          "meshes": [
+            "engine_red"
+          ]
+        },
+        {
+          "index": 7,
+          "name": "glass",
+          "part": "glass",
+          "colour": "#080a0d",
+          "opacity": 0.3499999940395355,
+          "metallic": 0,
+          "roughness": 0.05000000074505806,
+          "alphaMode": "BLEND",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 1430,
+          "meshes": [
+            "glass_windows"
+          ]
+        },
+        {
+          "index": 8,
+          "name": "grille",
+          "part": "trim and other",
+          "colour": "#0a0a0a",
+          "opacity": 1,
+          "metallic": 0.5,
+          "roughness": 0.5,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 36482,
+          "meshes": [
+            "grilles"
+          ]
+        },
+        {
+          "index": 9,
+          "name": "interior_dark",
+          "part": "interior",
+          "colour": "#0d0d0d",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.6000000238418579,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 18112,
+          "meshes": [
+            "interior_dark"
+          ]
+        },
+        {
+          "index": 10,
+          "name": "interior_leather",
+          "part": "interior",
+          "colour": "#733312",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.699999988079071,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 11431,
+          "meshes": [
+            "interior_leather"
+          ]
+        },
+        {
+          "index": 11,
+          "name": "interior_trim",
+          "part": "interior",
+          "colour": "#8c8c8f",
+          "opacity": 1,
+          "metallic": 0.800000011920929,
+          "roughness": 0.4000000059604645,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 2152,
+          "meshes": [
+            "interior_trim"
+          ]
+        },
+        {
+          "index": 12,
+          "name": "lamp_amber",
+          "part": "lights",
+          "colour": "#ff9900",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.25,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": "#8c4c00",
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 334,
+          "meshes": [
+            "lamp_amber"
+          ]
+        },
+        {
+          "index": 13,
+          "name": "lamp_glass",
+          "part": "lights",
+          "colour": "#e5e5e5",
+          "opacity": 0.15000000596046448,
+          "metallic": 0,
+          "roughness": 0.05000000074505806,
+          "alphaMode": "BLEND",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 93,
+          "meshes": [
+            "lamp_glass"
+          ]
+        },
+        {
+          "index": 14,
+          "name": "lamp_red",
+          "part": "lights",
+          "colour": "#b30505",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.25,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": "#990000",
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 149,
+          "meshes": [
+            "lamp_red"
+          ]
+        },
+        {
+          "index": 15,
+          "name": "lamp_white",
+          "part": "lights",
+          "colour": "#e5f2ff",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.20000000298023224,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": "#bfccd9",
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 1091,
+          "meshes": [
+            "lamp_white"
+          ]
+        },
+        {
+          "index": 16,
+          "name": "metal_bright",
+          "part": "trim and other",
+          "colour": "#cccccc",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.18000000715255737,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 39423,
+          "meshes": [
+            "metal_bright"
+          ]
+        },
+        {
+          "index": 17,
+          "name": "metal_dark",
+          "part": "trim and other",
+          "colour": "#666666",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.3499999940395355,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 5099,
+          "meshes": [
+            "metal_dark"
+          ]
+        },
+        {
+          "index": 18,
+          "name": "tyre",
+          "part": "tyres",
+          "colour": "#060606",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.8999999761581421,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 84480,
+          "meshes": [
+            "tyres"
+          ]
+        },
+        {
+          "index": 19,
+          "name": "wheel_rim",
+          "part": "wheels",
+          "colour": "#9ea3a8",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.2199999988079071,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 28426,
+          "meshes": [
+            "wheels_rim"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "public/models/cars/mercedes-amg-gt/mercedes-amg-gt-r.glb",
+      "url": "/models/cars/mercedes-amg-gt/mercedes-amg-gt-r.glb",
+      "bytes": 1173960,
+      "generator": "Khronos glTF Blender I/O v5.4.23",
+      "extensionsUsed": [
+        "KHR_draco_mesh_compression",
+        "KHR_materials_clearcoat"
+      ],
+      "extensionsRequired": [
+        "KHR_draco_mesh_compression"
+      ],
+      "dracoCompressed": true,
+      "nodes": 11,
+      "meshCount": 11,
+      "materialCount": 11,
+      "triangles": 521304,
+      "vertices": 273367,
+      "animations": 0,
+      "textures": 0,
+      "images": [],
+      "dimensions": {
+        "width": 1.975827932357788,
+        "height": 1.3019689321517944,
+        "length": 4.551000118255615
+      },
+      "lowestPoint": 0,
+      "centre": [
+        1.1920928955078125e-7,
+        0.6509844660758972,
+        0
+      ],
+      "checks": {
+        "realWorldScale": true,
+        "lengthAlongZ": true,
+        "tyresOnGround": true,
+        "centred": true
+      },
+      "parts": {
+        "badges and plates": [
+          "badge"
+        ],
+        "trim and other": [
+          "black",
+          "trim_dark",
+          "grille",
+          "metal_dark"
+        ],
+        "body paint": [
+          "paint"
+        ],
+        "glass": [
+          "window_glass"
+        ],
+        "lights": [
+          "lamp_lens",
+          "lamp_red"
+        ],
+        "tyres": [
+          "tyre"
+        ],
+        "wheels": [
+          "wheel_rim"
+        ]
+      },
+      "meshes": [
+        {
+          "name": "badges",
+          "materials": [
+            "badge"
+          ],
+          "primitives": 1,
+          "triangles": 3430,
+          "size": [
+            0.21380454301834106,
+            0.21587416529655457,
+            0.02294778823852539
+          ]
+        },
+        {
+          "name": "body_black",
+          "materials": [
+            "black"
+          ],
+          "primitives": 1,
+          "triangles": 1316,
+          "size": [
+            1.8923323154449463,
+            0.7080079019069672,
+            4.450193881988525
+          ]
+        },
+        {
+          "name": "body_paint",
+          "materials": [
+            "paint"
+          ],
+          "primitives": 1,
+          "triangles": 200469,
+          "size": [
+            1.9392890930175781,
+            1.171749085187912,
+            4.518329858779907
+          ]
+        },
+        {
+          "name": "body_trim_dark",
+          "materials": [
+            "trim_dark"
+          ],
+          "primitives": 1,
+          "triangles": 71630,
+          "size": [
+            1.8863575458526611,
+            1.0330364406108856,
+            4.525994539260864
+          ]
+        },
+        {
+          "name": "glass_windows",
+          "materials": [
+            "window_glass"
+          ],
+          "primitives": 1,
+          "triangles": 8935,
+          "size": [
+            1.5549412369728088,
+            0.38249027729034424,
+            2.2435866594314575
+          ]
+        },
+        {
+          "name": "grille",
+          "materials": [
+            "grille"
+          ],
+          "primitives": 1,
+          "triangles": 32634,
+          "size": [
+            0.9573234021663666,
+            0.23473027348518372,
+            0.12748169898986816
+          ]
+        },
+        {
+          "name": "lamp_front",
+          "materials": [
+            "lamp_lens"
+          ],
+          "primitives": 1,
+          "triangles": 5436,
+          "size": [
+            1.7245869636535645,
+            0.2330763339996338,
+            0.3927268981933594
+          ]
+        },
+        {
+          "name": "lamp_rear",
+          "materials": [
+            "lamp_red"
+          ],
+          "primitives": 1,
+          "triangles": 4276,
+          "size": [
+            1.634202003479004,
+            0.09604465961456299,
+            0.4710402488708496
+          ]
+        },
+        {
+          "name": "metal_dark",
+          "materials": [
+            "metal_dark"
+          ],
+          "primitives": 1,
+          "triangles": 2720,
+          "size": [
+            1.7711101770401,
+            0.29404717683792114,
+            0.5821102857589722
+          ]
+        },
+        {
+          "name": "tyres",
+          "materials": [
+            "tyre"
+          ],
+          "primitives": 1,
+          "triangles": 51200,
+          "size": [
+            1.9598945379257202,
+            0.7012842893600464,
+            3.3197476863861084
+          ]
+        },
+        {
+          "name": "wheels_rim",
+          "materials": [
+            "wheel_rim"
+          ],
+          "primitives": 1,
+          "triangles": 139258,
+          "size": [
+            1.975827932357788,
+            0.5367387533187866,
+            3.167710304260254
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "badge",
+          "part": "badges and plates",
+          "colour": "#f3f3f3",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.07999999821186066,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 3430,
+          "meshes": [
+            "badges"
+          ]
+        },
+        {
+          "index": 1,
+          "name": "black",
+          "part": "trim and other",
+          "colour": "#0d0d0d",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.6000000238418579,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 1316,
+          "meshes": [
+            "body_black"
+          ]
+        },
+        {
+          "index": 2,
+          "name": "paint",
+          "part": "body paint",
+          "colour": "#70bb5a",
+          "opacity": 1,
+          "metallic": 0.8500000238418579,
+          "roughness": 0.5,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [
+            "KHR_materials_clearcoat"
+          ],
+          "hasUvs": false,
+          "triangles": 200469,
+          "meshes": [
+            "body_paint"
+          ]
+        },
+        {
+          "index": 3,
+          "name": "trim_dark",
+          "part": "trim and other",
+          "colour": "#272727",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.5099999904632568,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 71630,
+          "meshes": [
+            "body_trim_dark"
+          ]
+        },
+        {
+          "index": 4,
+          "name": "window_glass",
+          "part": "glass",
+          "colour": "#161619",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.05000000074505806,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 8935,
+          "meshes": [
+            "glass_windows"
+          ]
+        },
+        {
+          "index": 5,
+          "name": "grille",
+          "part": "trim and other",
+          "colour": "#303030",
+          "opacity": 1,
+          "metallic": 0.5,
+          "roughness": 0.4000000059604645,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 32634,
+          "meshes": [
+            "grille"
+          ]
+        },
+        {
+          "index": 6,
+          "name": "lamp_lens",
+          "part": "lights",
+          "colour": "#d3d6da",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.11999999731779099,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 5436,
+          "meshes": [
+            "lamp_front"
+          ]
+        },
+        {
+          "index": 7,
+          "name": "lamp_red",
+          "part": "lights",
+          "colour": "#951212",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.15000000596046448,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": "#cb1d1d",
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 4276,
+          "meshes": [
+            "lamp_rear"
+          ]
+        },
+        {
+          "index": 8,
+          "name": "metal_dark",
+          "part": "trim and other",
+          "colour": "#555557",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.30000001192092896,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 2720,
+          "meshes": [
+            "metal_dark"
+          ]
+        },
+        {
+          "index": 9,
+          "name": "tyre",
+          "part": "tyres",
+          "colour": "#303030",
+          "opacity": 1,
+          "metallic": 0,
+          "roughness": 0.699999988079071,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 51200,
+          "meshes": [
+            "tyres"
+          ]
+        },
+        {
+          "index": 10,
+          "name": "wheel_rim",
+          "part": "wheels",
+          "colour": "#7c7c7e",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.2800000011920929,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 139258,
+          "meshes": [
+            "wheels_rim"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "public/models/cars/porsche-911/porsche-911-carrera-4s.glb",
+      "url": "/models/cars/porsche-911/porsche-911-carrera-4s.glb",
+      "bytes": 1910748,
+      "generator": "Khronos glTF Blender I/O v5.4.23",
+      "extensionsUsed": [
+        "KHR_draco_mesh_compression",
+        "KHR_materials_clearcoat",
+        "EXT_texture_webp"
+      ],
+      "extensionsRequired": [
+        "KHR_draco_mesh_compression",
+        "EXT_texture_webp"
+      ],
+      "dracoCompressed": true,
+      "nodes": 14,
+      "meshCount": 14,
+      "materialCount": 14,
+      "triangles": 475042,
+      "vertices": 291113,
+      "animations": 0,
+      "textures": 8,
+      "images": [
+        {
+          "name": "badge_color",
+          "type": "image/webp",
+          "bytes": 46990,
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "paint_roughness_metal",
+          "type": "image/webp",
+          "bytes": 53792,
+          "size": [
+            512,
+            512
+          ]
+        },
+        {
+          "name": "lamp_glow",
+          "type": "image/webp",
+          "bytes": 14888,
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "lamp_color",
+          "type": "image/webp",
+          "bytes": 91706,
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "license_plate_normal",
+          "type": "image/webp",
+          "bytes": 8914,
+          "size": [
+            1024,
+            256
+          ]
+        },
+        {
+          "name": "license_plate_color",
+          "type": "image/webp",
+          "bytes": 19920,
+          "size": [
+            1024,
+            256
+          ]
+        },
+        {
+          "name": "tyre_normal",
+          "type": "image/webp",
+          "bytes": 74988,
+          "size": [
+            1024,
+            1024
+          ]
+        },
+        {
+          "name": "tyre_roughness_metal",
+          "type": "image/webp",
+          "bytes": 90422,
+          "size": [
+            1024,
+            1024
+          ]
+        }
+      ],
+      "dimensions": {
+        "width": 1.975716471672058,
+        "height": 1.2556746006011963,
+        "length": 4.379277229309082
+      },
+      "lowestPoint": 0,
+      "centre": [
+        0,
+        0.6278373003005981,
+        0
+      ],
+      "checks": {
+        "realWorldScale": true,
+        "lengthAlongZ": true,
+        "tyresOnGround": true,
+        "centred": true
+      },
+      "parts": {
+        "badges and plates": [
+          "badge",
+          "license_plate"
+        ],
+        "trim and other": [
+          "black",
+          "trim_dark",
+          "trim_metal"
+        ],
+        "body paint": [
+          "paint"
+        ],
+        "brake calipers": [
+          "caliper"
+        ],
+        "glass": [
+          "window_glass"
+        ],
+        "lights": [
+          "lamp_emissive",
+          "lamp_glass",
+          "lamp_lens"
+        ],
+        "tyres": [
+          "tyre"
+        ],
+        "wheels": [
+          "wheel_metal",
+          "wheel_rim"
+        ]
+      },
+      "meshes": [
+        {
+          "name": "badge",
+          "materials": [
+            "badge"
+          ],
+          "primitives": 1,
+          "triangles": 4,
+          "size": [
+            0.0728469043970108,
+            0.03741258382797241,
+            0.0758662223815918
+          ]
+        },
+        {
+          "name": "body_black",
+          "materials": [
+            "black"
+          ],
+          "primitives": 1,
+          "triangles": 12992,
+          "size": [
+            1.7974342107772827,
+            1.0523006319999695,
+            4.2287187576293945
+          ]
+        },
+        {
+          "name": "body_paint",
+          "materials": [
+            "paint"
+          ],
+          "primitives": 1,
+          "triangles": 220560,
+          "size": [
+            1.975716471672058,
+            1.1290687322616577,
+            4.348302364349365
+          ]
+        },
+        {
+          "name": "body_trim_dark",
+          "materials": [
+            "trim_dark"
+          ],
+          "primitives": 1,
+          "triangles": 68428,
+          "size": [
+            1.9666236639022827,
+            1.060253381729126,
+            4.3774495124816895
+          ]
+        },
+        {
+          "name": "body_trim_metal",
+          "materials": [
+            "trim_metal"
+          ],
+          "primitives": 1,
+          "triangles": 37164,
+          "size": [
+            1.9535975456237793,
+            0.9654563665390015,
+            4.2668657302856445
+          ]
+        },
+        {
+          "name": "brake_calipers",
+          "materials": [
+            "caliper"
+          ],
+          "primitives": 1,
+          "triangles": 13312,
+          "size": [
+            1.6129570007324219,
+            0.3681330978870392,
+            2.601914167404175
+          ]
+        },
+        {
+          "name": "glass_windows",
+          "materials": [
+            "window_glass"
+          ],
+          "primitives": 1,
+          "triangles": 12512,
+          "size": [
+            1.4723937511444092,
+            0.33843672275543213,
+            2.466556966304779
+          ]
+        },
+        {
+          "name": "lamp_emissive",
+          "materials": [
+            "lamp_emissive"
+          ],
+          "primitives": 1,
+          "triangles": 10384,
+          "size": [
+            1.8038663864135742,
+            0.3872038424015045,
+            3.7756091356277466
+          ]
+        },
+        {
+          "name": "lamp_glass",
+          "materials": [
+            "lamp_glass"
+          ],
+          "primitives": 1,
+          "triangles": 2040,
+          "size": [
+            1.603163480758667,
+            0.41286101937294006,
+            0.6229053735733032
+          ]
+        },
+        {
+          "name": "lamp_lens",
+          "materials": [
+            "lamp_lens"
+          ],
+          "primitives": 1,
+          "triangles": 6048,
+          "size": [
+            1.4974511861801147,
+            0.3130900263786316,
+            0.4553424119949341
+          ]
+        },
+        {
+          "name": "license_plates",
+          "materials": [
+            "license_plate"
+          ],
+          "primitives": 1,
+          "triangles": 14,
+          "size": [
+            0.49526119232177734,
+            0.19775432348251343,
+            4.331859111785889
+          ]
+        },
+        {
+          "name": "tyres",
+          "materials": [
+            "tyre"
+          ],
+          "primitives": 1,
+          "triangles": 15360,
+          "size": [
+            1.9325485229492188,
+            0.6565180420875549,
+            3.144338607788086
+          ]
+        },
+        {
+          "name": "wheels_metal",
+          "materials": [
+            "wheel_metal"
+          ],
+          "primitives": 1,
+          "triangles": 36704,
+          "size": [
+            1.8986701965332031,
+            0.5255162119865417,
+            3.0270280838012695
+          ]
+        },
+        {
+          "name": "wheels_rim",
+          "materials": [
+            "wheel_rim"
+          ],
+          "primitives": 1,
+          "triangles": 39520,
+          "size": [
+            1.8866158723831177,
+            0.5018991231918335,
+            3.0001081228256226
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "badge",
+          "part": "badges and plates",
+          "colour": "#ffffff",
+          "opacity": 1,
+          "metallic": 0.8894153237342834,
+          "roughness": 0.33611956238746643,
+          "alphaMode": "MASK",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [
+            "base colour"
+          ],
+          "extensions": [],
+          "hasUvs": true,
+          "triangles": 4,
+          "meshes": [
+            "badge"
+          ]
+        },
+        {
+          "index": 1,
+          "name": "black",
+          "part": "trim and other",
+          "colour": "#161616",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 1,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 12992,
+          "meshes": [
+            "body_black"
+          ]
+        },
+        {
+          "index": 2,
+          "name": "paint",
+          "part": "body paint",
+          "colour": "#8e8e8d",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 1,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [
+            "metal/roughness"
+          ],
+          "extensions": [
+            "KHR_materials_clearcoat"
+          ],
+          "hasUvs": true,
+          "triangles": 220560,
+          "meshes": [
+            "body_paint"
+          ]
+        },
+        {
+          "index": 3,
+          "name": "trim_dark",
+          "part": "trim and other",
+          "colour": "#191919",
+          "opacity": 1,
+          "metallic": 0.38476094603538513,
+          "roughness": 0.5185247659683228,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 68428,
+          "meshes": [
+            "body_trim_dark"
+          ]
+        },
+        {
+          "index": 4,
+          "name": "trim_metal",
+          "part": "trim and other",
+          "colour": "#bcbcbc",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.2625890076160431,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [
+            "KHR_materials_clearcoat"
+          ],
+          "hasUvs": false,
+          "triangles": 37164,
+          "meshes": [
+            "body_trim_metal"
+          ]
+        },
+        {
+          "index": 5,
+          "name": "caliper",
+          "part": "brake calipers",
+          "colour": "#ffbe00",
+          "opacity": 1,
+          "metallic": 0.2996385395526886,
+          "roughness": 0.5732463002204895,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [
+            "KHR_materials_clearcoat"
+          ],
+          "hasUvs": false,
+          "triangles": 13312,
+          "meshes": [
+            "brake_calipers"
+          ]
+        },
+        {
+          "index": 6,
+          "name": "window_glass",
+          "part": "glass",
+          "colour": "#142228",
+          "opacity": 1,
+          "metallic": 0.5870807766914368,
+          "roughness": 0.396921306848526,
+          "alphaMode": "OPAQUE",
+          "doubleSided": false,
+          "emissive": null,
+          "textures": [],
+          "extensions": [
+            "KHR_materials_clearcoat"
+          ],
+          "hasUvs": false,
+          "triangles": 12512,
+          "meshes": [
+            "glass_windows"
+          ]
+        },
+        {
+          "index": 7,
+          "name": "lamp_emissive",
+          "part": "lights",
+          "colour": "#ffffff",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.5367652773857117,
+          "alphaMode": "MASK",
+          "doubleSided": true,
+          "emissive": "#ffffff",
+          "textures": [
+            "base colour",
+            "emissive"
+          ],
+          "extensions": [
+            "KHR_materials_clearcoat"
+          ],
+          "hasUvs": true,
+          "triangles": 10384,
+          "meshes": [
+            "lamp_emissive"
+          ]
+        },
+        {
+          "index": 8,
+          "name": "lamp_glass",
+          "part": "lights",
+          "colour": "#131414",
+          "opacity": 0.6141387224197388,
+          "metallic": 0.2578125,
+          "roughness": 0.35379159450531006,
+          "alphaMode": "BLEND",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [
+            "KHR_materials_clearcoat"
+          ],
+          "hasUvs": false,
+          "triangles": 2040,
+          "meshes": [
+            "lamp_glass"
+          ]
+        },
+        {
+          "index": 9,
+          "name": "lamp_lens",
+          "part": "lights",
+          "colour": "#ffffff",
+          "opacity": 0.25,
+          "metallic": 1,
+          "roughness": 0,
+          "alphaMode": "BLEND",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 6048,
+          "meshes": [
+            "lamp_lens"
+          ]
+        },
+        {
+          "index": 10,
+          "name": "license_plate",
+          "part": "badges and plates",
+          "colour": "#d4d4d4",
+          "opacity": 1,
+          "metallic": 0.34219974279403687,
+          "roughness": 0.14098553359508514,
+          "alphaMode": "MASK",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [
+            "base colour",
+            "normal"
+          ],
+          "extensions": [],
+          "hasUvs": true,
+          "triangles": 14,
+          "meshes": [
+            "license_plates"
+          ]
+        },
+        {
+          "index": 11,
+          "name": "tyre",
+          "part": "tyres",
+          "colour": "#0b0b0b",
+          "opacity": 1,
+          "metallic": 0.4577230215072632,
+          "roughness": 1,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [
+            "metal/roughness",
+            "normal"
+          ],
+          "extensions": [],
+          "hasUvs": true,
+          "triangles": 15360,
+          "meshes": [
+            "tyres"
+          ]
+        },
+        {
+          "index": 12,
+          "name": "wheel_metal",
+          "part": "wheels",
+          "colour": "#bcbcbc",
+          "opacity": 1,
+          "metallic": 1,
+          "roughness": 0.2625890076160431,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [
+            "KHR_materials_clearcoat"
+          ],
+          "hasUvs": false,
+          "triangles": 36704,
+          "meshes": [
+            "wheels_metal"
+          ]
+        },
+        {
+          "index": 13,
+          "name": "wheel_rim",
+          "part": "wheels",
+          "colour": "#191919",
+          "opacity": 1,
+          "metallic": 0.38476094603538513,
+          "roughness": 0.5185247659683228,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true,
+          "emissive": null,
+          "textures": [],
+          "extensions": [],
+          "hasUvs": false,
+          "triangles": 39520,
+          "meshes": [
+            "wheels_rim"
+          ]
+        }
+      ]
+    }
+  ],
+  "failures": []
+}
