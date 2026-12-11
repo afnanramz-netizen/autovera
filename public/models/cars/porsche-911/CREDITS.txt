@@ -1,0 +1,29 @@
+porsche-911-carrera-4s.glb
+==========================
+
+This 3D model is based on:
+
+  "(FREE) Porsche 911 Carrera 4S" by Karol Miklas
+  Author:  https://sketchfab.com/karolmiklas
+  Source:  https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf
+  Licence: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)
+           https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes made for the AUTOVERA demonstration website (December 2026):
+
+  - Parts merged into 14 named pieces, one per material.
+  - The second "coat" body shell was removed and replaced by a clearcoat
+    setting on the paint material.
+  - The baked ground-shadow plane (which carried the author's signature)
+    was removed; the author is credited here and in the file's metadata.
+  - Window glass made opaque; headlight lens changed from transmission to
+    simple transparency; cut-out textures switched to alpha cut-out.
+  - Default paint colour darkened to match the original look.
+  - Car centred and placed with the tyres on the ground.
+  - Geometry compressed with Draco, textures converted to WebP.
+
+The modified model is shared under the same licence, CC BY-SA 4.0.
+
+The model shows a Porsche 911 Carrera 4S. "Porsche" and "911" are trademarks
+of their owner. AUTOVERA is a portfolio demonstration and is not affiliated
+with or endorsed by the manufacturer or the model's author.

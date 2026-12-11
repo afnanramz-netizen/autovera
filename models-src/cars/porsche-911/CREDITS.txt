@@ -1,0 +1,25 @@
+Porsche 911 source files
+========================
+
+Every file in this folder is, or is derived from:
+
+  "(FREE) Porsche 911 Carrera 4S" by Karol Miklas
+  Author:  https://sketchfab.com/karolmiklas
+  Source:  https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf
+  Licence: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)
+           https://creativecommons.org/licenses/by-sa/4.0/
+
+What is here:
+
+  free_porsche_911_carrera_4s.glb   The model as downloaded from the source above.
+  *.blend, *.blend1                 Blender working files made from it while
+                                    preparing the web version.
+
+The web version is public/models/cars/porsche-911/porsche-911-carrera-4s.glb.
+The changes made to it are listed in the CREDITS.txt next to that file.
+
+These files are shared under the same licence, CC BY-SA 4.0.
+
+The model shows a Porsche 911 Carrera 4S. "Porsche" and "911" are trademarks
+of their owner. AUTOVERA is a portfolio demonstration and is not affiliated
+with or endorsed by the manufacturer or the model's author.

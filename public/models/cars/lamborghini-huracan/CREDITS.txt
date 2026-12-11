@@ -1,0 +1,55 @@
+LAMBORGHINI HURACAN COUPE - 3D MODEL CREDITS
+============================================
+
+File:      lamborghini-huracan-coupe.glb
+
+Source model
+------------
+Title:     "Lamborghini huracan"
+Author:    jkazulyblanco  (https://sketchfab.com/jkazulyblanco)
+Source:    https://sketchfab.com/3d-models/lamborghini-huracan-dc5d8c922ada44cc87d4bd4f7d147929
+Licence:   CC BY 4.0  (https://creativecommons.org/licenses/by/4.0/)
+           Author must be credited. Commercial use is allowed.
+
+Credit line to show on the website wherever the model appears:
+
+  This work is based on "Lamborghini huracan"
+  (https://sketchfab.com/3d-models/lamborghini-huracan-dc5d8c922ada44cc87d4bd4f7d147929)
+  by jkazulyblanco (https://sketchfab.com/jkazulyblanco)
+  licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for AUTOVERA.
+
+About the origin
+----------------
+The author describes the model as "made in maya and substance painter", and their other uploads
+are a mixed personal portfolio. That is the author's statement; it has not been independently verified.
+
+Changes made for AUTOVERA (11 Dec 2026)
+---------------------------------------
+- All 23 original textures removed. Every surface now uses a plain colour material, picked from the
+  colour the original texture had at that spot. This also removed three photo-based textures
+  (steering wheel, centre console, badge) whose own source is unknown.
+- 10 unnamed meshes regrouped into 20 named parts, one per material.
+- Body paint is its own material, so the website can change the colour.
+- Surface normals recalculated (smoother shading), duplicate points merged.
+- Scaled to real size: 4.459 m long, 2.22 m wide with mirrors, 1.19 m high. Centred, tyres on the ground.
+- Red faces inside the exhaust tips made black. Tail lights, headlights and side indicators given
+  their own lightly glowing materials.
+- Geometry compressed with Draco. 16.9 MB download -> 1.35 MB .glb, 346,195 triangles.
+
+Notes for the website (three.js)
+--------------------------------
+- Needs the Draco decoder (same as the Porsche). No textures.
+- Front of the car faces +Z.
+- Materials: paint, trim_dark, black, chassis, grille, glass, lamp_glass, lamp_white, lamp_red,
+  lamp_amber, wheel_rim, tyre, caliper, metal_bright, metal_dark, engine_red, badge_gold,
+  interior_leather, interior_dark, interior_trim.
+- Good candidates for a configurator: paint, caliper, wheel_rim, interior_leather.
+- It has a real interior (seats, dashboard, steering wheel) and a visible engine.
+- Doors, bonnet and engine cover are NOT separate parts, so they cannot open. Wheels do not spin.
+- This is the original Huracan coupe shape (LP 610-4 style), not a Tecnica. Label it honestly.
+
+Trademark note
+--------------
+"Lamborghini" and "Huracan" are trademarks of Automobili Lamborghini S.p.A. The model carries
+Lamborghini badges and lettering. AUTOVERA is a demo project and is not affiliated with or
+endorsed by Lamborghini.
