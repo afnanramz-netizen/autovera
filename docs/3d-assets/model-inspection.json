@@ -695,7 +695,7 @@
     {
       "file": "public/models/cars/lamborghini-huracan/lamborghini-huracan-coupe.glb",
       "url": "/models/cars/lamborghini-huracan/lamborghini-huracan-coupe.glb",
-      "bytes": 1349332,
+      "bytes": 1354100,
       "generator": "Khronos glTF Blender I/O v5.4.23",
       "extensionsUsed": [
         "KHR_draco_mesh_compression",
@@ -708,8 +708,8 @@
       "nodes": 20,
       "meshCount": 20,
       "materialCount": 20,
-      "triangles": 346195,
-      "vertices": 257274,
+      "triangles": 346187,
+      "vertices": 257254,
       "animations": 0,
       "textures": 0,
       "images": [],
@@ -894,7 +894,7 @@
             "interior_dark"
           ],
           "primitives": 1,
-          "triangles": 18112,
+          "triangles": 19100,
           "size": [
             1.6343016028404236,
             0.9315163493156433,
@@ -907,11 +907,11 @@
             "interior_leather"
           ],
           "primitives": 1,
-          "triangles": 11431,
+          "triangles": 11423,
           "size": [
-            1.737181842327118,
+            1.1643564105033875,
             0.7477498054504395,
-            4.133620381355286
+            0.6683932244777679
           ]
         },
         {
@@ -920,11 +920,11 @@
             "interior_trim"
           ],
           "primitives": 1,
-          "triangles": 2152,
+          "triangles": 1164,
           "size": [
-            1.4203453660011292,
-            0.669035017490387,
-            1.2455748915672302
+            1.1242209672927856,
+            0.4805490970611572,
+            0.32776953279972076
           ]
         },
         {
@@ -1220,7 +1220,7 @@
           "textures": [],
           "extensions": [],
           "hasUvs": false,
-          "triangles": 18112,
+          "triangles": 19100,
           "meshes": [
             "interior_dark"
           ]
@@ -1239,7 +1239,7 @@
           "textures": [],
           "extensions": [],
           "hasUvs": false,
-          "triangles": 11431,
+          "triangles": 11423,
           "meshes": [
             "interior_leather"
           ]
@@ -1258,7 +1258,7 @@
           "textures": [],
           "extensions": [],
           "hasUvs": false,
-          "triangles": 2152,
+          "triangles": 1164,
           "meshes": [
             "interior_trim"
           ]

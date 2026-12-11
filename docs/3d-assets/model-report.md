@@ -24,7 +24,7 @@ Tested on 11 December 2026. Four models were provided and all four were tested. 
 | Site listing             | 911 GT3 RS     | Huracán Tecnica | 488 GTB                           | AMG GT R |
 | File size                | 1.82 MB        | 1.29 MB         | 1.94 MB                           | 1.12 MB  |
 | Loading status           | Loaded         | Loaded          | Loaded                            | Loaded   |
-| Triangles                | 475,042        | 346,195         | 579,382                           | 521,304  |
+| Triangles                | 475,042        | 346,187         | 579,382                           | 521,304  |
 | Parts / materials        | 14 / 14        | 20 / 20         | 19 / 19                           | 11 / 11  |
 | Textures                 | 8 (WebP)       | none            | none                              | none     |
 | Paint colour             | Yes            | Yes             | Yes                               | Yes      |
@@ -34,7 +34,7 @@ Tested on 11 December 2026. Four models were provided and all four were tested. 
 | Brake caliper colour     | Yes            | Yes             | Yes                               | **No**   |
 | Interior colour          | **No**         | Yes             | **No**                            | **No**   |
 | Interior material        | **No**         | Partly          | **No**                            | **No**   |
-| Interior view ready      | No             | **No, defect**  | No                                | No       |
+| Interior view ready      | No             | Yes, plain      | No                                | No       |
 
 All four share the same placement, confirmed by measurement and by eye: real size in metres, front facing +Z, tyres on the ground at height 0, centred.
 
@@ -87,14 +87,14 @@ This is the Carrera 4S model that replaced the plan of a GT3 RS model. The listi
 ## 2. Lamborghini Huracán coupé
 
 - **Model name:** `lamborghini-huracan-coupe.glb`, attached to the listing `lamborghini-huracan-tecnica`
-- **File size:** 1.29 MB (1,349,332 bytes)
+- **File size:** 1.29 MB (1,354,100 bytes)
 - **Loading status:** Loaded. About 0.4 s on the test laptop.
 
 The model is the original Huracán coupé shape, not a Tecnica, so the 3D view must be labelled "Huracán coupé".
 
 **Mesh inspection**
 
-- 20 parts, 346,195 triangles, 257,274 points. No animations.
+- 20 parts, 346,187 triangles, 257,254 points. No animations.
 - Size 4.459 m long, 2.222 m wide (with mirrors), 1.186 m high. Correct scale and orientation.
 - Main body: `body_paint` (only 12,652 triangles: the body panels are simple and slightly uneven up close). Wheels: `wheels_rim`. Tyres: `tyres` (84,480 triangles, a quarter of the whole car). Calipers: `brake_calipers`. Glass: `glass_windows`, see-through. Interior parts: `interior_leather`, `interior_dark`, `interior_trim`. A visible engine: `engine_red`.
 
@@ -111,20 +111,34 @@ The model is the original Huracán coupé shape, not a Tecnica, so the 3D view m
 | Metallic and matte paint | Supported | Tried matte.                                                                                  |
 | Wheels                   | Partial   | Colour tried (black, bronze). Design swap not possible.                                       |
 | Brake caliper colour     | Supported | Tried yellow, blue.                                                                           |
-| Interior colour          | Supported | Seats and door panels tried in red and cream.                                                 |
+| Interior colour          | Supported | Seats tried in red and cream. The door panels are dark plastic and keep their colour.         |
 | Interior material        | Partial   | A smooth leather look and a matte suede look both work. Patterned materials are not possible. |
 
-**Defect found in testing**
+**Defect found in testing, now fixed**
 
-The centre console and the instrument cluster are a patchwork: neighbouring triangles alternate between the metal-trim material and the dark-plastic material. From inside the cabin this shows as jagged light and dark shapes. It is barely visible from outside through the tinted glass.
+The first test found a patchwork: on the centre console and the instrument cluster, neighbouring triangles alternated between the metal-trim material and the dark-plastic material. From inside the cabin this showed as jagged light and dark shapes. A closer look in Blender found the same fault on the steering wheel (rim, hub and column) and in a few small spots on each door panel.
 
-This is a fault in the model file, not in the website, and it needs fixing in Blender (give the whole console one material). Until then `interiorViewAvailable` is `false`, and no interior camera should be offered.
+It was a fault in the model file, left over from replacing the photo textures with plain colours picked triangle by triangle. It was fixed in Blender on 11 December 2026:
+
+- 988 triangles were moved from `interior_trim` to `interior_dark`, so each of these surfaces is now one material. `interior_dark` went from 18,112 to 19,100 triangles and `interior_trim` from 2,152 to 1,164.
+- `interior_trim` now holds only whole, separate pieces: the shells on the backs of the two seats and one small part at the base of each seat.
+- 8 stray sliver triangles were deleted from `interior_leather` (11,431 to 11,423 triangles). They sat outside the cabin, near the front and rear lamps, and were too thin to see: under 0.002 cm² each. They mattered because they stretched the leather part's bounding box to the whole length of the car (4.13 m), which would mislead any camera that frames itself on that part. The leather part is now 1.16 m wide, 0.75 m high and 0.67 m long: the seats only. The remaining 11,423 seat triangles were compared with the earlier working file and are unchanged.
+- Nothing else changed. The other 17 parts are byte for byte the same as in the first export. The car went from 346,195 to 346,187 triangles and the file from 1,349,332 to 1,354,100 bytes. It grew by about 5 KB although triangles were removed: with the strays gone, the compression grid for the seats spans a much smaller box, so the seats are stored more precisely.
+
+**Re-test after the fix (browser, `/dev/models`)**
+
+- "Inside the cabin" shows a clean console, steering wheel and dashboard. The instrument cluster, the steering column and both door panels were also looked at from closer camera positions and are clean.
+- As an extra check, the dark plastic was tinted light blue for one look: the dashboard, console, steering wheel and cluster showed as one even surface with no stray patches.
+- The exterior views (front ¾, side, rear ¾, top) look the same as before the fix. After the stray triangles were removed, the seats were looked at from inside the cabin: they are intact, smoothly shaded, and still change colour with the interior colour option (tried cream).
+- `npm run models:check` passed with 0 failures and 0 warnings.
+- Load time and drawing speed were not measured again. The part count and draw calls (24) are unchanged, and the triangle count is 8 lower.
+
+`interiorViewAvailable` is now `true`. What the interior offers, stated plainly: it is clean but plain. The dashboard, console, steering wheel and door panels are simple dark shapes. There are no dials, screens, buttons or air vents, because that detail was in the photo textures that were removed. No interior camera or viewer is built yet.
 
 **Performance issues:** none on the test laptop: about 3 ms per picture, 24 draw calls (the most of the four, still low).
 
 **Optimisation recommendations**
 
-- Fix the console and instrument cluster materials. This is the one change needed before an interior view.
 - Simplify the tyre tread: 84,480 triangles is far more than the tyres need.
 - A phone version of about 150,000 triangles is easy to reach here, mostly from the tyres and the engine.
 
@@ -228,7 +242,7 @@ For comparison, a smooth 60 pictures per second allows 16.7 ms each, so the lapt
 **Not ready:**
 
 - No 3D Explorer, Configurator or Virtual Showroom exists yet. Those pages still say "Coming soon".
-- No interior view for any car. Three models have no interior; the Lamborghini's has a defect.
+- No interior view is built for any car. Three models have no interior. The Lamborghini's interior is now clean enough for one (see section 2), but it is plain and no interior camera exists yet.
 - No wheel design swap for any car.
 - No phone-sized versions of the models.
 - No real-phone test.

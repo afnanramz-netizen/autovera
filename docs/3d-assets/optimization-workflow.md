@@ -52,7 +52,7 @@ Join everything that shares a material into one part, and name materials the way
 
 This keeps the number of parts low (11 to 20 per car here) and lets the future Configurator find the paint, wheels and calipers by name.
 
-**Check for mixed surfaces.** After regrouping, look at every surface up close. A surface that is half one material and half another shows as a jagged patchwork. The Lamborghini's centre console has exactly this fault and still needs fixing.
+**Check for mixed surfaces.** After regrouping, look at every surface up close. A surface that is half one material and half another shows as a jagged patchwork. The Lamborghini's centre console, instrument cluster and steering wheel had exactly this fault. It was fixed by moving the stray triangles into the material of the surface around them.
 
 ### 5. Optimise textures
 

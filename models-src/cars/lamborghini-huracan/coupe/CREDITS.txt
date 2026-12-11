@@ -36,6 +36,23 @@ Changes made for AUTOVERA (11 Dec 2026)
   their own lightly glowing materials.
 - Geometry compressed with Draco. 16.9 MB download -> 1.35 MB .glb, 346,195 triangles.
 
+Interior material fix (11 Dec 2026, after the browser test)
+-----------------------------------------------------------
+- The centre console, instrument cluster, steering wheel (rim, hub and column) and a few spots on the
+  door panels were a patchwork of interior_trim and interior_dark triangles. 988 triangles were moved
+  from interior_trim to interior_dark, so each of these surfaces is now one material.
+- interior_trim now holds only whole, separate pieces: the shells on the backs of the two seats and
+  one small part at the base of each seat (1,164 triangles).
+- 8 stray sliver triangles were deleted from interior_leather. They sat outside the cabin, near the
+  front and rear lamps, were too thin to see (under 0.002 square centimetres each), and stretched
+  that part's bounding box to the whole length of the car. The leather part now covers only the seats.
+- No visible shape, size, position or exterior part changed. 346,195 -> 346,187 triangles. The file
+  went from 1,349,332 to 1,354,100 bytes: the seats are now stored a little more precisely, because
+  the compression grid no longer has to span the whole car.
+- Working file: lamborghini-huracan-coupe-web-v2.blend (the earlier -web.blend is kept as a fallback).
+- Exported with the same settings as the first export: Draco level 6, 14 bits for positions,
+  14 bits for normals, cameras and lights left out.
+
 Notes for the website (three.js)
 --------------------------------
 - Needs the Draco decoder (same as the Porsche). No textures.

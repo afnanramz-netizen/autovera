@@ -9,7 +9,7 @@ Every figure below is read from the model file itself. Part names are judged fro
 | Model | File size | Triangles | Parts | Materials | Textures | Draco | Length × width × height |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `ferrari-488-gtb.glb` | 1.94 MB | 579,382 | 19 | 19 | 0 | Yes | 4.62 × 2.25 × 1.24 m |
-| `lamborghini-huracan-coupe.glb` | 1.29 MB | 346,195 | 20 | 20 | 0 | Yes | 4.46 × 2.22 × 1.19 m |
+| `lamborghini-huracan-coupe.glb` | 1.29 MB | 346,187 | 20 | 20 | 0 | Yes | 4.46 × 2.22 × 1.19 m |
 | `mercedes-amg-gt-r.glb` | 1.12 MB | 521,304 | 11 | 11 | 0 | Yes | 4.55 × 1.98 × 1.30 m |
 | `porsche-911-carrera-4s.glb` | 1.82 MB | 475,042 | 14 | 14 | 8 | Yes | 4.38 × 1.98 × 1.26 m |
 
@@ -100,7 +100,7 @@ Which way the front points (+Z or −Z) cannot be read from the numbers. It is c
 - **File:** `public/models/cars/lamborghini-huracan/lamborghini-huracan-coupe.glb` (1.29 MB, served at `/models/cars/lamborghini-huracan/lamborghini-huracan-coupe.glb`)
 - **Made with:** Khronos glTF Blender I/O v5.4.23
 - **Extensions:** KHR_draco_mesh_compression, KHR_materials_clearcoat
-- **Geometry:** 346,195 triangles, 257,274 vertices, 20 mesh parts, 0 animations
+- **Geometry:** 346,187 triangles, 257,254 vertices, 20 mesh parts, 0 animations
 - **Textures:** none (every surface is a plain colour)
 - **Size:** 4.459 m long (Z), 2.222 m wide (X), 1.186 m high (Y)
 - **Position:** lowest point at y = 0.000 m, centre at x = 0.000, z = 0.000
@@ -142,9 +142,9 @@ Which way the front points (+Z or −Z) cannot be read from the numbers. It is c
 | `engine_red` | trim and other | #b30808 | 0.40 | 0.35 | opaque | no | none | No | none | 55,782 |
 | `glass` | glass | #080a0d | 0.00 | 0.05 | blend (0.35) | no | none | No | none | 1,430 |
 | `grille` | trim and other | #0a0a0a | 0.50 | 0.50 | opaque | no | none | No | none | 36,482 |
-| `interior_dark` | interior | #0d0d0d | 0.00 | 0.60 | opaque | no | none | No | none | 18,112 |
-| `interior_leather` | interior | #733312 | 0.00 | 0.70 | opaque | no | none | No | none | 11,431 |
-| `interior_trim` | interior | #8c8c8f | 0.80 | 0.40 | opaque | no | none | No | none | 2,152 |
+| `interior_dark` | interior | #0d0d0d | 0.00 | 0.60 | opaque | no | none | No | none | 19,100 |
+| `interior_leather` | interior | #733312 | 0.00 | 0.70 | opaque | no | none | No | none | 11,423 |
+| `interior_trim` | interior | #8c8c8f | 0.80 | 0.40 | opaque | no | none | No | none | 1,164 |
 | `lamp_amber` | lights | #ff9900 | 0.00 | 0.25 | opaque | #8c4c00 | none | No | none | 334 |
 | `lamp_glass` | lights | #e5e5e5 | 0.00 | 0.05 | blend (0.15) | no | none | No | none | 93 |
 | `lamp_red` | lights | #b30505 | 0.00 | 0.25 | opaque | #990000 | none | No | none | 149 |
@@ -167,9 +167,9 @@ Which way the front points (+Z or −Z) cannot be read from the numbers. It is c
 | `engine_red` | `engine_red` | 55,782 | 0.53 × 0.18 × 0.75 |
 | `glass_windows` | `glass` | 1,430 | 1.66 × 0.37 × 3.20 |
 | `grilles` | `grille` | 36,482 | 1.78 × 0.87 × 4.24 |
-| `interior_dark` | `interior_dark` | 18,112 | 1.63 × 0.93 × 2.75 |
-| `interior_leather` | `interior_leather` | 11,431 | 1.74 × 0.75 × 4.13 |
-| `interior_trim` | `interior_trim` | 2,152 | 1.42 × 0.67 × 1.25 |
+| `interior_dark` | `interior_dark` | 19,100 | 1.63 × 0.93 × 2.75 |
+| `interior_leather` | `interior_leather` | 11,423 | 1.16 × 0.75 × 0.67 |
+| `interior_trim` | `interior_trim` | 1,164 | 1.12 × 0.48 × 0.33 |
 | `lamp_amber` | `lamp_amber` | 334 | 1.88 × 0.24 × 3.80 |
 | `lamp_glass` | `lamp_glass` | 93 | 1.73 × 0.60 × 4.12 |
 | `lamp_red` | `lamp_red` | 149 | 1.66 × 0.12 × 0.21 |

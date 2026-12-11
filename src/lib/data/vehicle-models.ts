@@ -91,8 +91,8 @@ export const vehicleModels = {
   "lamborghini-huracan-tecnica": {
     path: "/models/cars/lamborghini-huracan/lamborghini-huracan-coupe.glb",
     format: "glb",
-    fileBytes: 1349332,
-    triangles: 346195,
+    fileBytes: 1354100,
+    triangles: 346187,
     label: "Huracán coupé",
     matchesListing: false,
     status: "tested",
@@ -100,7 +100,7 @@ export const vehicleModels = {
     explorerAvailable: true,
     configuratorAvailable: true,
     hasInterior: true,
-    interiorViewAvailable: false,
+    interiorViewAvailable: true,
     customization: {
       paintColor: {
         support: "supported",
@@ -125,7 +125,7 @@ export const vehicleModels = {
       interiorColor: {
         support: "supported",
         materials: ["interior_leather"],
-        note: "The leather areas (seats and door panels) are their own part. The dark plastics and the metal trim are separate parts and can be coloured too.",
+        note: "The leather areas (the seat cushions, backrests and head restraints) are their own part. The dark plastics (dashboard, centre console, steering wheel, door panels) and the metal trim (the shells on the backs of the seats) are separate parts and can be coloured too.",
       },
       interiorMaterial: {
         support: "partial",
@@ -145,7 +145,7 @@ export const vehicleModels = {
     notes: [
       "The model is the original Huracán coupé shape. The listing is a Huracán Tecnica, so the 3D view must be labelled as a Huracán coupé.",
       "The only one of the four models with a real interior. It looks right through the windows, and the seats recolour correctly.",
-      "Known defect, seen in the browser test: the centre console and the instrument cluster are a patchwork of triangles in two materials (interior_trim and interior_dark). From inside the cabin this shows as jagged light and dark shapes. It has to be fixed in Blender before an interior view is offered, which is why interiorViewAvailable is false.",
+      "Interior view: checked from inside the cabin in the browser after a material fix in Blender. The dashboard, centre console, instrument cluster, steering wheel and door panels are each one clean dark surface (interior_dark); the earlier patchwork of two materials is gone. It is a plain interior: there are no dials, screens, buttons or air vents, because that detail was in the photo textures that were removed. The metal trim (interior_trim) is now only the shells on the backs of the seats and one small part at the base of each seat.",
       "Doors, bonnet and engine cover are not separate parts, so nothing opens. The wheels do not spin.",
     ],
   },
