@@ -1,0 +1,11 @@
+Model Information:
+* title:	Ferrari 488GTB 2015
+* source:	https://sketchfab.com/3d-models/ferrari-488gtb-2015-f523b51c1c4a4a8d8b04773aa54efde9
+* author:	Jayakrishnan Marath (https://sketchfab.com/jayhystic22)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Ferrari 488GTB 2015" (https://sketchfab.com/3d-models/ferrari-488gtb-2015-f523b51c1c4a4a8d8b04773aa54efde9) by Jayakrishnan Marath (https://sketchfab.com/jayhystic22) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

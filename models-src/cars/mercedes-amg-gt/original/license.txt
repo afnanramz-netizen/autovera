@@ -1,0 +1,11 @@
+Model Information:
+* title:	AMG Merc GT
+* source:	https://sketchfab.com/3d-models/amg-merc-gt-a100d545462848549dfb707764e697a4
+* author:	KrystofKlestil (https://sketchfab.com/KrystofKlestil)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "AMG Merc GT" (https://sketchfab.com/3d-models/amg-merc-gt-a100d545462848549dfb707764e697a4) by KrystofKlestil (https://sketchfab.com/KrystofKlestil) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
