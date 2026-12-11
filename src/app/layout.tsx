@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { OutsideStudio } from "@/components/layout/OutsideStudio";
 import { ClientEffects } from "@/components/providers/ClientEffects";
 import { Preloader } from "@/components/ui/Preloader";
 import { CompareTray } from "@/components/vehicles/CompareTray";
@@ -43,10 +44,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </noscript>
         <Preloader />
         <ClientEffects />
-        <Navbar />
+        {/* The Configurator's studio has its own header and fills the
+            screen: the site's bar, footer and comparison bar step aside. */}
+        <OutsideStudio>
+          <Navbar />
+        </OutsideStudio>
         <main className="flex-1">{children}</main>
-        <Footer />
-        <CompareTray />
+        <OutsideStudio>
+          <Footer />
+        </OutsideStudio>
+        <OutsideStudio>
+          <CompareTray />
+        </OutsideStudio>
       </body>
     </html>
   );

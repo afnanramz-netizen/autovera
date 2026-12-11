@@ -140,3 +140,10 @@ export function easeInOut(amount: number) {
     ? 4 * amount * amount * amount
     : 1 - Math.pow(-2 * amount + 2, 3) / 2;
 }
+
+/** The same, but slower at both ends and faster in the middle. */
+export function easeInOutQuart(amount: number) {
+  return amount < 0.5
+    ? 8 * Math.pow(amount, 4)
+    : 1 - Math.pow(-2 * amount + 2, 4) / 2;
+}

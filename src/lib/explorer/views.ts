@@ -88,6 +88,11 @@ export type CameraReport = {
    * clears the page's title (top) and buttons (bottom).
    */
   safeBand: { top: number; bottom: number };
+  /**
+   * How far the picture is slid sideways and down, in pixels, to centre the
+   * car beside a side panel. Zero where there are no side panels.
+   */
+  shift: number[];
 };
 
 /**
@@ -115,9 +120,21 @@ export type SurfaceLook = {
  */
 export type ModelAppearance = Record<string, SurfaceLook>;
 
+export type ShowOptions = {
+  /** Jump there instead of gliding. */
+  instant?: boolean;
+  /** The visitor cannot interrupt the glide by pressing on the car. */
+  locked?: boolean;
+  /**
+   * For stepping in or out of the cabin: cut to a spot just short of the
+   * view and ease the last part of the way, instead of a plain cut.
+   */
+  arrive?: boolean;
+};
+
 export type ExplorerApi = {
   /** Move the camera to a view. Glides there unless `instant` is set. */
-  show: (view: ExplorerView, options?: { instant?: boolean }) => void;
+  show: (view: ExplorerView, options?: ShowOptions) => void;
   zoom: (direction: "in" | "out") => void;
   /** Turn the camera around the car (or the head, inside the cabin). */
   rotate: (degrees: number) => void;
@@ -132,9 +149,16 @@ export type ExplorerStageProps = {
   interiorViews: InteriorView[];
   /**
    * How many pixels of the 3D picture the page covers with its title (top)
-   * and its buttons (bottom). The car is framed in the space between.
+   * and its buttons (bottom), and in the Configurator with panels at the
+   * sides. The car is framed in the space that is left.
    */
-  covered: { top: number; bottom: number };
+  covered: { top: number; bottom: number; left?: number; right?: number };
+  /**
+   * Set by the Configurator's studio only. It switches on the studio's
+   * lighting, its shorter opening and its sweeps and wheel spin. `materials`
+   * names every material the car's options can change.
+   */
+  studio?: { materials: string[] };
   /**
    * Colours and finishes chosen in the Configurator. Left out by the
    * Explorer, which always shows the model as it is in its file.

@@ -22,6 +22,7 @@ import type { Mesh, Object3D, PerspectiveCamera } from "three";
 import {
   EXTERIOR_VIEWS,
   HOME_VIEW,
+  sameView,
   type CameraReport,
   type ExplorerApi,
   type ExplorerView,
@@ -87,6 +88,8 @@ type Move = {
   toZoom: number;
   /** True when the camera must be kept out of the bodywork on the way. */
   clear: boolean;
+  /** True for a move the visitor cannot interrupt by pressing on the car. */
+  locked: boolean;
 };
 
 /** Lens used outside the car. Fairly long, which flatters a car's shape. */
@@ -132,7 +135,17 @@ type RigOptions = {
   interiorViews: InteriorView[];
   onViewChange: (view: ExplorerView | null) => void;
   onInteract: () => void;
+  /**
+   * True in the Configurator's studio. The opening glide is shorter there,
+   * and a close-up is centred in the part of the picture the page leaves
+   * free, instead of in the whole picture.
+   */
+  studio?: boolean;
 };
+
+/** How long the opening glide takes, in seconds. */
+const OPENING_SECONDS = 2.2;
+const STUDIO_OPENING_SECONDS = 1.4;
 
 export type ExplorerRig = ReturnType<typeof createExplorerRig>;
 
@@ -142,6 +155,7 @@ export function createExplorerRig({
   interiorViews,
   onViewChange,
   onInteract,
+  studio = false,
 }: RigOptions) {
   // Measure the car once. Every view is worked out from this box.
   model.updateMatrixWorld(true);
@@ -165,6 +179,16 @@ export function createExplorerRig({
    */
   let coveredTop = 0;
   let coveredBottom = 0;
+  /** The same for panels at the sides. Only the Configurator has those. */
+  let coveredLeft = 0;
+  let coveredRight = 0;
+  /**
+   * How far the whole picture is slid, in pixels, so that its middle lands
+   * in the middle of the free space beside a side panel. It eases to its
+   * new place when the panels change.
+   */
+  let shiftX = 0;
+  let shiftY = 0;
   let reframe = false;
   const padding: FramePadding = { x: SIDE_PADDING, top: 1.6, bottom: 1.6 };
 
@@ -207,6 +231,40 @@ export function createExplorerRig({
     const { width, height } = getState().size;
     return Math.max(width / Math.max(height, 1), 0.2);
   };
+  /** The part of the picture the page leaves free, in pixels. */
+  const freeArea = () => {
+    const { width, height } = getState().size;
+    return {
+      width: Math.max(width - coveredLeft - coveredRight, width * 0.3, 1),
+      height: Math.max(height - coveredTop - coveredBottom, height * 0.3, 1),
+    };
+  };
+  /** The shape of the free space: its width compared with the full height. */
+  const freeAspect = () =>
+    Math.max(freeArea().width / Math.max(getState().size.height, 1), 0.2);
+
+  /** Where the middle of the picture should be slid to, in pixels. */
+  function shiftGoal() {
+    // Inside the cabin the picture fills the screen, panels or not.
+    if (kind === "interior") return { x: 0, y: 0 };
+    return {
+      x: (coveredLeft - coveredRight) / 2,
+      // The studio also slides it up or down, to the middle of what the
+      // header and the option strip leave free.
+      y: studio ? (coveredTop - coveredBottom) / 2 : 0,
+    };
+  }
+
+  /** Slides the picture without changing what the camera looks at. */
+  function applyShift() {
+    const eye = camera();
+    const { width, height } = getState().size;
+    if (Math.abs(shiftX) < 0.5 && Math.abs(shiftY) < 0.5) {
+      if (eye.view?.enabled) eye.clearViewOffset();
+      return;
+    }
+    eye.setViewOffset(width, height, -shiftX, -shiftY, width, height);
+  }
 
   /**
    * The picture runs from -1 at the bottom edge to 1 at the top edge. These
@@ -214,6 +272,12 @@ export function createExplorerRig({
    */
   function safeBand() {
     const height = Math.max(getState().size.height, 1);
+    if (studio) {
+      // The studio slides the picture to the middle of the free space, so
+      // the car has the same room above and below that middle.
+      const half = Math.max(0.3, freeArea().height / height - SAFE_MARGIN);
+      return { top: half, bottom: -half };
+    }
     const edge = (covered: number) =>
       Math.max(0.3, 1 - (2 * covered) / height - SAFE_MARGIN);
     return { top: edge(coveredTop), bottom: -edge(coveredBottom) };
@@ -224,6 +288,9 @@ export function createExplorerRig({
     const band = safeBand();
     padding.top = 1 / band.top;
     padding.bottom = -1 / band.bottom;
+    // A side panel leaves less width: the car has to fit in what is left.
+    padding.x =
+      (SIDE_PADDING * Math.max(getState().size.width, 1)) / freeArea().width;
     return fitDistance(box, orbitTarget, from, EXTERIOR_FOV, aspect(), padding);
   };
 
@@ -258,11 +325,15 @@ export function createExplorerRig({
     if (next.kind === "detail" && wheel) {
       // Far enough back to see the whole wheel with some bodywork around it.
       const halfHeight = Math.tan(MathUtils.degToRad(EXTERIOR_FOV) / 2);
+      // In the studio the wheel is sized for the free space, not the screen.
+      const tall = studio
+        ? freeArea().height / Math.max(getState().size.height, 1)
+        : 1;
       return {
         target: wheel.centre.clone(),
         radius: Math.max(
-          (wheel.diameter * 0.95) / halfHeight,
-          (wheel.diameter * 0.8) / (halfHeight * aspect()),
+          (wheel.diameter * 0.95) / (halfHeight * tall),
+          (wheel.diameter * 0.8) / (halfHeight * freeAspect()),
         ),
         phi: MathUtils.degToRad(90 - 8),
         theta: MathUtils.degToRad(58),
@@ -274,7 +345,11 @@ export function createExplorerRig({
       EXTERIOR_VIEWS.find((item) => item.id === next.id) ?? EXTERIOR_VIEWS[0];
     // Seen from above, the car lies along the longer side of the screen.
     const azimuth =
-      definition.id === "top" ? (aspect() >= 1 ? 90 : 180) : definition.azimuth;
+      definition.id === "top"
+        ? freeAspect() >= 1
+          ? 90
+          : 180
+        : definition.azimuth;
     directionFrom(azimuth, definition.elevation, direction);
     return {
       target: orbitTarget.clone(),
@@ -456,6 +531,7 @@ export function createExplorerRig({
       duration: number;
       instant?: boolean;
       nudge?: boolean;
+      locked?: boolean;
     },
   ) {
     const controls = orbit();
@@ -502,6 +578,7 @@ export function createExplorerRig({
       toZoom,
       clear:
         !fitted && kind !== "interior" && options.view?.kind !== "interior",
+      locked: options.locked ?? false,
     };
     if (controls) controls.enabled = false;
     redraw();
@@ -514,7 +591,7 @@ export function createExplorerRig({
    * would leave the camera pointing nowhere useful.
    */
   function interrupt() {
-    if (!move || !(move.fitted || move.nudge)) return;
+    if (!move || move.locked || !(move.fitted || move.nudge)) return;
     const stopped = move;
     move = null;
     if (stopped.view && view) changeView(null);
@@ -525,6 +602,22 @@ export function createExplorerRig({
   function frame(delta: number) {
     const step = Math.min(delta, MAX_STEP);
     const eye = camera();
+
+    // The picture slides to its new place when a side panel comes or goes.
+    const slide = shiftGoal();
+    if (shiftX !== slide.x || shiftY !== slide.y) {
+      if (reducedMotion) {
+        shiftX = slide.x;
+        shiftY = slide.y;
+      } else {
+        shiftX = MathUtils.damp(shiftX, slide.x, 5, step);
+        shiftY = MathUtils.damp(shiftY, slide.y, 5, step);
+        if (Math.abs(shiftX - slide.x) < 0.5) shiftX = slide.x;
+        if (Math.abs(shiftY - slide.y) < 0.5) shiftY = slide.y;
+      }
+      applyShift();
+      redraw();
+    }
 
     if (move) {
       move.elapsed += step;
@@ -597,10 +690,38 @@ export function createExplorerRig({
       // Going in or out of the cabin is a cut, not a flight through the door.
       const crossing = (next.kind === "interior") !== (kind === "interior");
       changeView(next);
+
+      if (crossing && options?.arrive && !reducedMotion && !options.instant) {
+        /*
+          The studio's way in and out: cut to a spot just short of the view,
+          then ease the last part of the way. Stepping in, the lens opens
+          and the head turns to face the cabin. Stepping out, the camera
+          starts close to the car and draws back.
+        */
+        const start: Pose = { ...pose, target: pose.target.clone() };
+        if (next.kind === "interior") {
+          start.fov = pose.fov - 18;
+          start.theta = pose.theta + 0.26;
+        } else {
+          start.theta = pose.theta + 0.3;
+          start.radius = pose.radius * 0.8;
+        }
+        move = null;
+        place(start);
+        settle(start, next);
+        go(pose, {
+          view: next,
+          duration: next.kind === "interior" ? 1.2 : 1.3,
+          locked: true,
+        });
+        return;
+      }
+
       go(pose, {
         view: next,
         duration: next.kind === "interior" ? 1 : 1.3,
         instant: options?.instant || crossing,
+        locked: options?.locked,
       });
     },
 
@@ -660,6 +781,7 @@ export function createExplorerRig({
         clearance: distanceOutside(box, eye.position),
         carInPicture: picture,
         safeBand: safeBand(),
+        shift: [shiftX, shiftY],
       };
     },
   };
@@ -795,6 +917,9 @@ export function createExplorerRig({
     move = null;
     view = homeView;
     limit(homeView, home);
+    // The picture starts where its side panels want it: no slide at first.
+    ({ x: shiftX, y: shiftY } = shiftGoal());
+    applyShift();
 
     if (reducedMotion) {
       place(home);
@@ -813,7 +938,10 @@ export function createExplorerRig({
       waiting = requestAnimationFrame(() => {
         onViewChange(homeView);
         onReady(api);
-        go(home, { view: homeView, duration: 2.2 });
+        go(home, {
+          view: homeView,
+          duration: studio ? STUDIO_OPENING_SECONDS : OPENING_SECONDS,
+        });
       });
     });
 
@@ -831,14 +959,27 @@ export function createExplorerRig({
    */
   function resize() {
     if (!started) return;
+    // The slide is measured in pixels of the picture's own size.
+    applyShift();
     const shape = aspect();
     if (Math.abs(shape - lastAspect) < 0.001 && !reframe) return;
     lastAspect = shape;
     reframe = false;
     if (kind === "interior") return;
     if (view) {
-      // Re-frame the chosen view so the whole car still fits.
-      go(poseFor(view), { view, duration: 0.5 });
+      const pose = poseFor(view);
+      if (move?.view && sameView(move.view, view)) {
+        // Already gliding to this view: aim for its new framing, and keep
+        // the pace of the glide.
+        move.to = {
+          ...pose,
+          theta: move.from.theta + shortestTurn(move.from.theta, pose.theta),
+        };
+        redraw();
+      } else {
+        // Re-frame the chosen view so the whole car still fits.
+        go(pose, { view, duration: 0.5 });
+      }
     } else if (!move) {
       frameCamera();
       redraw();
@@ -853,13 +994,26 @@ export function createExplorerRig({
     setReducedMotion: (value: boolean) => {
       reducedMotion = value;
     },
-    /** How many pixels of the picture the page covers, top and bottom. */
-    setCovered: (top: number, bottom: number) => {
-      if (top === coveredTop && bottom === coveredBottom) return;
+    /**
+     * How many pixels of the picture the page covers: top and bottom, and in
+     * the Configurator also left and right.
+     */
+    setCovered: (top: number, bottom: number, left = 0, right = 0) => {
+      if (
+        top === coveredTop &&
+        bottom === coveredBottom &&
+        left === coveredLeft &&
+        right === coveredRight
+      ) {
+        return;
+      }
       coveredTop = top;
       coveredBottom = bottom;
+      coveredLeft = left;
+      coveredRight = right;
       reframe = true;
       resize();
+      redraw();
     },
     /** From the orbit controls: the visitor started dragging. */
     handleStart: () => {
