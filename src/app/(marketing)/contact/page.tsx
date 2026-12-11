@@ -1,17 +1,69 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/ui/ComingSoon";
+import { Suspense } from "react";
+import { FormSkeleton } from "@/components/auth/FormSkeleton";
+import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { SignInGate } from "@/components/forms/SignInGate";
+import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { contactInfo } from "@/lib/constants";
+import { vehicleChoices } from "@/lib/vehicles/choices";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = {
+  title: "Contact",
+  description: "Send an enquiry to AUTOVÉRA.",
+};
 
-// Planned route. The enquiry form is built in a later phase.
-export default function Page() {
+export default function ContactPage() {
   return (
-    <ComingSoon
-      eyebrow="Enquiries · Coming soon"
-      title="Contact"
-      description="The enquiry form has not been built yet. It arrives in a later phase of this project, so no message can be sent from here today."
-      action={{ label: "Explore Cars", href: "/inventory" }}
-      secondaryAction={{ label: "Return Home", href: "/" }}
-    />
+    <>
+      <PageHeader
+        crumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
+        eyebrow="Enquiries"
+        title={
+          <>
+            Get in <em className="text-gold">touch</em>
+          </>
+        }
+        description="Ask about a car in the collection, or anything else."
+      />
+      <Container className="grid gap-16 py-16 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-24">
+        <aside>
+          <p className="border-gold/40 text-silver border px-5 py-4 text-sm leading-relaxed">
+            <span className="tracking-luxe text-gold block text-[0.6rem] font-semibold uppercase">
+              A demonstration site
+            </span>
+            <span className="mt-2 block">
+              AUTOVÉRA is a portfolio project. An enquiry sent here is stored
+              with your account, and that is all: no dealer reads it and nobody
+              will reply. Please do not send anything private.
+            </span>
+          </p>
+
+          <dl className="mt-10 space-y-6">
+            {contactInfo.map((item) => (
+              <div key={item.label}>
+                <dt className="tracking-luxe text-muted text-[0.62rem] font-semibold uppercase">
+                  {item.label}
+                </dt>
+                <dd className="text-ivory mt-2 text-sm">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-muted/80 mt-6 text-xs leading-relaxed">
+            These contact details are placeholders, not a real showroom.
+          </p>
+        </aside>
+
+        <div>
+          {/* The form depends on who is signed in and on "?vehicle=", which
+              only the browser knows. */}
+          <Suspense fallback={<FormSkeleton fields={3} />}>
+            <SignInGate what="send an enquiry">
+              <EnquiryForm choices={vehicleChoices()} />
+            </SignInGate>
+          </Suspense>
+        </div>
+      </Container>
+    </>
   );
 }

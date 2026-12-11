@@ -34,3 +34,16 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Backend: accounts and database
+
+Customer accounts, the database and file storage run on Supabase. How they
+fit together, and how to set them up step by step, is in
+[docs/backend/README.md](docs/backend/README.md).
+
+```bash
+npm run db:test      # test the database files and security rules locally
+npm run check:forms  # test every form's rules with good and bad input
+npm run db:build     # rebuild supabase/seed.sql and setup.sql from the vehicle data
+npm run db:probe     # test the real Supabase project from outside, as a signed-out visitor
+```

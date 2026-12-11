@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { SavedOverview } from "@/components/configurator/SavedConfigurations";
+import {
+  SavedOverview,
+  SavedWhere,
+} from "@/components/configurator/SavedConfigurations";
 import { ExplorerCarLinks } from "@/components/explorer/ExplorerCarLinks";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -17,7 +20,7 @@ export const metadata: Metadata = {
   The Configurator's front page: /configurator
 
   Lists the cars that can be configured (those with a tested 3D model) and
-  the configurations saved in this browser.
+  the visitor's saved configurations.
 */
 export default function ConfiguratorPage() {
   const vehicles = getConfiguratorVehicles();
@@ -78,10 +81,7 @@ export default function ConfiguratorPage() {
           <div className="mt-8">
             <SavedOverview cars={cars} />
           </div>
-          <p className="text-muted/80 mt-6 max-w-2xl text-xs leading-relaxed">
-            Saved in this browser, on this device only. AUTOVÉRA has no customer
-            accounts yet, so nothing is uploaded or synced to other devices.
-          </p>
+          <SavedWhere />
         </section>
       </Container>
     </>

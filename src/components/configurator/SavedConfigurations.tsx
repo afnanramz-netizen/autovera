@@ -3,9 +3,9 @@
 /*
   Lists of saved configurations.
 
-  Saved configurations live in this browser only (see
-  src/stores/configurator.ts). Nothing here talks to a server, and the pages
-  that use these lists say so.
+  Saved configurations are kept with the visitor's account when they are
+  signed in, and in this browser when they are not (see
+  src/stores/configurator.ts). The pages that use these lists say which.
 */
 
 import Link from "next/link";
@@ -235,5 +235,32 @@ export function SavedOverview({
         );
       })}
     </ul>
+  );
+}
+
+/** Says where the saved configurations are kept: an account or this browser. */
+export function SavedWhere() {
+  const hydrated = useHydrated(useConfigurator);
+  const inAccount = useConfigurator((state) => state.savedOwner !== null);
+
+  return (
+    <p className="text-muted/80 mt-6 max-w-2xl text-xs leading-relaxed">
+      {!hydrated ? (
+        "\u00a0"
+      ) : inAccount ? (
+        "Saved with your AUTOVÉRA account, so they are here wherever you sign in."
+      ) : (
+        <>
+          Saved in this browser, on this device only.{" "}
+          <Link
+            href="/login?next=/configurator"
+            className="text-silver hover:text-gold underline underline-offset-2 transition-colors"
+          >
+            Sign in
+          </Link>{" "}
+          to keep them with your account instead.
+        </>
+      )}
+    </p>
   );
 }

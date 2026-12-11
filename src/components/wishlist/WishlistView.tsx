@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -16,15 +17,18 @@ const gridClass = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
 
 /*
   Shows the vehicles saved with the heart button.
-  The list lives in the browser's localStorage, which only exists in the
-  browser. So the page first shows a skeleton, then the real list once it
-  has been read. That avoids a "hydration error" (server and browser
+  The list is kept in the browser (and, for a signed-in visitor, with their
+  account: see src/stores/wishlist.ts). The browser's copy only exists in
+  the browser, so the page first shows a skeleton, then the real list once
+  it has been read. That avoids a "hydration error" (server and browser
   disagreeing about what the page should contain).
 */
 export function WishlistView() {
   const hydrated = useHydrated(useWishlist);
   const ids = useWishlist((state) => state.ids);
   const clear = useWishlist((state) => state.clear);
+  // True when the list is kept with a signed-in account.
+  const inAccount = useWishlist((state) => state.owner !== null);
 
   if (!hydrated) {
     return (
@@ -58,8 +62,10 @@ export function WishlistView() {
             Your wishlist is empty
           </h2>
           <p className="text-muted relative mt-5 max-w-md text-sm leading-relaxed">
-            Tap the heart on any vehicle to keep it here. Saved vehicles stay in
-            this browser, ready for when you return.
+            Tap the heart on any vehicle to keep it here.{" "}
+            {inAccount
+              ? "Saved vehicles are kept with your account."
+              : "Saved vehicles stay in this browser, ready for when you return."}
           </p>
           <Button href="/inventory" className="relative mt-10">
             Explore Cars
@@ -108,8 +114,20 @@ export function WishlistView() {
       </div>
 
       <p className="text-muted/80 mt-12 text-xs leading-relaxed">
-        Your wishlist is stored only in this browser for now. Customer accounts
-        arrive in a later phase, when it will follow you across devices.
+        {inAccount ? (
+          "Your wishlist is kept with your AUTOVÉRA account, so it is here wherever you sign in."
+        ) : (
+          <>
+            Your wishlist is stored in this browser only.{" "}
+            <Link
+              href="/login?next=/wishlist"
+              className="text-silver hover:text-gold underline underline-offset-2 transition-colors"
+            >
+              Sign in
+            </Link>{" "}
+            to keep it with your account instead.
+          </>
+        )}
       </p>
     </Container>
   );

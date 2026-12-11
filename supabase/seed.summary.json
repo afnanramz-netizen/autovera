@@ -1,0 +1,13 @@
+{
+  "brands": 14,
+  "vehicles": 44,
+  "vehiclesWith3d": 4,
+  "pictures": 195,
+  "configuratorChoices": 124,
+  "configurable": [
+    "porsche-911-gt3-rs",
+    "lamborghini-huracan-tecnica",
+    "ferrari-488-gtb",
+    "mercedes-amg-gt-r"
+  ]
+}
