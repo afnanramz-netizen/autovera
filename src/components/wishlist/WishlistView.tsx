@@ -1,0 +1,116 @@
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
+import { Heart } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import {
+  VehicleCard,
+  VehicleCardSkeleton,
+} from "@/components/vehicles/VehicleCard";
+import { useHydrated } from "@/hooks/useHydrated";
+import { vehicles } from "@/lib/data/vehicles";
+import { useWishlist } from "@/stores/wishlist";
+
+const gridClass = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
+
+/*
+  Shows the vehicles saved with the heart button.
+  The list lives in the browser's localStorage, which only exists in the
+  browser. So the page first shows a skeleton, then the real list once it
+  has been read. That avoids a "hydration error" (server and browser
+  disagreeing about what the page should contain).
+*/
+export function WishlistView() {
+  const hydrated = useHydrated(useWishlist);
+  const ids = useWishlist((state) => state.ids);
+  const clear = useWishlist((state) => state.clear);
+
+  if (!hydrated) {
+    return (
+      <Container className="py-12 md:py-16">
+        <div aria-busy="true" aria-label="Loading wishlist">
+          <div className="bg-ivory/10 h-8 w-48 animate-pulse" />
+          <div className={`${gridClass} mt-10`}>
+            {Array.from({ length: 3 }, (_, index) => (
+              <VehicleCardSkeleton key={index} />
+            ))}
+          </div>
+        </div>
+      </Container>
+    );
+  }
+
+  const saved = ids
+    .map((id) => vehicles.find((vehicle) => vehicle.id === id))
+    .filter((vehicle) => vehicle !== undefined);
+
+  if (saved.length === 0) {
+    return (
+      <Container className="py-20 md:py-28">
+        <div className="border-ivory/10 relative flex flex-col items-center overflow-hidden border px-6 py-20 text-center md:py-28">
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-[radial-gradient(ellipse_45%_55%_at_50%_0%,rgba(198,166,107,0.12),transparent_70%)]"
+          />
+          <Heart className="text-gold relative size-10" strokeWidth={1} />
+          <h2 className="text-ivory relative mt-7 font-serif text-3xl font-light md:text-5xl">
+            Your wishlist is empty
+          </h2>
+          <p className="text-muted relative mt-5 max-w-md text-sm leading-relaxed">
+            Tap the heart on any vehicle to keep it here. Saved vehicles stay in
+            this browser, ready for when you return.
+          </p>
+          <Button href="/inventory" className="relative mt-10">
+            Explore Cars
+          </Button>
+        </div>
+      </Container>
+    );
+  }
+
+  return (
+    <Container className="py-12 md:py-16">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p aria-live="polite" className="text-muted text-sm">
+          <span className="text-ivory font-serif text-2xl">{saved.length}</span>{" "}
+          saved {saved.length === 1 ? "vehicle" : "vehicles"}
+        </p>
+        <button
+          type="button"
+          onClick={clear}
+          className="tracking-luxe text-muted hover:text-gold text-[0.65rem] font-semibold uppercase transition-colors duration-300"
+        >
+          Clear wishlist
+        </button>
+      </div>
+
+      <div className={`${gridClass} mt-10`}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          {saved.map((vehicle) => (
+            <motion.div
+              key={vehicle.id}
+              layout
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="flex"
+            >
+              <VehicleCard
+                vehicle={vehicle}
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                className="w-full"
+              />
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
+
+      <p className="text-muted/80 mt-12 text-xs leading-relaxed">
+        Your wishlist is stored only in this browser for now. Customer accounts
+        arrive in a later phase, when it will follow you across devices.
+      </p>
+    </Container>
+  );
+}

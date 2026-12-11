@@ -4,10 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, User, X } from "lucide-react";
+import { Heart, Menu, User, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/layout/Logo";
+import { useHydrated } from "@/hooks/useHydrated";
+import { useScrollLock } from "@/hooks/useScrollLock";
 import { mainNav } from "@/lib/constants";
+import { useWishlist } from "@/stores/wishlist";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
@@ -24,12 +27,11 @@ export function Navbar() {
   }, []);
 
   // Stop the page behind the mobile menu from scrolling.
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+  useScrollLock(open);
+
+  // Number of saved vehicles, shown once the browser has loaded the wishlist.
+  const wishlistReady = useHydrated(useWishlist);
+  const wishlistCount = useWishlist((state) => state.ids.length);
 
   return (
     <header
@@ -43,9 +45,12 @@ export function Navbar() {
       <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-6 md:px-10">
         <Logo />
 
-        <nav aria-label="Main" className="hidden items-center gap-9 xl:flex">
+        <nav aria-label="Main" className="hidden items-center gap-8 xl:flex">
           {mainNav.map((item) => {
-            const active = pathname.startsWith(item.href);
+            const active =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
@@ -64,18 +69,44 @@ export function Navbar() {
 
         <div className="flex items-center gap-4">
           <Link
-            href="/login"
-            aria-label="Account"
-            className="text-silver hover:text-gold hidden transition-colors sm:block"
+            href="/wishlist"
+            aria-label={
+              wishlistReady && wishlistCount > 0
+                ? `Wishlist, ${wishlistCount} saved`
+                : "Wishlist"
+            }
+            title="Wishlist"
+            onClick={() => setOpen(false)}
+            className={cn(
+              "relative flex size-10 items-center justify-center transition-colors duration-300",
+              pathname === "/wishlist"
+                ? "text-gold"
+                : "text-silver hover:text-gold",
+            )}
           >
-            <User className="size-5" strokeWidth={1.4} />
+            <Heart className="size-[1.15rem]" strokeWidth={1.4} />
+            {wishlistReady && wishlistCount > 0 && (
+              <span
+                aria-hidden
+                className="bg-gold text-obsidian absolute top-0.5 right-0 flex h-4 min-w-4 items-center justify-center px-1 text-[0.6rem] leading-none font-bold"
+              >
+                {wishlistCount}
+              </span>
+            )}
+          </Link>
+          <Link
+            href="/login"
+            className="tracking-luxe text-silver hover:text-gold hidden items-center gap-2.5 text-[0.7rem] font-medium uppercase transition-colors sm:flex"
+          >
+            <User className="size-4" strokeWidth={1.4} />
+            Login
           </Link>
           <Button
             href="/test-drive"
             variant="outline"
-            className="hidden sm:inline-flex"
+            className="hidden md:inline-flex xl:hidden 2xl:inline-flex"
           >
-            Book a Test Drive
+            Book a Viewing
           </Button>
           <button
             type="button"
@@ -97,13 +128,14 @@ export function Navbar() {
         {open && (
           <motion.nav
             aria-label="Mobile"
+            data-lenis-prevent
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
             className="bg-obsidian absolute inset-x-0 top-20 flex h-[calc(100dvh-5rem)] flex-col justify-between overflow-y-auto px-6 pt-10 pb-10 xl:hidden"
           >
-            <ul className="flex flex-col gap-6">
+            <ul className="flex flex-col gap-5">
               {mainNav.map((item, index) => (
                 <motion.li
                   key={item.href}
@@ -127,7 +159,7 @@ export function Navbar() {
                 size="lg"
                 onClick={() => setOpen(false)}
               >
-                Book a Test Drive
+                Book a Viewing
               </Button>
               <Button
                 href="/login"
@@ -135,7 +167,7 @@ export function Navbar() {
                 size="lg"
                 onClick={() => setOpen(false)}
               >
-                Sign In
+                Login / Account
               </Button>
             </div>
           </motion.nav>

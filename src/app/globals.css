@@ -9,11 +9,13 @@
 @theme inline {
   --color-obsidian: #08090b;
   --color-charcoal: #111317;
+  --color-card: #191c21;
   --color-graphite: #1a1d23;
   --color-gold: #c6a66b;
   --color-gold-soft: #d9c08f;
   --color-silver: #c5cbd3;
   --color-ivory: #f5f5f2;
+  --color-muted: #9299a3;
 
   --font-serif: var(--font-cormorant), "Times New Roman", serif;
   --font-sans: var(--font-manrope), system-ui, sans-serif;
@@ -25,7 +27,6 @@
 html {
   background: var(--color-obsidian);
   color-scheme: dark;
-  scroll-behavior: smooth;
 }
 
 body {
@@ -47,5 +48,25 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* Page transition: a soft fade-in each time a new page is shown. */
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.page-fade {
+  animation: page-fade 0.7s var(--ease-luxe) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-fade {
+    animation: none;
   }
 }

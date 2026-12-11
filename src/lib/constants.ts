@@ -6,9 +6,10 @@ export const siteConfig = {
 } as const;
 
 export const mainNav = [
-  { label: "Inventory", href: "/inventory" },
+  { label: "Home", href: "/" },
+  { label: "Explore Cars", href: "/inventory" },
   { label: "Showroom", href: "/showroom" },
-  { label: "Configurator", href: "/configurator" },
+  { label: "Compare", href: "/compare" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ] as const;
@@ -17,25 +18,39 @@ export const footerNav = [
   {
     title: "Explore",
     links: [
-      { label: "Inventory", href: "/inventory" },
+      { label: "Explore Cars", href: "/inventory" },
       { label: "Virtual Showroom", href: "/showroom" },
       { label: "Configurator", href: "/configurator" },
       { label: "Compare", href: "/compare" },
+      { label: "Wishlist", href: "/wishlist" },
     ],
   },
   {
-    title: "Services",
+    title: "Company",
     links: [
-      { label: "Book a Test Drive", href: "/test-drive" },
-      { label: "Enquiries", href: "/contact" },
       { label: "About AUTOVÉRA", href: "/about" },
-    ],
-  },
-  {
-    title: "Account",
-    links: [
+      { label: "Book a Viewing", href: "/test-drive" },
+      { label: "Contact", href: "/contact" },
       { label: "Sign In", href: "/login" },
-      { label: "Create Account", href: "/signup" },
     ],
   },
+] as const;
+
+// Placeholder details. Replace with real ones before launch.
+export const contactInfo = [
+  { label: "Showroom", value: "Address to be announced" },
+  { label: "Email", value: "concierge@autovera.example" },
+  { label: "Telephone", value: "+00 000 000 0000" },
+] as const;
+
+export const socialLinks = [
+  { label: "Instagram", href: "https://www.instagram.com" },
+  { label: "YouTube", href: "https://www.youtube.com" },
+  { label: "LinkedIn", href: "https://www.linkedin.com" },
+  { label: "X", href: "https://x.com" },
+] as const;
+
+export const legalLinks = [
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms and Conditions", href: "/terms" },
 ] as const;

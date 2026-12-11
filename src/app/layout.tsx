@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { ClientEffects } from "@/components/providers/ClientEffects";
+import { Preloader } from "@/components/ui/Preloader";
+import { CompareTray } from "@/components/vehicles/CompareTray";
 import { siteConfig } from "@/lib/constants";
 import "./globals.css";
 
@@ -34,9 +37,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${cormorant.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        {/* Without JavaScript the loading screen could never lift, so hide it. */}
+        <noscript>
+          <style>{`#preloader { display: none; }`}</style>
+        </noscript>
+        <Preloader />
+        <ClientEffects />
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
+        <CompareTray />
       </body>
     </html>
   );
