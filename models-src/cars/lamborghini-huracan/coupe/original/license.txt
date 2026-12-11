@@ -1,0 +1,11 @@
+Model Information:
+* title:	Lamborghini huracan
+* source:	https://sketchfab.com/3d-models/lamborghini-huracan-dc5d8c922ada44cc87d4bd4f7d147929
+* author:	jkazulyblanco (https://sketchfab.com/jkazulyblanco)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Lamborghini huracan" (https://sketchfab.com/3d-models/lamborghini-huracan-dc5d8c922ada44cc87d4bd4f7d147929) by jkazulyblanco (https://sketchfab.com/jkazulyblanco) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
