@@ -1239,6 +1239,9 @@ export function VirtualShowroom({ cars }: { cars: ShowroomCar[] }) {
                     touch
                       ? "right-3 max-w-[52%] text-right"
                       : "left-3 max-w-[34rem] md:left-5",
+                    // On a narrow window the chosen car's sheet covers this
+                    // corner, and carries that car's credit itself.
+                    chosen && "max-md:hidden",
                   )}
                 >
                   3D models: {creditLine}.{" "}
