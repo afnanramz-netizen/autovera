@@ -241,7 +241,7 @@ For comparison, a smooth 60 pictures per second allows 16.7 ms each, so the lapt
 
 **Not ready:**
 
-- No Virtual Showroom exists yet. That page still says "Coming soon". (The 3D Explorer was added afterwards in Phase 5, and the Configurator in Phase 6.)
+- At the time of this report there was no Virtual Showroom. (The 3D Explorer was added afterwards in Phase 5, the Configurator in Phase 6, and the Virtual Showroom after that: see the README in this folder.)
 - Three models have no interior. The Lamborghini's interior is clean enough to view (see section 2) but plain; Phase 5 added an interior view for it alone.
 - No wheel design swap for any car.
 - No phone-sized versions of the models.

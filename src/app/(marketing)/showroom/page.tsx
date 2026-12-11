@@ -1,13 +1,21 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/ui/ComingSoon";
+import { VirtualShowroom } from "@/components/showroom/VirtualShowroom";
+import { getShowroomCars } from "@/lib/showroom/cars";
 
-export const metadata: Metadata = { title: "Virtual Showroom" };
+export const metadata: Metadata = {
+  title: "Virtual Showroom",
+  description:
+    "Walk through AUTOVÉRA's 3D showroom, go up to each car on its platform, then inspect it or change its colours.",
+};
 
-export default function Page() {
-  return (
-    <ComingSoon
-      title="Virtual Showroom"
-      description="The cinematic showroom arrives in Phase 9."
-    />
-  );
+/*
+  The Virtual Showroom: /showroom
+
+  Which cars are on display is decided by the vehicle data alone: every car
+  whose 3D model is tested and cleared for the 3D Explorer gets a platform
+  (see src/lib/showroom/cars.ts). The page itself is light; the 3D engine
+  and the models are fetched when a visitor presses "Enter the showroom".
+*/
+export default function ShowroomPage() {
+  return <VirtualShowroom cars={getShowroomCars()} />;
 }

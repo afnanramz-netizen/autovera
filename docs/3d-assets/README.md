@@ -120,6 +120,47 @@ A share link is the page address with the choices in it, for example `/configura
 
 `npm run models:check` also checks that `originals` matches the colours in the model file, and that no material is claimed by two different options.
 
+## The Virtual Showroom
+
+Built after the Configurator studio. Its address is `/showroom`. The page opens as an ordinary front page; pressing "Enter the Showroom" lays a 3D room over the whole screen, where a visitor walks among the cars. Nothing 3D is downloaded before that button is pressed.
+
+**Which cars are on display** is decided by the vehicle data alone: every car whose model is `tested` and has `explorerAvailable: true` gets a platform, in the order of the vehicle data (`src/lib/showroom/cars.ts`). Clearing a new model for the Explorer is all it takes; the room grows by a row for every two cars. No model file is copied: the showroom loads the same `.glb` files as the Explorer and the Configurator, through the same loader.
+
+The showroom does not have its own Explorer or Configurator. "Inspect Vehicle" opens `/inventory/<car>/explore` and "Customize Vehicle" opens `/configurator/<car>`. Going back returns the visitor to the spot they stood on.
+
+| File                                                               | What it does                                                                                                              |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/(marketing)/showroom/page.tsx`                            | The page. Reads the cars from the vehicle data and hands them over.                                                       |
+| `src/lib/showroom/cars.ts`                                         | Builds the list of cars on display from the vehicle data, with honest names, the listing's figures, credits and links.    |
+| `src/lib/showroom/layout.ts`                                       | The floor plan as plain numbers: room size, platforms, plaques, columns, what is solid, where a visitor arrives.          |
+| `src/lib/showroom/walk.ts`                                         | Walking: speed, turning, looking, gliding to a car, and never passing through a wall, a platform, a plaque or a column.   |
+| `src/components/showroom/VirtualShowroom.tsx`                      | The page around the 3D picture: the stages of a visit, keyboard, mouse and touch input, the top bar, loading and errors.  |
+| `src/components/showroom/ShowroomFront.tsx`                        | The front page: the invitation, the list of cars on display with credits, the control guide.                              |
+| `src/components/showroom/ShowroomPanels.tsx`                       | The panels: a car's details, the collection list, the control guide, settings, credits.                                   |
+| `src/components/showroom/TouchStick.tsx`                           | The on-screen walking stick for touch screens.                                                                            |
+| `src/components/three/showroom/ShowroomStage.tsx`                  | The 3D picture: canvas, lighting environment, floor, and one car per platform. Downloaded only when a visitor enters.     |
+| `src/lib/three/showroom-room.ts`                                   | Builds the room itself: ceiling and light strips, walls, glass, doorway, platforms, rings, plaques, lights.               |
+| `src/lib/three/showroom-textures.ts`                               | Every picture in the room (glows, floor slabs, evening sky, wordmark, plaques), drawn in the browser. Nothing downloaded. |
+| `src/lib/three/showroom-director.ts`                               | Runs each frame: moves the camera with the walker, brings the lights on, turns the chosen car, watches the frame rate.    |
+| `src/stores/showroom.ts`                                           | Remembers the visitor's picture quality, look sensitivity and whether they have seen the control guide (localStorage).    |
+| `src/lib/three/draco.ts`, `src/components/three/GraphicsWatch.tsx` | Two small parts now shared with the Explorer: the model decoder set-up and the "graphics stopped" watcher.                |
+| `src/app/dev/showroom/`                                            | Internal pages that point one car, or every car, at a missing file, to test the error handling. Development only.         |
+
+How it works, and its limits:
+
+- **Honest names.** A platform's plaque, prompt and panel use what the 3D model really shows (`model3d.name`). The panel's figures are the listing's, headed "Listing specifications" with the listing's own name, and marked as demonstration figures. A model that is not the exact listed car says so, with both names.
+- **Credits.** The licences ask for a credit wherever a model appears. Inside the showroom the authors and licences are always on screen, with a Credits panel; each car's panel and the front page carry the full credit line.
+- **Walking.** W A S D or the arrow keys, Shift to walk faster. Drag to look around, or press M to look with the mouse without dragging (the browser must allow it; Esc releases the mouse). On a touch screen: a stick to walk, drag to look, tap a car.
+- **Solid things.** The walker is a circle 0.45 m in radius that slides along anything solid: walls, glass, platforms, plaques, columns. All of it comes from `layout.ts`, so the 3D room and the collisions cannot drift apart.
+- **Choosing a car.** Click it, tap it, press E when it is in front of you, or pick it from the collection list (which also works without walking). The camera glides to a viewing spot; a long way off, the picture dips to black instead of flying past the other cars. The chosen car's platform turns slowly and its ring turns gold. No car material is ever changed here, so nothing can leak into the Configurator's colours.
+- **Draws only when something moves.** A still picture costs nothing: the room is redrawn only while the visitor, a glide, the lights or a turntable is moving.
+- **Picture quality.** High (sharpest picture, mirror floor, a spotlight per car), Balanced (softer picture, smaller mirror), Low (no mirror or spotlights). "Automatic" guesses from the device and steps down if movement is not smooth. The mirror floor draws every car a second time, which is what Low saves. A change of quality restarts the 3D picture at the same spot, which hands back all graphics memory.
+- **Leaving for a car's page** puts the 3D picture away completely, so the Explorer or Configurator has the graphics memory to itself, and rebuilds it on the way back.
+- **Reduced motion.** With the system's "reduce motion" setting on, the opening walk-in, the glides and the turntable are skipped: the view changes at once.
+- **When things go wrong.** A car whose model cannot be loaded leaves an empty platform and a message; its panel and pages still work. If no model loads, the 3D engine cannot be downloaded, or the browser stops the graphics, a message offers "Try again" and a way out. A browser without 3D graphics gets the front page with the list of cars instead of the button.
+- **The room is drawn, not downloaded.** It uses no outside model, photograph or logo. It is not a real building.
+- **Limits.** The four cars together are about 1.9 million triangles and have no simplified versions, which is the main cost on a weak device. Doors do not open and there is no sound. Nothing here has been tested on a real phone.
+
 ## Reports
 
 - [model-report.md](model-report.md): the Phase 4 test report for each model.

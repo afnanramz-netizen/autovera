@@ -4,7 +4,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Eyebrow } from "@/components/ui/SectionHeading";
 import { images } from "@/lib/data/demo";
 
-// Introduces the future 3D showroom. The showroom itself is built in a later phase.
+// Invites visitors into the 3D Virtual Showroom at /showroom. The picture here
+// is a photograph, and says so: the showroom itself is a 3D room.
 export function ShowroomPreview() {
   return (
     <section className="bg-obsidian px-4 py-4 md:px-6 md:py-6">
@@ -38,20 +39,24 @@ export function ShowroomPreview() {
           stagger={0.12}
           className="relative w-full max-w-3xl p-10 md:p-16 lg:p-20"
         >
-          <Eyebrow>Virtual showroom · In development</Eyebrow>
+          <Eyebrow>Virtual showroom · Now open</Eyebrow>
           <h2 className="text-ivory mt-6 font-serif text-5xl leading-[0.95] font-light uppercase md:text-7xl lg:text-8xl">
             Enter the <em className="text-gold">Extraordinary</em>
           </h2>
           <p className="text-silver mt-7 max-w-lg text-base leading-relaxed">
-            We are building an interactive 3D showroom where you will walk among
-            the collection and study each automobile from every angle. Here is a
-            first glimpse of the atmosphere.
+            Step inside an interactive 3D showroom. Walk among the collection,
+            go up to each car on its platform, then inspect it from every angle
+            or change its colours.
           </p>
           <div className="mt-10">
             <Button href="/showroom" size="lg">
-              Explore Showroom
+              Enter the Showroom
             </Button>
           </div>
+          <p className="text-muted mt-6 max-w-lg text-xs leading-relaxed">
+            The picture here is a photograph, shown for atmosphere. The showroom
+            itself is a 3D room.
+          </p>
         </Reveal>
       </div>
     </section>
