@@ -71,6 +71,41 @@ export type ModelCredit = {
   sourceUrl: string;
   license: string;
   licenseUrl: string;
+  /**
+   * True for "share-alike" licences (CC BY-SA). Our changed version of the
+   * model must then be offered under the same licence, and the site has to
+   * say so and let visitors get the changed file.
+   */
+  shareAlike: boolean;
+  /** What we changed, in one or two sentences. The licence asks us to say. */
+  changes: string;
+  /** Public address of the full credits file that sits next to the model. */
+  creditsPath: string;
+};
+
+/** Size of a 3D model in metres, measured from the file itself. */
+export type ModelDimensions = {
+  length: number;
+  width: number;
+  height: number;
+};
+
+type Point3 = [x: number, y: number, z: number];
+
+/**
+ * A place inside the cabin the 3D Explorer can put the visitor's eye.
+ * Positions are in metres in the model's own space: the car stands on y = 0,
+ * its nose points to +z and its left side is +x.
+ */
+export type InteriorView = {
+  id: string;
+  label: string;
+  /** What the visitor will actually see from here, honestly described. */
+  description: string;
+  /** Where the eye is. */
+  position: Point3;
+  /** The point the eye looks at to begin with. */
+  lookAt: Point3;
 };
 
 export type VehicleModel3d = {
@@ -85,16 +120,24 @@ export type VehicleModel3d = {
    * must use this label, never the listing's name.
    */
   label: string;
+  /**
+   * The full name of what the model shows, with the make, as the 3D Explorer
+   * prints it: "Porsche 911 Carrera 4S", not the listing's "911 GT3 RS".
+   */
+  name: string;
   /** False when the model is a different version of the car than the listing. */
   matchesListing: boolean;
+  /**
+   * One or two sentences for visitors saying how the model differs from the
+   * listed car. Null only when the model matches the listing.
+   */
+  differenceFromListing: string | null;
+  /** Measured from the file by `npm run models:inspect`. Not manufacturer data. */
+  dimensions: ModelDimensions;
   status: ModelLoadStatus;
   /** Date of the last browser test (YYYY-MM-DD), or null if never tested. */
   testedOn: string | null;
-  /**
-   * True when the tested model is suitable for the 3D Explorer.
-   * The Explorer itself is built in a later phase; until then the site still
-   * says "Coming soon".
-   */
+  /** True when the tested model is suitable for the 3D Explorer. */
   explorerAvailable: boolean;
   /** True when the tested model has at least one option a configurator can change. */
   configuratorAvailable: boolean;
@@ -106,11 +149,19 @@ export type VehicleModel3d = {
    * but shows defects up close.
    */
   interiorViewAvailable: boolean;
+  /**
+   * The places inside the cabin the Explorer offers. Empty unless
+   * `interiorViewAvailable` is true: never invent a view for a model that has
+   * no interior.
+   */
+  interiorViews: InteriorView[];
   customization: ModelCustomization;
   /** The licence requires this credit wherever the model is shown. */
   credit: ModelCredit;
-  /** Honest limits of this model, in plain language. */
+  /** Honest limits of this model, in plain language, for the people who build the site. */
   notes: string[];
+  /** The same limits written for visitors. Shown beside the 3D view. */
+  visitorNotes: string[];
 };
 
 export type Vehicle = {

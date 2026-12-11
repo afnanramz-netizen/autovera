@@ -12,7 +12,7 @@ const features = [
   {
     icon: Rotate3d,
     title: "Immersive Vehicle Exploration",
-    text: "Detailed galleries today, with 360-degree exploration and a 3D configurator on the way.",
+    text: "Detailed galleries for every car and a 3D explorer for selected models, with a 3D configurator on the way.",
   },
   {
     icon: Sparkles,

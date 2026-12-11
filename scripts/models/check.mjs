@@ -166,6 +166,64 @@ for (const [slug, model] of Object.entries(vehicleModels)) {
     fail('paintColor must be "unsupported": the file has no paint material');
   }
 
+  /* What the 3D Explorer tells visitors is true. */
+  if (!model.name) {
+    fail("name is empty: the Explorer needs the real name of the model");
+  }
+  if (!model.matchesListing && !model.differenceFromListing) {
+    fail(
+      "the model is not the listed car, but differenceFromListing does not say how it differs",
+    );
+  }
+  if (model.matchesListing && model.differenceFromListing) {
+    fail("matchesListing is true but differenceFromListing describes one");
+  }
+  for (const side of ["length", "width", "height"]) {
+    const claimed = model.dimensions[side];
+    const measured = facts.dimensions[side];
+    if (Math.abs(claimed - measured) > 0.001) {
+      fail(
+        `dimensions.${side} says ${claimed} m but the file measures ${measured.toFixed(3)} m`,
+      );
+    }
+  }
+  if (model.interiorViewAvailable && model.interiorViews.length === 0) {
+    fail("interiorViewAvailable is true but no interior view is defined");
+  }
+  if (!model.interiorViewAvailable && model.interiorViews.length > 0) {
+    fail("interior views are defined but interiorViewAvailable is false");
+  }
+  const viewIds = new Set();
+  for (const view of model.interiorViews) {
+    if (viewIds.has(view.id)) fail(`interior view "${view.id}" appears twice`);
+    viewIds.add(view.id);
+    // The eye has to be inside the car, or it is not an interior view.
+    const [x, y, z] = view.position;
+    const inside =
+      Math.abs(x) < facts.dimensions.width / 2 &&
+      Math.abs(z) < facts.dimensions.length / 2 &&
+      y > 0 &&
+      y < facts.dimensions.height;
+    if (!inside) fail(`interior view "${view.id}" is not inside the car`);
+  }
+  if (!model.credit.changes) {
+    fail("credit.changes is empty: the licence asks us to say what we changed");
+  }
+  if (!existsSync(join(ROOT, "public", model.credit.creditsPath))) {
+    fail(`credit.creditsPath points to a file that does not exist`);
+  }
+  if (/\bSA\b/.test(model.credit.license) !== model.credit.shareAlike) {
+    fail(
+      `credit.shareAlike is ${model.credit.shareAlike} but the licence is ${model.credit.license}`,
+    );
+  }
+  if (
+    !model.hasInterior &&
+    !model.visitorNotes.some((note) => /exterior only/i.test(note))
+  ) {
+    fail("visitorNotes must tell visitors that the model is exterior only");
+  }
+
   /* Nothing is called ready before it has been tested. */
   const tested = model.status === "tested" && Boolean(model.testedOn);
   if (model.status === "tested" && !model.testedOn) {

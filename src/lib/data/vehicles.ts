@@ -3061,12 +3061,19 @@ export function hasTested3dModel(vehicle: Vehicle) {
   return vehicle.model3d?.status === "tested";
 }
 
+/**
+ * The 3D model the Explorer shows for this vehicle, or null when the vehicle
+ * has no model that was tested and cleared for the Explorer.
+ */
+export function getExplorerModel(vehicle: Vehicle) {
+  return hasTested3dModel(vehicle) && vehicle.model3d?.explorerAvailable
+    ? vehicle.model3d
+    : null;
+}
+
 /** Vehicles whose 3D model is tested and suitable for the 3D Explorer. */
 export function getExplorerVehicles() {
-  return vehicles.filter(
-    (vehicle) =>
-      hasTested3dModel(vehicle) && vehicle.model3d?.explorerAvailable,
-  );
+  return vehicles.filter((vehicle) => getExplorerModel(vehicle) !== null);
 }
 
 /** Vehicles whose 3D model is tested and has options a configurator can change. */

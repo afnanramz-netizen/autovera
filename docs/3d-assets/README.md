@@ -2,7 +2,7 @@
 
 Everything about the 3D car models: where they live, how to add one, and how to check one. Written in Phase 4 (3D asset preparation).
 
-The 3D Explorer, the Configurator and the Virtual Showroom are **not built yet**. This phase only prepared and tested the models they will use.
+The 3D Explorer was built in Phase 5 and uses these models (see "The 3D Explorer" at the end of this page). The Configurator and the Virtual Showroom are **not built yet**.
 
 ## Where things live
 
@@ -13,7 +13,7 @@ The 3D Explorer, the Configurator and the Virtual Showroom are **not built yet**
 | `public/draco/`                  | The Draco decoder: a small helper the browser needs to unpack our compressed models. Copied from three.js by `npm run models:draco`. |
 | `models-src/cars/<car>/`         | Original downloads and Blender working files. Never published, never overwritten.                                                    |
 | `src/lib/data/vehicle-models.ts` | The facts about each model: file path, test status, what can be customised, credit. Part of the central vehicle data.                |
-| `src/components/three/`          | The reusable 3D viewer (`LazyModelStage`) that future phases will build on.                                                          |
+| `src/components/three/`          | The 3D viewers: `LazyModelStage` (the plain test viewer) and `LazyExplorerStage` (the 3D Explorer's stage).                          |
 | `src/app/dev/models/`            | The internal test page. Works only while developing.                                                                                 |
 | `scripts/models/`                | The inspection and checking tools.                                                                                                   |
 
@@ -45,6 +45,30 @@ To look at the models: start the site with `npm run dev` and open `http://localh
 - The 3D view must use the model's own label (`model3d.label`), not the listing's name, when the two differ.
 - Every model must show its credit and licence wherever it appears on the site.
 - Originals are never overwritten. Optimised versions are always separate files.
+
+## The 3D Explorer
+
+Built in Phase 5. Every car has the address `/inventory/<car>/explore`. A car whose model is `tested` and has `explorerAvailable: true` gets the Explorer; any other car gets a plain "no 3D model yet" page.
+
+| File                                          | What it does                                                                                               |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `src/app/(shop)/inventory/[slug]/explore/`    | The page. Decides, from the vehicle data alone, whether the car has an Explorer.                           |
+| `src/components/explorer/VehicleExplorer.tsx` | The large 3D view and everything floating on it: views, zoom, reset, full screen, loading, error messages. |
+| `src/components/explorer/ExplorerDetails.tsx` | The panels below it: what the model really shows, the listing, the credit and licence.                     |
+| `src/components/three/ExplorerStage.tsx`      | The 3D picture itself. Downloaded only when an Explorer page is opened.                                    |
+| `src/lib/three/explorer-rig.ts`               | The camera: preset views, zoom limits, the glide between views, the cabin look-around.                     |
+| `src/lib/three/camera-math.ts`                | The geometry behind it: how far back the camera must stand for the whole car to fit.                       |
+| `src/app/dev/explorer/`                       | Internal page that breaks the Explorer on purpose, to test its error messages. Development only.           |
+
+What a model needs in `vehicle-models.ts` for the Explorer:
+
+- `name`: what the model really shows, with the make. The Explorer's title uses this, never the listing's name.
+- `differenceFromListing`: required whenever `matchesListing` is `false`. Shown on the page.
+- `dimensions`: copied from the inspection. Shown as "measured from the 3D model", not as manufacturer figures.
+- `interiorViews`: places inside the cabin, only for a model that really has an interior. Leave empty otherwise and no interior button appears.
+- `credit`: author, licence, what we changed, and `shareAlike: true` for a share-alike licence, which makes the page offer our modified file under the same licence.
+
+`npm run models:check` checks all of the above.
 
 ## Reports
 

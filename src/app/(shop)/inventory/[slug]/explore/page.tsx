@@ -1,8 +1,26 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ComingSoon } from "@/components/ui/ComingSoon";
-import { getVehicleBySlug, vehicleName, vehicles } from "@/lib/data/vehicles";
+import { ExplorerDetails } from "@/components/explorer/ExplorerDetails";
+import { ExplorerUnavailable } from "@/components/explorer/ExplorerUnavailable";
+import { VehicleExplorer } from "@/components/explorer/VehicleExplorer";
+import {
+  getExplorerModel,
+  getExplorerVehicles,
+  getVehicleBySlug,
+  vehicleName,
+  vehicles,
+} from "@/lib/data/vehicles";
+
+/*
+  The 3D Vehicle Explorer: /inventory/<car>/explore
+
+  Every car has this address. A car with a tested 3D model gets the Explorer;
+  any other car gets a plain "no 3D model yet" page that points to the cars
+  that have one. Which is which is decided by the vehicle data alone
+  (src/lib/data/vehicle-models.ts), so adding a model there is all it takes
+  to open the Explorer for another car.
+*/
 
 export function generateStaticParams() {
   return vehicles.map((vehicle) => ({ slug: vehicle.slug }));
@@ -12,17 +30,27 @@ export async function generateMetadata({
   params,
 }: PageProps<"/inventory/[slug]/explore">): Promise<Metadata> {
   const vehicle = getVehicleBySlug((await params).slug);
+  if (!vehicle) return { title: "3D Explorer" };
+
+  const model = getExplorerModel(vehicle);
+  if (!model) {
+    return {
+      title: `${vehicleName(vehicle)} · no 3D model yet`,
+      description: `There is no 3D model of the ${vehicleName(vehicle)} yet.`,
+    };
+  }
+  // The title names what the model really shows, not the listing.
   return {
-    title: vehicle ? `${vehicleName(vehicle)} in 3D` : "3D Explorer",
+    title: `${model.name} in 3D`,
+    description: `Turn, zoom and inspect a 3D model of the ${model.name}. 3D model by ${model.credit.author}, ${model.credit.license}.`,
   };
 }
 
-// Planned route for the 3D Vehicle Explorer. It is not built yet and says so.
 export default function ExplorePage({
   params,
 }: PageProps<"/inventory/[slug]/explore">) {
   return (
-    <Suspense fallback={<div className="min-h-[80vh]" />}>
+    <Suspense fallback={<div className="min-h-svh" />}>
       <Content params={params} />
     </Suspense>
   );
@@ -36,16 +64,45 @@ async function Content({
   const vehicle = getVehicleBySlug((await params).slug);
   if (!vehicle) notFound();
 
+  const explorable = getExplorerVehicles();
+  const model = getExplorerModel(vehicle);
+  if (!model) {
+    return <ExplorerUnavailable vehicle={vehicle} available={explorable} />;
+  }
+
+  const hasBrakes = model.customization.caliperColor.support !== "unsupported";
+
   return (
-    <ComingSoon
-      eyebrow="3D Explorer · Coming soon"
-      title="Explore in 3D"
-      description={`The interactive 360° view of the ${vehicleName(vehicle)} has not been built yet. It arrives in a later phase of this project, once the 3D models are ready.`}
-      action={{
-        label: `Back to the ${vehicle.model}`,
-        href: `/inventory/${vehicle.slug}`,
-      }}
-      secondaryAction={{ label: "Explore All Cars", href: "/inventory" }}
-    />
+    <>
+      <VehicleExplorer
+        // A fresh Explorer for each car, so nothing carries over between them.
+        key={vehicle.slug}
+        name={model.name}
+        path={model.path}
+        fileBytes={model.fileBytes}
+        interiorViews={model.interiorViews}
+        difference={model.differenceFromListing}
+        identity={
+          model.matchesListing
+            ? null
+            : { shown: model.label, listed: vehicle.model }
+        }
+        wheelLabel={hasBrakes ? "Wheel & brake" : "Wheel"}
+        credit={{
+          title: model.credit.title,
+          author: model.credit.author,
+          license: model.credit.license,
+        }}
+        listing={{
+          name: vehicleName(vehicle),
+          href: `/inventory/${vehicle.slug}`,
+        }}
+      />
+      <ExplorerDetails
+        vehicle={vehicle}
+        model={model}
+        others={explorable.filter((other) => other.slug !== vehicle.slug)}
+      />
+    </>
   );
 }
