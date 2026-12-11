@@ -70,3 +70,13 @@ body {
     animation: none;
   }
 }
+
+/*
+  3D Explorer, "fill the screen" mode for browsers without real full screen
+  (iPhones). The Explorer sets this marker on <html>; lifting the page above
+  the navigation bar lets the 3D view cover the whole screen.
+*/
+html[data-explorer-expanded] .page-fade {
+  position: relative;
+  z-index: 60;
+}

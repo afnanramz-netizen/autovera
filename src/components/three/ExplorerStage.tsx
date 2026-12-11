@@ -1,0 +1,280 @@
+"use client";
+
+/*
+  The 3D picture of the Vehicle Explorer: one car under studio lights, with a
+  camera the visitor can turn, zoom and send to set views.
+
+  This file imports three.js, which is large. Never import it directly from a
+  page: use LazyExplorerStage instead, so three.js is only downloaded when the
+  Explorer is actually opened.
+
+  What goes where:
+  - This file loads the model and draws it.
+  - src/lib/three/explorer-rig.ts decides where the camera is.
+  - src/components/explorer/VehicleExplorer.tsx is the page around it: the
+    buttons, the loading bar and the error message.
+*/
+
+import { ContactShadows, OrbitControls } from "@react-three/drei";
+import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Suspense, useCallback, useEffect, useMemo } from "react";
+import { CanvasTexture } from "three";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { usePixelRatioLimit } from "@/hooks/usePixelRatioLimit";
+import type { ExplorerStageProps } from "@/lib/explorer/views";
+import { DRACO_DECODER_PATH } from "@/lib/three/config";
+import { createExplorerRig, EXTERIOR_FOV } from "@/lib/three/explorer-rig";
+import { ModelErrorBoundary } from "./ModelErrorBoundary";
+import { StudioLighting } from "./StudioLighting";
+
+/*
+  Our models are compressed with Draco. One decoder is shared by every model,
+  so moving from one car to the next does not start a new one.
+*/
+let dracoLoader: DRACOLoader | null = null;
+function withDraco(loader: GLTFLoader) {
+  dracoLoader ??= new DRACOLoader().setDecoderPath(DRACO_DECODER_PATH);
+  loader.setDRACOLoader(dracoLoader);
+}
+
+export function ExplorerStage(props: ExplorerStageProps) {
+  const { path, onError } = props;
+  const pixelRatioLimit = usePixelRatioLimit();
+
+  const handleError = useCallback(
+    (error: Error) => {
+      // Forget the failed download, so "Try again" really tries again.
+      useLoader.clear(GLTFLoader, path);
+      onError(error);
+    },
+    [path, onError],
+  );
+
+  return (
+    <ModelErrorBoundary onError={handleError} fallback={null}>
+      <Canvas
+        // "demand" draws a new picture only when something changed, instead
+        // of 60 times a second. A parked car costs no battery this way.
+        frameloop="demand"
+        dpr={[1, pixelRatioLimit]}
+        camera={{
+          position: [4.2, 1.7, 5.6],
+          fov: EXTERIOR_FOV,
+          near: 0.05,
+          far: 100,
+        }}
+        // "alpha" leaves the picture see-through around the car, so the
+        // page's own dark backdrop shows behind it.
+        gl={{
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance",
+        }}
+      >
+        <StudioLighting />
+        <GraphicsWatch onLost={handleError} />
+        <Suspense fallback={null}>
+          <Scene {...props} />
+        </Suspense>
+      </Canvas>
+    </ModelErrorBoundary>
+  );
+}
+
+/* ---------- The car and its camera ---------- */
+
+function Scene({
+  path,
+  fileBytes,
+  interiorViews,
+  covered,
+  reducedMotion,
+  onProgress,
+  onReady,
+  onViewChange,
+  onInteract,
+}: ExplorerStageProps) {
+  // Downloads the file and unpacks it. While that happens React shows the
+  // Suspense fallback above; if it fails, the error boundary takes over.
+  const { scene: model } = useLoader(GLTFLoader, path, withDraco, (event) =>
+    onProgress(Math.min(1, event.loaded / fileBytes)),
+  );
+
+  const getState = useThree((state) => state.get);
+  const canvas = useThree((state) => state.gl.domElement);
+  const controls = useThree((state) => state.controls);
+  const width = useThree((state) => state.size.width);
+  const height = useThree((state) => state.size.height);
+
+  const rig = useMemo(
+    () =>
+      createExplorerRig({
+        getState,
+        model,
+        interiorViews,
+        onViewChange,
+        onInteract,
+      }),
+    [getState, model, interiorViews, onViewChange, onInteract],
+  );
+
+  useEffect(() => {
+    rig.setReducedMotion(reducedMotion);
+  }, [rig, reducedMotion]);
+
+  // Declared before "begin" below, so the very first view is framed with it.
+  useEffect(() => {
+    rig.setCovered(covered.top, covered.bottom);
+  }, [rig, covered.top, covered.bottom]);
+
+  // Start once the orbit controls below have registered themselves.
+  useEffect(() => {
+    if (!controls) return;
+    return rig.begin(canvas, onReady);
+  }, [rig, controls, canvas, onReady]);
+
+  // Re-frame the car when the picture changes shape.
+  useEffect(() => {
+    rig.resize();
+  }, [rig, width, height]);
+
+  useFrame((_, delta) => rig.frame(delta));
+
+  // While developing only: `__explorerDrawTime()` in the browser console
+  // reports how many milliseconds one picture of the car takes to draw.
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "development") return;
+    const host = window as unknown as {
+      __explorerDrawTime?: (frames?: number) => number;
+    };
+    host.__explorerDrawTime = (frames = 30) => {
+      const { gl, scene, camera } = getState();
+      const context = gl.getContext();
+      const pixel = new Uint8Array(4);
+      const draw = () => {
+        gl.render(scene, camera);
+        // Reading a pixel back makes the browser wait until the graphics
+        // card has really finished, so the timing is honest.
+        context.readPixels(
+          0,
+          0,
+          1,
+          1,
+          context.RGBA,
+          context.UNSIGNED_BYTE,
+          pixel,
+        );
+      };
+      for (let warmUp = 0; warmUp < 5; warmUp++) draw();
+      const began = performance.now();
+      for (let frame = 0; frame < frames; frame++) draw();
+      return (performance.now() - began) / frames;
+    };
+    return () => {
+      delete host.__explorerDrawTime;
+    };
+  }, [getState]);
+
+  return (
+    <>
+      <primitive object={model} />
+      <ShowroomFloor />
+      {/* A soft shadow under the car, drawn once because the car is still. */}
+      <ContactShadows
+        frames={1}
+        position={[0, 0.001, 0]}
+        scale={9}
+        far={1.6}
+        blur={2.4}
+        opacity={0.75}
+        resolution={512}
+      />
+      {/*
+        Dragging to rotate. Zooming and moving sideways are switched off
+        here: the rig does the zooming itself, so that it can be eased and
+        limited, and the camera always circles the car.
+      */}
+      <OrbitControls
+        makeDefault
+        enablePan={false}
+        enableZoom={false}
+        enableDamping
+        dampingFactor={0.09}
+        onStart={rig.handleStart}
+        onChange={rig.handleChange}
+      />
+    </>
+  );
+}
+
+/* ---------- The floor ---------- */
+
+/**
+ * A faint pool of light on the floor around the car. It gives the eye a
+ * ground to stand on, so the car does not look as if it floats.
+ */
+function ShowroomFloor() {
+  const glow = useMemo(() => {
+    const size = 256;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext("2d");
+    if (context) {
+      const half = size / 2;
+      const gradient = context.createRadialGradient(
+        half,
+        half,
+        0,
+        half,
+        half,
+        half,
+      );
+      gradient.addColorStop(0, "rgba(255, 255, 255, 1)");
+      gradient.addColorStop(0.4, "rgba(255, 255, 255, 0.42)");
+      gradient.addColorStop(1, "rgba(255, 255, 255, 0)");
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, size, size);
+    }
+    return new CanvasTexture(canvas);
+  }, []);
+
+  useEffect(() => () => glow.dispose(), [glow]);
+
+  return (
+    <mesh rotation-x={-Math.PI / 2} renderOrder={-1}>
+      <planeGeometry args={[22, 22]} />
+      <meshBasicMaterial
+        map={glow}
+        color="#aeb7c8"
+        transparent
+        opacity={0.1}
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  );
+}
+
+/* ---------- Graphics failures ---------- */
+
+/**
+ * A browser can take the graphics card away from a page, for example when
+ * the device runs low on memory. The picture would freeze; this reports it
+ * instead, so the page can offer to load the view again.
+ */
+function GraphicsWatch({ onLost }: { onLost: (error: Error) => void }) {
+  const canvas = useThree((state) => state.gl.domElement);
+
+  useEffect(() => {
+    const report = (event: Event) => {
+      event.preventDefault();
+      onLost(new Error("The browser stopped the 3D graphics."));
+    };
+    canvas.addEventListener("webglcontextlost", report);
+    return () => canvas.removeEventListener("webglcontextlost", report);
+  }, [canvas, onLost]);
+
+  return null;
+}

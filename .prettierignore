@@ -1,3 +1,15 @@
+# Files Prettier must leave exactly as they are.
+
+# Third-party decoder files copied from the three.js package.
 public/draco
+
+# Original 3D downloads and Blender working files. Formatting would rewrite
+# the original .gltf files, which must stay untouched.
+models-src
+
+# Web-ready 3D models and their credits files.
+public/models
+
+# Reports written by `npm run models:inspect`.
 docs/3d-assets/model-inspection.md
 docs/3d-assets/model-inspection.json

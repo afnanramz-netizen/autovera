@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Rotate3d } from "lucide-react";
 import { CompareButton } from "@/components/vehicles/CompareButton";
 import { WishlistButton } from "@/components/vehicles/WishlistButton";
 import { getCategory } from "@/lib/data/demo";
-import { vehicleName } from "@/lib/data/vehicles";
+import { getExplorerModel, vehicleName } from "@/lib/data/vehicles";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Vehicle } from "@/types";
@@ -25,6 +25,7 @@ export function VehicleCard({
 }) {
   const name = vehicleName(vehicle);
   const cover = vehicle.images[0];
+  const model = getExplorerModel(vehicle);
 
   return (
     <article className={cn("group bg-card relative flex flex-col", className)}>
@@ -51,6 +52,22 @@ export function VehicleCard({
         <div className="absolute top-4 right-4 z-10">
           <WishlistButton id={vehicle.id} name={name} />
         </div>
+        {/* Opens the 3D Explorer. It says so when the model is a similar car. */}
+        {model && (
+          <Link
+            href={`/inventory/${vehicle.slug}/explore`}
+            aria-label={`Explore in 3D: ${model.name}`}
+            title={
+              model.matchesListing
+                ? "Explore this car in 3D"
+                : `The 3D model shows a ${model.label}`
+            }
+            className="tracking-luxe border-ivory/15 bg-obsidian/70 text-ivory hover:border-gold hover:text-gold absolute right-4 bottom-4 z-10 flex items-center gap-2 border px-3 py-1.5 text-[0.6rem] font-medium uppercase backdrop-blur-md transition-colors duration-300"
+          >
+            <Rotate3d className="size-3.5" strokeWidth={1.5} />
+            {model.matchesListing ? "3D view" : "3D · similar model"}
+          </Link>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col p-6 md:p-7">

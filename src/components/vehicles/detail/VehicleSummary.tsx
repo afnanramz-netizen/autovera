@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/Button";
 import { AvailabilityBadge } from "@/components/vehicles/AvailabilityBadge";
 import { CompareButton } from "@/components/vehicles/CompareButton";
 import { WishlistButton } from "@/components/vehicles/WishlistButton";
-import { vehicleName } from "@/lib/data/vehicles";
+import { getExplorerModel, vehicleName } from "@/lib/data/vehicles";
 import { formatNumber, formatPrice } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { Vehicle } from "@/types";
 
 // The price and action panel that stays beside the page on large screens.
@@ -19,19 +20,35 @@ export function VehicleSummary({ vehicle }: { vehicle: Vehicle }) {
     { label: "Mileage", value: formatNumber(vehicle.mileageKm), unit: "km" },
   ];
 
-  // Planned experiences. They are not built yet and say so.
+  // The 3D Explorer exists for the cars that have a tested 3D model. Where
+  // that model is not this exact car, the row says what it shows instead.
+  const model = getExplorerModel(vehicle);
+  const explorerNote = !model
+    ? "No 3D model of this car yet"
+    : !model.matchesListing
+      ? `Shows a ${model.label}, not this exact car`
+      : model.interiorViewAvailable
+        ? "360° view, zoom and interior"
+        : "360° view and zoom";
+
+  // "live" is true once the experience is built and open for this car.
   const experiences = [
     {
       label: "Explore in 3D",
-      note: "360° view and zoom",
+      note: explorerNote,
       href: `/inventory/${vehicle.slug}/explore`,
       icon: Rotate3d,
+      live: model !== null,
+      status: model ? "Available" : "Not yet",
     },
     {
+      // Planned. It is not built yet and says so.
       label: "Customize Vehicle",
       note: "Paint, wheels and interior",
       href: `/configurator/${vehicle.slug}`,
       icon: Palette,
+      live: false,
+      status: "Coming soon",
     },
   ];
 
@@ -102,8 +119,15 @@ export function VehicleSummary({ vehicle }: { vehicle: Vehicle }) {
                 </span>
                 <span className="text-muted block text-xs">{item.note}</span>
               </span>
-              <span className="tracking-luxe border-gold/40 text-gold shrink-0 border px-2 py-1 text-[0.55rem] font-semibold uppercase">
-                Coming soon
+              <span
+                className={cn(
+                  "tracking-luxe shrink-0 border px-2 py-1 text-[0.55rem] font-semibold uppercase",
+                  item.live
+                    ? "border-gold bg-gold text-obsidian"
+                    : "border-gold/40 text-gold",
+                )}
+              >
+                {item.status}
               </span>
               <ArrowUpRight
                 className="text-muted group-hover:text-gold size-4 shrink-0 transition-colors duration-300"

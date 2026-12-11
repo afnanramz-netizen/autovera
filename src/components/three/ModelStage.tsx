@@ -9,22 +9,15 @@
   view is actually shown.
 */
 
-import {
-  ContactShadows,
-  Environment,
-  Lightformer,
-  OrbitControls,
-  useGLTF,
-} from "@react-three/drei";
+import { ContactShadows, OrbitControls, useGLTF } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
-import { Component, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect } from "react";
 import type { ReactNode } from "react";
 import type { Object3D } from "three";
-import {
-  DRACO_DECODER_PATH,
-  MOBILE_BREAKPOINT,
-  PIXEL_RATIO_LIMIT,
-} from "@/lib/three/config";
+import { usePixelRatioLimit } from "@/hooks/usePixelRatioLimit";
+import { DRACO_DECODER_PATH } from "@/lib/three/config";
+import { ModelErrorBoundary } from "./ModelErrorBoundary";
+import { StudioLighting } from "./StudioLighting";
 
 type Vec3 = [x: number, y: number, z: number];
 
@@ -89,49 +82,8 @@ export function ModelStage({
       >
         <color attach="background" args={["#0b0c0f"]} />
 
-        {/*
-          Studio lighting made of glowing panels. They are drawn once into a
-          reflection map, so shiny paint has something to reflect. Nothing is
-          downloaded for this.
-        */}
-        <Environment resolution={256} frames={1}>
-          <color attach="background" args={["#101216"]} />
-          <Lightformer
-            form="rect"
-            intensity={5}
-            position={[0, 6, 0]}
-            rotation-x={Math.PI / 2}
-            scale={[9, 9, 1]}
-          />
-          <Lightformer
-            form="rect"
-            intensity={2.5}
-            position={[-7, 2, 0]}
-            rotation-y={Math.PI / 2}
-            scale={[14, 3, 1]}
-          />
-          <Lightformer
-            form="rect"
-            intensity={2.5}
-            position={[7, 2, 0]}
-            rotation-y={-Math.PI / 2}
-            scale={[14, 3, 1]}
-          />
-          <Lightformer
-            form="rect"
-            intensity={2}
-            position={[0, 2.5, 9]}
-            rotation-y={Math.PI}
-            scale={[9, 3, 1]}
-          />
-          <Lightformer
-            form="rect"
-            intensity={1.5}
-            position={[0, 2.5, -9]}
-            scale={[9, 3, 1]}
-          />
-        </Environment>
-        <ambientLight intensity={0.25} />
+        {/* The same studio lighting as the 3D Explorer. */}
+        <StudioLighting />
 
         <Suspense fallback={null}>
           <LoadedModel path={path} onReady={onReady} />
@@ -290,63 +242,4 @@ function FitNarrowScreens() {
   }, [aspect, getState]);
 
   return null;
-}
-
-/* ---------- Screen sharpness ---------- */
-
-function usePixelRatioLimit() {
-  const [limit, setLimit] = useState<number>(PIXEL_RATIO_LIMIT.desktop);
-
-  useEffect(() => {
-    const query = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
-    const update = () =>
-      setLimit(
-        query.matches ? PIXEL_RATIO_LIMIT.mobile : PIXEL_RATIO_LIMIT.desktop,
-      );
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-
-  return limit;
-}
-
-/* ---------- Loading failures ---------- */
-
-type BoundaryProps = {
-  children: ReactNode;
-  fallback?: ReactNode;
-  onError?: (error: Error) => void;
-};
-
-/**
- * Catches a model that fails to load (missing file, damaged file, no WebGL)
- * so the rest of the page keeps working and can say what went wrong.
- */
-class ModelErrorBoundary extends Component<
-  BoundaryProps,
-  { error: Error | null }
-> {
-  state = { error: null };
-
-  static getDerivedStateFromError(error: Error) {
-    return { error };
-  }
-
-  componentDidCatch(error: Error) {
-    this.props.onError?.(error);
-  }
-
-  render() {
-    if (this.state.error) {
-      return (
-        this.props.fallback ?? (
-          <div className="text-muted flex h-full items-center justify-center p-6 text-center text-sm">
-            The 3D model could not be loaded.
-          </div>
-        )
-      );
-    }
-    return this.props.children;
-  }
 }
