@@ -57,7 +57,7 @@ export function ExplorerCarLinks({
               )}
             >
               {cover && (
-                <span className="bg-ivory/5 relative block aspect-[16/10] overflow-hidden">
+                <span className="bg-ivory/5 @container relative block aspect-[16/10] overflow-hidden">
                   <Image
                     src={cover.src}
                     alt={cover.alt}
@@ -69,10 +69,16 @@ export function ExplorerCarLinks({
                     aria-hidden
                     className="from-obsidian/75 absolute inset-0 bg-gradient-to-t via-transparent to-transparent"
                   />
-                  <span className="tracking-luxe bg-obsidian/60 text-ivory/90 absolute bottom-4 left-4 px-3 py-2 text-[0.6rem] font-medium uppercase backdrop-blur-md">
-                    {model.matchesListing
-                      ? "Photograph of the listed car"
-                      : `Photograph: ${vehicleName(vehicle)} listing`}
+                  {/* A small card has no room for the full caption on one
+                      line, so it shows a short one. The line under the name
+                      already says which listing the car belongs to. */}
+                  <span className="tracking-luxe bg-obsidian/60 text-ivory/90 absolute bottom-4 left-4 px-3 py-2 text-[0.6rem] font-medium whitespace-nowrap uppercase backdrop-blur-md">
+                    <span className="@[30rem]:hidden">Listing photograph</span>
+                    <span className="hidden @[30rem]:inline">
+                      {model.matchesListing
+                        ? "Photograph of the listed car"
+                        : `Photograph: ${vehicleName(vehicle)} listing`}
+                    </span>
                   </span>
                 </span>
               )}
