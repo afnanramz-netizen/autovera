@@ -1,10 +1,11 @@
 import { unsplash } from "@/lib/data/demo";
+import { vehicleModels } from "@/lib/data/vehicle-models";
 import type { Vehicle, VehicleImage } from "@/types";
 
 /*
   THE single source of vehicle data for the whole site.
   Homepage, inventory, detail pages, compare and wishlist all read from here.
-  In Phase 4 this array is replaced by a query to the Supabase "vehicles" table.
+  In a later phase this array is replaced by a query to the Supabase "vehicles" table.
 
   Demonstration notes (please read before trusting any number here):
   - Every entry is a DEMONSTRATION LISTING. None of these cars is for sale.
@@ -90,7 +91,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: true,
     availability: "Available",
-    has3dModel: false,
+    model3d: vehicleModels["porsche-911-gt3-rs"],
     specsVerified: false,
   },
   {
@@ -159,7 +160,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: true,
     availability: "Available",
-    has3dModel: false,
+    model3d: vehicleModels["lamborghini-huracan-tecnica"],
     specsVerified: false,
   },
   {
@@ -222,7 +223,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: true,
     availability: "Available",
-    has3dModel: false,
+    model3d: vehicleModels["ferrari-488-gtb"],
     specsVerified: false,
   },
   {
@@ -295,7 +296,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: true,
     availability: "Available",
-    has3dModel: false,
+    model3d: vehicleModels["mercedes-amg-gt-r"],
     specsVerified: false,
   },
   {
@@ -364,7 +365,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: true,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -429,7 +430,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -494,7 +495,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -563,7 +564,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -632,7 +633,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Reserved",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -701,7 +702,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -770,7 +771,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -836,7 +837,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -895,7 +896,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -962,7 +963,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Arriving Soon",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1036,7 +1037,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1101,7 +1102,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1170,7 +1171,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1243,7 +1244,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1313,7 +1314,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1387,7 +1388,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1453,7 +1454,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1515,7 +1516,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1580,7 +1581,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Reserved",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1657,7 +1658,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Reserved",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1734,7 +1735,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Reserved",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1793,7 +1794,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1863,7 +1864,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Arriving Soon",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1930,7 +1931,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -1995,7 +1996,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -2058,7 +2059,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -2128,7 +2129,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -2197,7 +2198,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Arriving Soon",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -2267,7 +2268,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -2340,7 +2341,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -2410,7 +2411,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -2477,7 +2478,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -2550,7 +2551,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -2617,7 +2618,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -2685,7 +2686,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Reserved",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -2744,7 +2745,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -2821,7 +2822,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -2891,7 +2892,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -2965,7 +2966,7 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Available",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
   {
@@ -3028,12 +3029,12 @@ export const vehicles: Vehicle[] = [
     ),
     featured: false,
     availability: "Arriving Soon",
-    has3dModel: false,
+    model3d: null,
     specsVerified: false,
   },
 ];
 
-/* ---------- Lookups (these become database queries in Phase 4) ---------- */
+/* ---------- Lookups (these become database queries in a later phase) ---------- */
 
 export function getVehicleBySlug(slug: string) {
   return vehicles.find((vehicle) => vehicle.slug === slug);
@@ -3050,6 +3051,30 @@ export function getRelatedVehicles(vehicle: Vehicle, limit = 3) {
     (item.category === vehicle.category ? 2 : 0) +
     (item.brandSlug === vehicle.brandSlug ? 1 : 0);
   return [...others].sort((a, b) => score(b) - score(a)).slice(0, limit);
+}
+
+/**
+ * True only when the vehicle has a 3D model that loaded and passed its checks.
+ * Later phases must use this before showing any 3D view.
+ */
+export function hasTested3dModel(vehicle: Vehicle) {
+  return vehicle.model3d?.status === "tested";
+}
+
+/** Vehicles whose 3D model is tested and suitable for the 3D Explorer. */
+export function getExplorerVehicles() {
+  return vehicles.filter(
+    (vehicle) =>
+      hasTested3dModel(vehicle) && vehicle.model3d?.explorerAvailable,
+  );
+}
+
+/** Vehicles whose 3D model is tested and has options a configurator can change. */
+export function getConfiguratorVehicles() {
+  return vehicles.filter(
+    (vehicle) =>
+      hasTested3dModel(vehicle) && vehicle.model3d?.configuratorAvailable,
+  );
 }
 
 export function vehicleName(vehicle: Vehicle) {

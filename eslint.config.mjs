@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The Draco decoder is a ready-made third-party file, not our code.
+    "public/draco/**",
   ]),
 ]);
 
