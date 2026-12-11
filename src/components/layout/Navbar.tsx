@@ -42,7 +42,9 @@ export function Navbar() {
           : "border-transparent bg-transparent",
       )}
     >
-      <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-6 md:px-10">
+      {/* From 2xl the row is wider than the page: seven links and the
+          "Book a Viewing" button do not fit in the page's own width. */}
+      <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-6 md:px-10 2xl:max-w-[90rem]">
         <Logo />
 
         <nav aria-label="Main" className="hidden items-center gap-8 xl:flex">
@@ -57,7 +59,7 @@ export function Navbar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "tracking-luxe text-[0.7rem] font-medium uppercase transition-colors duration-300",
+                  "tracking-luxe text-[0.7rem] font-medium whitespace-nowrap uppercase transition-colors duration-300",
                   active ? "text-gold" : "text-silver hover:text-ivory",
                 )}
               >

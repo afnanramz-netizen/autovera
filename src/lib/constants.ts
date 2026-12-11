@@ -8,6 +8,7 @@ export const siteConfig = {
 export const mainNav = [
   { label: "Home", href: "/" },
   { label: "Explore Cars", href: "/inventory" },
+  { label: "Configurator", href: "/configurator" },
   { label: "Showroom", href: "/showroom" },
   { label: "Compare", href: "/compare" },
   { label: "About", href: "/about" },
