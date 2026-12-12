@@ -10,3 +10,11 @@
 */
 export const legalUpdated = "12 December 2026";
 export const legalReviewed = false;
+
+/*
+  Where questions about personal details are sent, shown on the Privacy
+  Policy. It is also the Gmail address the site's sign-in emails are sent from
+  (Supabase, Authentication, Emails, SMTP Settings), so the Privacy Policy says
+  that Google's mail servers handle those emails.
+*/
+export const privacyEmail = "afnanramz3579@gmail.com";

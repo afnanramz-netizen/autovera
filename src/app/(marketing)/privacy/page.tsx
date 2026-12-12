@@ -6,7 +6,7 @@ import {
   type LegalSection,
   TextLink,
 } from "@/components/legal/LegalPage";
-import { legalUpdated } from "@/lib/legal";
+import { legalUpdated, privacyEmail } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -32,7 +32,7 @@ const sections: LegalSection[] = [
           items={[
             "The site has no advertising, no analytics and no tracking tools. Its only cookies are the ones that keep you signed in.",
             "Without an account, your wishlist, comparison and configurator choices stay in your own browser.",
-            "With an account, the site keeps your name and email address, and anything else you choose to add or send. Only you and the site's administrator can see it.",
+            "With an account, the site keeps your name and email address, and anything else you choose to add or send. Only you and the site's administrator can see it. The sign-in emails are sent through Gmail.",
             "Nothing is sold, and nothing is shared for advertising.",
             "You can ask for your account, and everything kept with it, to be deleted from your account's Settings page.",
             "AUTOVÉRA is a demonstration, so please do not put anything private in an enquiry.",
@@ -121,7 +121,7 @@ const sections: LegalSection[] = [
             {
               term: "Sign-in details",
               detail:
-                "Your email address and a password. Your password is handled by the sign-in service, not by the site's own tables. The service sends you an email to confirm your address, and another if you ask to reset your password. An account cannot sign in until its address is confirmed.",
+                "Your email address and a password. Your password is handled by the sign-in service, not by the site's own tables. The site sends you an email to confirm your address, and another if you ask to reset your password. These emails are sent from the administrator's own Gmail address, so they pass through Google's mail servers. An account cannot sign in until its address is confirmed.",
             },
             {
               term: "Your profile",
@@ -182,11 +182,15 @@ const sections: LegalSection[] = [
           messages.
         </p>
         <p>
-          <strong className="text-ivory font-medium">Two services</strong> run
-          the site on the administrator&apos;s behalf: Vercel hosts and delivers
-          the pages, and Supabase provides the database, the sign-in system, the
-          file storage and the sign-in emails. They handle your details only to
-          run the site. Their servers may be in other countries than yours.
+          <strong className="text-ivory font-medium">Three services</strong> run
+          the site on the administrator&apos;s behalf. Vercel hosts and delivers
+          the pages. Supabase provides the database, the sign-in system and the
+          file storage. Google&apos;s Gmail sends the sign-in emails (the
+          confirmation and password-reset emails) from the administrator&apos;s
+          own address, so Google&apos;s mail servers handle those messages and
+          the email address they are sent to. These services handle your details
+          only to run the site. Their servers may be in other countries than
+          yours.
         </p>
         <p>
           Nobody else is given your details. They are not sold, and they are not
@@ -271,12 +275,21 @@ const sections: LegalSection[] = [
             "Sign out of this device, of your other devices, or of everywhere, from Settings.",
             "Ask for your account to be deleted, or withdraw that request, from Settings.",
             "Clear what is stored in your browser through your browser's own settings.",
+            <>
+              Email{" "}
+              <TextLink href={`mailto:${privacyEmail}`}>
+                {privacyEmail}
+              </TextLink>{" "}
+              with a question about your details, to correct them or to ask for
+              a copy.
+            </>,
           ]}
         />
         <p>
           There is no &ldquo;download my data&rdquo; button yet. Everything the
           site keeps about you is listed on this page, and nearly all of it is
-          shown in your account pages.
+          shown in your account pages. To ask for a copy, email the address
+          below.
         </p>
       </>
     ),
@@ -312,11 +325,19 @@ const sections: LegalSection[] = [
           the date at the top will move.
         </p>
         <p>
-          For a question about your details, send an enquiry from the{" "}
+          For a question about your details, to correct them, or to ask for a
+          copy of them, email{" "}
+          <TextLink href={`mailto:${privacyEmail}`}>{privacyEmail}</TextLink>.
+          This is a demonstration site run by one person, so please allow time
+          for a reply. If you email, your address and your message are kept in
+          the administrator&apos;s mailbox until they are deleted.
+        </p>
+        <p>
+          You can also send an enquiry from the{" "}
           <TextLink href="/contact">Contact page</TextLink>. The administrator
-          can see it, but because this is a demonstration site a reply is not
-          promised. The choices above, in your account, are the most direct way
-          to act on your own details. Please also read the{" "}
+          can see it, but a reply there is not promised. The choices above, in
+          your account, are the most direct way to act on your own details.
+          Please also read the{" "}
           <TextLink href="/terms">Terms and Conditions</TextLink>.
         </p>
       </>
