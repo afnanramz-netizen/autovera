@@ -139,6 +139,13 @@ export type ExplorerApi = {
   /** Turn the camera around the car (or the head, inside the cabin). */
   rotate: (degrees: number) => void;
   camera: () => CameraReport;
+  /**
+   * A still of what is on screen right now: one fresh picture of the 3D
+   * view, cut to the space the page leaves free (not the strips its buttons
+   * and panels cover), with a see-through background. Null if the graphics
+   * card gave nothing. The caller adds the backdrop and the credit.
+   */
+  capture: () => HTMLCanvasElement | null;
 };
 
 export type ExplorerStageProps = {

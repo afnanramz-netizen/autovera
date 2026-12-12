@@ -749,6 +749,50 @@ export function createExplorerRig({
       go(pose, { duration: 0.45, nudge: true });
     },
 
+    capture() {
+      const { gl, scene, size } = getState();
+      const source = gl.domElement;
+      if (source.width === 0 || source.height === 0) return null;
+
+      // Draw one fresh picture and copy it in the same moment: the browser
+      // may clear the canvas as soon as this function has returned.
+      gl.render(scene, camera());
+
+      // From the page's pixels to the canvas's own (they differ on dense screens).
+      const ratio = source.width / Math.max(size.width, 1);
+      // Inside the cabin the picture fills the screen, panels or not.
+      const free = kind === "interior" ? null : freeArea();
+      const left = free ? Math.max(coveredLeft, 0) * ratio : 0;
+      const top = free ? Math.max(coveredTop, 0) * ratio : 0;
+      const width = Math.min(
+        free ? free.width * ratio : source.width,
+        source.width - left,
+      );
+      const height = Math.min(
+        free ? free.height * ratio : source.height,
+        source.height - top,
+      );
+      if (width < 2 || height < 2) return null;
+
+      const still = document.createElement("canvas");
+      still.width = Math.round(width);
+      still.height = Math.round(height);
+      const context = still.getContext("2d");
+      if (!context) return null;
+      context.drawImage(
+        source,
+        left,
+        top,
+        width,
+        height,
+        0,
+        0,
+        still.width,
+        still.height,
+      );
+      return still;
+    },
+
     camera(): CameraReport {
       const pose = currentPose();
       const eye = camera();

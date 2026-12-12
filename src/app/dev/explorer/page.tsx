@@ -32,6 +32,9 @@ export default function ExplorerTestPage() {
           title: model.credit.title,
           author: model.credit.author,
           license: model.credit.license,
+          sourceUrl: model.credit.sourceUrl,
+          changes: model.credit.changes,
+          shareAlike: model.credit.shareAlike,
         },
         // The model's credit file: real and published, but not a 3D model.
         notAModelPath: model.credit.creditsPath,

@@ -4,10 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { GitCompareArrows, Plus, X } from "lucide-react";
+import { CompareRadar } from "@/components/compare/CompareRadar";
+import { CompareThreeD } from "@/components/compare/CompareThreeD";
 import { VehiclePicker } from "@/components/compare/VehiclePicker";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { useHydrated } from "@/hooks/useHydrated";
+import { buildRadar } from "@/lib/compare/radar";
 import { getCategory } from "@/lib/data/demo";
 import { vehicleName } from "@/lib/data/vehicles";
 import { formatPrice } from "@/lib/format";
@@ -218,11 +221,33 @@ export function CompareView({ vehicles }: { vehicles: Vehicle[] }) {
         </div>
       </div>
 
+      {canCompare ? (
+        <>
+          {/* The shape of the figures, then the cars themselves in 3D. */}
+          <ShapeOfFigures selected={selected} catalogue={vehicles} />
+          <CompareThreeD
+            selected={selected}
+            catalogue={vehicles}
+            canAdd={hasRoom}
+            onAdd={add}
+          />
+        </>
+      ) : (
+        <p className="text-muted mt-8 max-w-2xl text-sm leading-relaxed">
+          Add a second car to see the two on a radar chart and, where they have
+          a 3D model, side by side in 3D.
+        </p>
+      )}
+
+      <h2 className="text-ivory border-ivory/10 mt-14 border-t pt-12 font-serif text-3xl font-light md:text-4xl">
+        Every <em className="text-gold">figure</em>
+      </h2>
+
       <div
         role="table"
         aria-label="Vehicle comparison"
         style={{ "--cols": mobileColumns } as CSSProperties}
-        className="mt-10"
+        className="mt-8"
       >
         {/* Vehicles */}
         <div role="row" className={cn(rowGrid, "items-stretch pb-8")}>
@@ -394,6 +419,47 @@ export function CompareView({ vehicles }: { vehicles: Vehicle[] }) {
 
       {picker}
     </Container>
+  );
+}
+
+/** The radar chart, with its heading. */
+function ShapeOfFigures({
+  selected,
+  catalogue,
+}: {
+  selected: Vehicle[];
+  catalogue: Vehicle[];
+}) {
+  const radar = buildRadar(selected, catalogue);
+  return (
+    <section
+      aria-labelledby="compare-radar-heading"
+      className="border-ivory/10 mt-14 border-t pt-12"
+    >
+      <h2
+        id="compare-radar-heading"
+        className="text-ivory font-serif text-3xl font-light md:text-4xl"
+      >
+        The shape of the <em className="text-gold">figures</em>
+      </h2>
+      <p className="text-muted mt-4 max-w-2xl text-sm leading-relaxed">
+        Each corner is one figure from the listings, as a share of the best on
+        AUTOVÉRA. A bigger shape is a stronger car on those figures. These are
+        demonstration figures and have not been verified.
+      </p>
+      <div className="mt-8">
+        {radar.drawable ? (
+          <CompareRadar radar={radar} />
+        ) : (
+          <p className="text-muted max-w-2xl text-sm leading-relaxed">
+            These cars do not have enough figures in common to draw a chart (it
+            needs at least three).
+            {radar.left.length > 0 &&
+              ` Left out: ${radar.left.map((item) => `${item.label} (${item.why})`).join("; ")}.`}
+          </p>
+        )}
+      </div>
+    </section>
   );
 }
 

@@ -11,6 +11,7 @@
   It is reached at /dev/explorer and only exists while developing.
 */
 
+import type { PhotoCredit } from "@/lib/photo/compose";
 import { useState } from "react";
 import { VehicleExplorer } from "@/components/explorer/VehicleExplorer";
 import { cn } from "@/lib/utils";
@@ -19,7 +20,7 @@ type RealModel = {
   name: string;
   path: string;
   fileBytes: number;
-  credit: { title: string; author: string; license: string };
+  credit: PhotoCredit;
   /** A real, published file that is not a 3D model. */
   notAModelPath: string;
 };

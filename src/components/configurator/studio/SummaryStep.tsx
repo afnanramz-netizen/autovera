@@ -17,6 +17,7 @@
     data, so none are shown, and the page says so.
 */
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Check, Copy, Share2 } from "lucide-react";
 import {
@@ -29,6 +30,7 @@ import type { CSSProperties, FormEvent, ReactNode, Ref } from "react";
 import {
   chosenChoice,
   cleanSelection,
+  describeSelection,
   selectionToLinkQuery,
   type ConfigOption,
   type ConfiguratorCatalogue,
@@ -39,6 +41,7 @@ import {
   type StudioStepId,
 } from "@/lib/configurator/steps";
 import { formatPrice } from "@/lib/format";
+import { cardPath } from "@/lib/share/configuration";
 import { cn } from "@/lib/utils";
 import {
   MAX_SAVED_CONFIGURATIONS,
@@ -143,6 +146,7 @@ export function SummaryStep({
     () => false,
   );
   const link = `${origin}/configurator/${slug}?${selectionToLinkQuery(catalogue, selection)}`;
+  const describeChoices = describeSelection(catalogue, selection);
 
   /** "Configuration 3": the first number this car has not used yet. */
   function freeName() {
@@ -500,6 +504,27 @@ export function SummaryStep({
           The link carries the choices themselves, in the web address. Whoever
           opens it sees this car with these colours. Nothing is uploaded.
         </p>
+        {/* Closed until opened, so the picture is only drawn when it is asked for. */}
+        <details className="mt-4 border-t border-black/10 pt-3">
+          <summary className="text-ink hover:text-gold-deep flex min-h-8 cursor-pointer items-center text-[0.65rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300">
+            The picture the link shows
+          </summary>
+          <p className={cn(small, "mt-3")}>
+            Chat apps and social networks show this picture when the link is
+            posted. It shows your choices, not the 3D car, and names the
+            model&apos;s author.
+          </p>
+          <Image
+            // Drawn by the site for these exact choices: it cannot be resized
+            // or cached by the image service.
+            unoptimized
+            src={cardPath(slug, selectionToLinkQuery(catalogue, selection))}
+            alt={`Preview picture of the shared link: ${name}. ${describeChoices}`}
+            width={1200}
+            height={630}
+            className="mt-3 h-auto w-full max-w-sm border border-black/10"
+          />
+        </details>
       </div>
     </section>
   );

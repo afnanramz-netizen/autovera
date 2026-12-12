@@ -17,6 +17,7 @@ const PAGES = [
   { path: "/", priority: 1 },
   { path: "/inventory", priority: 0.9 },
   { path: "/configurator", priority: 0.7 },
+  { path: "/finder", priority: 0.6 },
   { path: "/showroom", priority: 0.7 },
   { path: "/test-drive", priority: 0.6 },
   { path: "/contact", priority: 0.5 },

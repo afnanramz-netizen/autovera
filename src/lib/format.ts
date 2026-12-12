@@ -18,6 +18,11 @@ export function formatMileage(km: number) {
   return `${numberFormatter.format(km)} km`;
 }
 
+/** A file size as the site writes it: 1910748 -> "1.8 MB". */
+export function formatFileSize(bytes: number) {
+  return `${(bytes / 1048576).toFixed(1)} MB`;
+}
+
 /** "Mild Hybrid" -> "mild-hybrid". Used for URL values. */
 export function slugify(value: string) {
   return value.toLowerCase().trim().replace(/\s+/g, "-");
