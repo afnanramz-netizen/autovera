@@ -13,6 +13,7 @@ import { supabaseConfigured } from "@/lib/supabase/config";
 export const metadata: Metadata = {
   title: "Sign In",
   description: "Sign in to your AUTOVÉRA account.",
+  robots: { index: false },
 };
 
 export default function LoginPage() {

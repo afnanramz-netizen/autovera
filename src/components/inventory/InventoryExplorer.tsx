@@ -240,7 +240,7 @@ export function InventoryExplorer({ vehicles }: { vehicles: Vehicle[] }) {
               <button
                 type="button"
                 onClick={clearAll}
-                className="tracking-luxe text-gold hover:text-gold-soft text-[0.6rem] font-semibold uppercase transition-colors duration-300"
+                className="tracking-luxe text-gold hover:text-gold-soft text-[0.65rem] font-semibold uppercase transition-colors duration-300"
               >
                 Clear all
               </button>
@@ -276,7 +276,7 @@ export function InventoryExplorer({ vehicles }: { vehicles: Vehicle[] }) {
                 <SlidersHorizontal className="size-4" strokeWidth={1.5} />
                 Filters
                 {activeCount > 0 && (
-                  <span className="bg-gold text-obsidian flex size-5 items-center justify-center text-[0.6rem]">
+                  <span className="bg-gold text-obsidian flex size-5 items-center justify-center text-[0.65rem]">
                     {activeCount}
                   </span>
                 )}
@@ -333,7 +333,7 @@ export function InventoryExplorer({ vehicles }: { vehicles: Vehicle[] }) {
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="tracking-luxe text-muted hover:text-gold px-2 py-1.5 text-[0.6rem] font-semibold uppercase transition-colors duration-300"
+                  className="tracking-luxe text-muted hover:text-gold px-2 py-1.5 text-[0.65rem] font-semibold uppercase transition-colors duration-300"
                 >
                   Clear all filters
                 </button>

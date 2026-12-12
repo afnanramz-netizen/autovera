@@ -79,7 +79,7 @@ export function VehicleSummary({ vehicle }: { vehicle: Vehicle }) {
         <p className="text-muted text-xs">Ref. {vehicleRef(vehicle)}</p>
       </div>
 
-      <p className="text-muted mt-6 text-[0.6rem] tracking-[0.18em] uppercase">
+      <p className="text-muted mt-6 text-[0.65rem] tracking-[0.18em] uppercase">
         Demo price
       </p>
       <p className="text-ivory mt-1 font-serif text-5xl font-light">
@@ -92,7 +92,7 @@ export function VehicleSummary({ vehicle }: { vehicle: Vehicle }) {
       <dl className="border-ivory/10 mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-t pt-6">
         {stats.map((stat) => (
           <div key={stat.label} className="flex flex-col-reverse">
-            <dt className="text-muted mt-1 text-[0.6rem] tracking-[0.18em] uppercase">
+            <dt className="text-muted mt-1 text-[0.65rem] tracking-[0.18em] uppercase">
               {stat.label}
             </dt>
             <dd className="text-ivory font-serif text-2xl">
@@ -148,7 +148,7 @@ export function VehicleSummary({ vehicle }: { vehicle: Vehicle }) {
               </span>
               <span
                 className={cn(
-                  "tracking-luxe shrink-0 border px-2 py-1 text-[0.55rem] font-semibold uppercase",
+                  "tracking-luxe shrink-0 border px-2 py-1 text-[0.65rem] font-semibold uppercase",
                   item.live
                     ? "border-gold bg-gold text-obsidian"
                     : "border-gold/40 text-gold",

@@ -75,7 +75,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 });
 
 const action =
-  "text-silver hover:text-gold flex h-10 items-center gap-2 text-[0.62rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300 disabled:opacity-50";
+  "text-silver hover:text-gold flex h-10 items-center gap-2 text-[0.65rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300 disabled:opacity-50";
 
 function Row({
   item,
@@ -176,7 +176,7 @@ function Row({
           <form onSubmit={saveName} noValidate>
             <label
               htmlFor={fieldId}
-              className="tracking-luxe text-muted text-[0.62rem] font-semibold uppercase"
+              className="tracking-luxe text-muted text-[0.65rem] font-semibold uppercase"
             >
               Name of this configuration
             </label>

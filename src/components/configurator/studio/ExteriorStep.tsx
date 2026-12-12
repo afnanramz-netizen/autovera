@@ -137,7 +137,7 @@ function ColourStrip({
             <span
               aria-hidden
               className={cn(
-                "text-[0.52rem] tracking-[0.14em] whitespace-nowrap uppercase tabular-nums transition-colors duration-300",
+                "text-[0.65rem] tracking-[0.14em] whitespace-nowrap uppercase tabular-nums transition-colors duration-300",
                 selected ? "text-gold" : "text-studio-dim/55",
               )}
             >
@@ -192,7 +192,7 @@ function FinishRow({
     <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6">
       <h3
         id="studio-finish-title"
-        className="text-studio-dim text-[0.58rem] font-semibold tracking-[0.22em] uppercase"
+        className="text-studio-dim text-[0.65rem] font-semibold tracking-[0.22em] uppercase"
       >
         {option.label}
       </h3>
@@ -208,7 +208,7 @@ function FinishRow({
               key={choice.id}
               title={choice.description}
               className={cn(
-                "has-[:focus-visible]:outline-gold flex h-9 cursor-pointer items-center gap-2.5 px-3.5 text-[0.62rem] font-semibold tracking-[0.16em] uppercase transition-colors duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-[3px]",
+                "has-[:focus-visible]:outline-gold flex h-9 cursor-pointer items-center gap-2.5 px-3.5 text-[0.65rem] font-semibold tracking-[0.16em] uppercase transition-colors duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-[3px]",
                 index > 0 && "border-l border-white/10",
                 selected
                   ? "bg-paper text-ink"

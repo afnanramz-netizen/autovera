@@ -19,7 +19,7 @@ import {
 } from "@/stores/showroom";
 
 const LABEL =
-  "text-muted text-[0.58rem] font-semibold tracking-[0.2em] uppercase";
+  "text-muted text-[0.65rem] font-semibold tracking-[0.2em] uppercase";
 const GLASS = "border-ivory/12 bg-obsidian/88 border backdrop-blur-xl";
 
 /* ---------- Shared parts ---------- */
@@ -175,7 +175,7 @@ export function VehiclePanel({
 
       {differs && (
         <div className="mb-5">
-          <p className="border-gold/40 text-gold inline-block border px-2.5 py-1.5 text-[0.58rem] font-semibold tracking-[0.18em] uppercase">
+          <p className="border-gold/40 text-gold inline-block border px-2.5 py-1.5 text-[0.65rem] font-semibold tracking-[0.18em] uppercase">
             Not the exact car in the listing
           </p>
           <dl className="mt-3 grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-1 text-xs">
@@ -242,7 +242,7 @@ export function VehiclePanel({
       <button
         type="button"
         onClick={() => onOpen(car.listing.href)}
-        className="text-gold hover:text-gold-soft mt-5 flex h-10 items-center gap-2 text-[0.62rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300"
+        className="text-gold hover:text-gold-soft mt-5 flex h-10 items-center gap-2 text-[0.65rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300"
       >
         View the listing
         <ArrowUpRight className="size-3.5" strokeWidth={1.5} />
@@ -270,7 +270,7 @@ function ActionButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "ease-luxe flex h-12 items-center justify-center px-2 text-center text-[0.62rem] leading-tight font-semibold tracking-[0.16em] uppercase transition-colors duration-300",
+        "ease-luxe flex h-12 items-center justify-center px-2 text-center text-[0.65rem] leading-tight font-semibold tracking-[0.16em] uppercase transition-colors duration-300",
         primary
           ? "bg-gold text-obsidian hover:bg-gold-soft"
           : "border-gold/60 text-gold hover:bg-gold hover:text-obsidian border",
@@ -571,7 +571,7 @@ export function SettingsPanel({
             type="button"
             aria-pressed={mouseLook}
             onClick={onMouseLook}
-            className="border-gold/60 text-gold hover:bg-gold hover:text-obsidian mt-3 h-11 w-full border text-[0.64rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300"
+            className="border-gold/60 text-gold hover:bg-gold hover:text-obsidian mt-3 h-11 w-full border text-[0.65rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300"
           >
             {mouseLook ? "Release the mouse" : "Look with the mouse"}
           </button>

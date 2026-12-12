@@ -95,7 +95,7 @@ export function AccountNav({
                 <Icon className="size-4 shrink-0" strokeWidth={1.4} />
                 <span>{page.label}</span>
                 {count > 0 && (
-                  <span className="bg-gold text-obsidian flex h-4 min-w-4 items-center justify-center px-1 text-[0.6rem] leading-none font-bold tracking-normal lg:ml-auto">
+                  <span className="bg-gold text-obsidian flex h-4 min-w-4 items-center justify-center px-1 text-[0.65rem] leading-none font-bold tracking-normal lg:ml-auto">
                     <span aria-hidden>{count > 99 ? "99+" : count}</span>
                     <span className="sr-only">{count} unread</span>
                   </span>

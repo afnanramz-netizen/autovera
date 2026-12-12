@@ -242,7 +242,7 @@ export function VehicleForm({
                 <button
                   type="button"
                   onClick={() => setAdding(true)}
-                  className="tracking-luxe text-gold hover:text-gold-soft -mt-2 mb-4 flex items-center gap-2 text-[0.6rem] font-semibold uppercase"
+                  className="tracking-luxe text-gold hover:text-gold-soft -mt-2 mb-4 flex min-h-6 items-center gap-2 text-[0.65rem] font-semibold uppercase"
                 >
                   <Plus className="size-3.5" strokeWidth={1.6} /> Add a new
                   brand
@@ -530,7 +530,7 @@ export function VehicleForm({
         className="xl:sticky xl:top-24 xl:self-start"
         aria-label="Live preview"
       >
-        <p className="tracking-luxe text-muted mb-3 text-[0.58rem] font-semibold uppercase">
+        <p className="tracking-luxe text-muted mb-3 text-[0.65rem] font-semibold uppercase">
           Live preview
         </p>
         <ListingPreview values={values} brand={brand} cover={cover} />
@@ -547,7 +547,7 @@ export function VehicleForm({
         className="max-w-3xl"
       >
         <div className="border-ivory/10 flex items-center justify-between border-b px-6 py-4">
-          <p className="tracking-luxe text-gold text-[0.6rem] font-semibold uppercase">
+          <p className="tracking-luxe text-gold text-[0.65rem] font-semibold uppercase">
             Preview · not saved
           </p>
           <Button

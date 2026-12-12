@@ -232,7 +232,7 @@ export function PhotoManager({
                     className="object-cover"
                   />
                   {index === 0 && (
-                    <span className="bg-gold text-obsidian absolute top-3 left-3 px-2.5 py-1 text-[0.56rem] font-bold tracking-[0.16em] uppercase">
+                    <span className="bg-gold text-obsidian absolute top-3 left-3 px-2.5 py-1 text-[0.65rem] font-bold tracking-[0.16em] uppercase">
                       Cover
                     </span>
                   )}
@@ -241,7 +241,7 @@ export function PhotoManager({
                   <div>
                     <label
                       htmlFor={`alt-${image.id}`}
-                      className="tracking-luxe text-muted text-[0.54rem] font-semibold uppercase"
+                      className="tracking-luxe text-muted text-[0.65rem] font-semibold uppercase"
                     >
                       Description (for screen readers)
                     </label>

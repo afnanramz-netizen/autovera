@@ -73,7 +73,7 @@ export function BookingsView({
               href={tab(value)}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "-mb-px h-12 shrink-0 border-b-2 px-5 text-[0.64rem] font-semibold tracking-[0.18em] uppercase transition-colors",
+                "-mb-px h-12 shrink-0 border-b-2 px-5 text-[0.65rem] font-semibold tracking-[0.18em] uppercase transition-colors",
                 active
                   ? "border-gold text-gold"
                   : "text-silver hover:text-ivory border-transparent",
@@ -125,11 +125,11 @@ export function BookingsView({
           </EmptyPanel>
         ) : (
           <>
-            <div className="border-ivory/10 hidden overflow-x-auto border md:block">
+            <div className="border-ivory/10 relative hidden overflow-x-auto border md:block">
               <table className="w-full min-w-[58rem] text-left">
                 <caption className="sr-only">Test-drive requests</caption>
                 <thead>
-                  <tr className="border-ivory/10 text-muted border-b text-[0.58rem] tracking-[0.16em] uppercase">
+                  <tr className="border-ivory/10 text-muted border-b text-[0.65rem] tracking-[0.16em] uppercase">
                     <th scope="col" className="px-5 py-4 font-semibold">
                       Car
                     </th>

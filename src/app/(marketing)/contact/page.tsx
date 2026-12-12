@@ -11,6 +11,7 @@ import { vehicleChoices } from "@/lib/vehicles/choices";
 export const metadata: Metadata = {
   title: "Contact",
   description: "Send an enquiry to AUTOVÉRA.",
+  alternates: { canonical: "/contact" },
 };
 
 export default async function ContactPage() {
@@ -30,7 +31,7 @@ export default async function ContactPage() {
       <Container className="grid gap-16 py-16 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-24">
         <aside>
           <p className="border-gold/40 text-silver border px-5 py-4 text-sm leading-relaxed">
-            <span className="tracking-luxe text-gold block text-[0.6rem] font-semibold uppercase">
+            <span className="tracking-luxe text-gold block text-[0.65rem] font-semibold uppercase">
               A demonstration site
             </span>
             <span className="mt-2 block">
@@ -43,7 +44,7 @@ export default async function ContactPage() {
           <dl className="mt-10 space-y-6">
             {contactInfo.map((item) => (
               <div key={item.label}>
-                <dt className="tracking-luxe text-muted text-[0.62rem] font-semibold uppercase">
+                <dt className="tracking-luxe text-muted text-[0.65rem] font-semibold uppercase">
                   {item.label}
                 </dt>
                 <dd className="text-ivory mt-2 text-sm">{item.value}</dd>

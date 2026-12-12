@@ -85,7 +85,7 @@ export function EnquiriesView({
               href={tab(value)}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "-mb-px h-12 shrink-0 border-b-2 px-5 text-[0.64rem] font-semibold tracking-[0.18em] uppercase transition-colors",
+                "-mb-px h-12 shrink-0 border-b-2 px-5 text-[0.65rem] font-semibold tracking-[0.18em] uppercase transition-colors",
                 active
                   ? "border-gold text-gold"
                   : "text-silver hover:text-ivory border-transparent",
@@ -142,11 +142,11 @@ export function EnquiriesView({
           </EmptyPanel>
         ) : (
           <>
-            <div className="border-ivory/10 hidden overflow-x-auto border md:block">
+            <div className="border-ivory/10 relative hidden overflow-x-auto border md:block">
               <table className="w-full min-w-[52rem] text-left">
                 <caption className="sr-only">Enquiries</caption>
                 <thead>
-                  <tr className="border-ivory/10 text-muted border-b text-[0.58rem] tracking-[0.16em] uppercase">
+                  <tr className="border-ivory/10 text-muted border-b text-[0.65rem] tracking-[0.16em] uppercase">
                     <th scope="col" className="px-5 py-4 font-semibold">
                       Customer
                     </th>
@@ -189,7 +189,7 @@ export function EnquiriesView({
                             ? "General enquiry"
                             : "A car no longer listed")}
                       </td>
-                      <td className="text-muted max-w-sm px-4 py-3.5 text-xs leading-relaxed">
+                      <td className="text-muted max-w-sm px-4 py-3.5 text-xs leading-relaxed break-words">
                         {excerpt(item.message)}
                       </td>
                       <td className="text-muted px-4 py-3.5 text-xs whitespace-nowrap">
@@ -219,7 +219,7 @@ export function EnquiriesView({
                       </span>
                       <EnquiryPill status={item.status} />
                     </span>
-                    <span className="text-muted mt-3 block text-xs leading-relaxed">
+                    <span className="text-muted mt-3 block text-xs leading-relaxed break-words">
                       {excerpt(item.message, 90)}
                     </span>
                     <span className="text-muted/70 mt-3 block text-[0.68rem]">
@@ -269,7 +269,7 @@ export function EnquiryDetailView({
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="space-y-6">
           <Card title="What the customer wrote">
-            <p className="text-ivory text-[0.95rem] leading-relaxed whitespace-pre-line">
+            <p className="text-ivory text-[0.95rem] leading-relaxed break-words whitespace-pre-line">
               {enquiry.message}
             </p>
             <p className="text-muted mt-5 text-xs">
@@ -279,7 +279,7 @@ export function EnquiryDetailView({
 
           <Card title={enquiry.response ? "Reply" : "Write a reply"}>
             {enquiry.response && (
-              <p className="border-gold/30 text-silver mb-6 border-l-2 pl-4 text-sm leading-relaxed whitespace-pre-line">
+              <p className="border-gold/30 text-silver mb-6 border-l-2 pl-4 text-sm leading-relaxed break-words whitespace-pre-line">
                 {enquiry.response}
               </p>
             )}
@@ -296,7 +296,7 @@ export function EnquiryDetailView({
               <ul className="divide-ivory/[0.07] mb-6 divide-y">
                 {enquiry.notes.map((note) => (
                   <li key={note.id} className="py-4 first:pt-0">
-                    <p className="text-ivory text-sm leading-relaxed whitespace-pre-line">
+                    <p className="text-ivory text-sm leading-relaxed break-words whitespace-pre-line">
                       {note.note}
                     </p>
                     <p className="text-muted mt-2 text-xs">

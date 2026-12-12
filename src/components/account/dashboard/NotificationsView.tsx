@@ -97,7 +97,7 @@ export function NotificationsView({
                 )}
               />
               <div className="min-w-0 flex-1">
-                <p className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+                <p className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
                   {ABOUT[item.kind].label} · {formatDay(item.createdAt)}
                   {isUnread && <span className="text-gold"> · Unread</span>}
                 </p>
@@ -115,7 +115,7 @@ export function NotificationsView({
                 <div className="mt-2 flex flex-wrap items-center gap-x-6">
                   <Link
                     href={item.href}
-                    className="text-silver hover:text-gold flex h-10 items-center text-[0.62rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300"
+                    className="text-silver hover:text-gold flex h-10 items-center text-[0.65rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300"
                   >
                     {ABOUT[item.kind].link}
                   </Link>

@@ -46,11 +46,11 @@ export function VehicleCard({
           aria-hidden
           className="from-obsidian/70 absolute inset-0 bg-gradient-to-t via-transparent to-transparent"
         />
-        <span className="tracking-luxe bg-obsidian/55 text-ivory absolute top-4 left-4 px-3 py-2 text-[0.6rem] font-medium uppercase backdrop-blur-md">
+        <span className="tracking-luxe bg-obsidian/55 text-ivory absolute top-4 left-4 px-3 py-2 text-[0.65rem] font-medium uppercase backdrop-blur-md">
           {getCategory(vehicle.category).label}
         </span>
         {vehicle.availability !== "Available" && (
-          <span className="tracking-luxe border-gold/50 bg-obsidian/70 text-gold absolute bottom-4 left-4 border px-3 py-1.5 text-[0.6rem] font-medium uppercase backdrop-blur-md">
+          <span className="tracking-luxe border-gold/50 bg-obsidian/70 text-gold absolute bottom-4 left-4 border px-3 py-1.5 text-[0.65rem] font-medium uppercase backdrop-blur-md">
             {vehicle.availability}
           </span>
         )}
@@ -67,7 +67,7 @@ export function VehicleCard({
                 ? "Explore this car in 3D"
                 : `The 3D model shows a ${model.label}`
             }
-            className="tracking-luxe border-ivory/15 bg-obsidian/70 text-ivory hover:border-gold hover:text-gold absolute right-4 bottom-4 z-10 flex items-center gap-2 border px-3 py-1.5 text-[0.6rem] font-medium uppercase backdrop-blur-md transition-colors duration-300"
+            className="tracking-luxe border-ivory/15 bg-obsidian/70 text-ivory hover:border-gold hover:text-gold absolute right-4 bottom-4 z-10 flex items-center gap-2 border px-3 py-1.5 text-[0.65rem] font-medium uppercase backdrop-blur-md transition-colors duration-300"
           >
             <Rotate3d className="size-3.5" strokeWidth={1.5} />
             {model.matchesListing ? "3D view" : "3D · similar model"}
@@ -114,7 +114,7 @@ export function VehicleCard({
         </dl>
 
         <div className="border-ivory/10 mt-auto border-t pt-5">
-          <p className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+          <p className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
             Demo price
           </p>
           <p className="text-ivory mt-1 font-serif text-2xl">

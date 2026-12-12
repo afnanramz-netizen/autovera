@@ -55,14 +55,17 @@ export function AnalyticsView({
         title="Analytics"
         description={`Real counts from the database. Charts show ${range.toLowerCase()}, grouped by ${per}.`}
       >
-        <nav aria-label="Date range" className="flex">
+        <nav
+          aria-label="Date range"
+          className="relative flex max-w-full [scrollbar-width:none] overflow-x-auto [&::-webkit-scrollbar]:hidden"
+        >
           {RANGES.map((value) => (
             <Link
               key={value}
               href={`${base}/analytics?range=${value}`}
               aria-current={data.range === value ? "page" : undefined}
               className={cn(
-                "-ml-px h-11 border px-4 text-[0.6rem] font-semibold tracking-[0.14em] whitespace-nowrap uppercase transition-colors first:ml-0",
+                "-ml-px h-11 border px-4 text-[0.65rem] font-semibold tracking-[0.14em] whitespace-nowrap uppercase transition-colors first:ml-0",
                 data.range === value
                   ? "border-gold bg-gold/[0.08] text-gold z-10"
                   : "border-ivory/15 text-silver hover:text-ivory",

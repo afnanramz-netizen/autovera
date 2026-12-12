@@ -8,7 +8,7 @@ import { featuredBrands } from "@/lib/data/demo";
 export function Brands() {
   return (
     <section className="bg-obsidian py-24 md:py-36">
-      <Container className="grid gap-14 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+      <Container className="grid grid-cols-1 gap-14 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
         <Reveal className="lg:sticky lg:top-32 lg:self-start">
           <SectionHeading
             eyebrow="Featured marques"
@@ -27,8 +27,8 @@ export function Brands() {
               <span className="text-muted group-hover:text-gold w-8 font-serif text-lg transition-colors duration-500">
                 0{index + 1}
               </span>
-              <span className="ease-luxe flex-1 transition-transform duration-700 group-hover:translate-x-3">
-                <span className="text-ivory group-hover:text-gold block font-serif text-4xl font-light tracking-wide uppercase transition-colors duration-500 md:text-6xl">
+              <span className="ease-luxe min-w-0 flex-1 transition-transform duration-700 group-hover:translate-x-3">
+                <span className="text-ivory group-hover:text-gold block font-serif text-[1.75rem] font-light tracking-wide break-words uppercase transition-colors duration-500 min-[420px]:text-4xl md:text-6xl">
                   {brand.name}
                 </span>
                 <span className="text-muted mt-2 block text-xs tracking-[0.18em] uppercase">

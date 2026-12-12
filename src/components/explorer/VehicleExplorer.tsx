@@ -622,7 +622,7 @@ export function VehicleExplorer({
               <p
                 aria-live="polite"
                 className={cn(
-                  "text-silver/90 min-h-4 text-center text-[0.62rem] tracking-[0.2em] uppercase transition-opacity duration-700",
+                  "text-silver/90 min-h-4 text-center text-[0.65rem] tracking-[0.2em] uppercase transition-opacity duration-700",
                   spot || !interacted ? "opacity-100" : "opacity-0",
                 )}
               >
@@ -664,7 +664,7 @@ export function VehicleExplorer({
             {!fullscreen && !configuring && (
               <a
                 href="#explorer-details"
-                className="text-muted hover:text-gold pointer-events-auto absolute right-10 bottom-8 hidden h-11 items-center gap-2.5 text-[0.62rem] tracking-[0.2em] uppercase transition-colors duration-300 xl:flex"
+                className="text-muted hover:text-gold pointer-events-auto absolute right-10 bottom-8 hidden h-11 items-center gap-2.5 text-[0.65rem] tracking-[0.2em] uppercase transition-colors duration-300 xl:flex"
               >
                 Details
                 <ArrowDown className="size-3.5" strokeWidth={1.5} />
@@ -679,7 +679,7 @@ export function VehicleExplorer({
             role="status"
             className="absolute inset-0 z-40 flex flex-col items-center justify-center px-6 text-center"
           >
-            <p className="text-silver text-[0.62rem] tracking-[0.24em] uppercase">
+            <p className="text-silver text-[0.65rem] tracking-[0.24em] uppercase">
               {percent >= 100
                 ? "Preparing the 3D view"
                 : "Loading the 3D model"}
@@ -780,7 +780,7 @@ export function ExplorerHeading({
   linked: boolean;
 }) {
   const label =
-    "border-gold/40 text-gold border px-2.5 py-1.5 text-[0.58rem] font-semibold tracking-[0.18em] uppercase";
+    "border-gold/40 text-gold border px-2.5 py-1.5 text-[0.65rem] font-semibold tracking-[0.18em] uppercase";
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -834,11 +834,11 @@ export function ExplorerSmallPrint({
     <>
       {identity && (
         <dl className="mb-3 grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-1 text-xs">
-          <dt className="text-muted text-[0.58rem] tracking-[0.18em] uppercase">
+          <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
             Shown in 3D
           </dt>
           <dd className="text-ivory">{identity.shown}</dd>
-          <dt className="text-muted text-[0.58rem] tracking-[0.18em] uppercase">
+          <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
             Listed as
           </dt>
           <dd className="text-silver/80">{identity.listed}</dd>
@@ -885,7 +885,7 @@ export function Choice({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "relative h-11 shrink-0 px-4 text-[0.62rem] font-semibold tracking-[0.18em] whitespace-nowrap uppercase transition-colors duration-300",
+        "relative h-11 shrink-0 px-4 text-[0.65rem] font-semibold tracking-[0.18em] whitespace-nowrap uppercase transition-colors duration-300",
         active ? "text-gold" : "text-silver hover:text-ivory",
         gap && "border-ivory/12 border-l",
       )}

@@ -31,13 +31,13 @@ export function DetailsDrawer({
       variant="fullscreen"
     >
       <div className="border-ivory/10 flex h-16 shrink-0 items-center justify-between border-b px-6 md:px-10">
-        <p className="text-muted text-[0.62rem] font-semibold tracking-[0.22em] uppercase">
+        <p className="text-muted text-[0.65rem] font-semibold tracking-[0.22em] uppercase">
           Details and credit
         </p>
         <button
           type="button"
           onClick={onClose}
-          className="text-silver hover:text-gold -mr-2 flex h-10 items-center gap-2.5 px-2 text-[0.62rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300"
+          className="text-silver hover:text-gold -mr-2 flex h-10 items-center gap-2.5 px-2 text-[0.65rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300"
         >
           Close
           <X className="size-4" strokeWidth={1.5} />

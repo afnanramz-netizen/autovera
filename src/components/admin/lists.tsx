@@ -73,7 +73,7 @@ export function ActivityList({
               <Icon className="size-3.5" strokeWidth={1.5} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="tracking-luxe text-gold/90 text-[0.56rem] font-semibold uppercase">
+              <p className="tracking-luxe text-gold/90 text-[0.65rem] font-semibold uppercase">
                 {ACTION_LABEL[item.action] ?? item.action}
               </p>
               <p className="text-ivory mt-1 text-sm leading-snug break-words">

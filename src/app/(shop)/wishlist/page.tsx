@@ -6,6 +6,7 @@ import { getVehicles } from "@/lib/catalogue";
 export const metadata: Metadata = {
   title: "Wishlist",
   description: "The vehicles you have saved at AUTOVÉRA.",
+  robots: { index: false },
 };
 
 export default async function WishlistPage() {

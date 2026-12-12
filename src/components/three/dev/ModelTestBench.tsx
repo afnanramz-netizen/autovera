@@ -618,7 +618,7 @@ function Option({
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-ivory text-xs">{title}</h3>
         <span
-          className={`text-[0.6rem] tracking-[0.14em] uppercase ${SUPPORT_STYLE[option.support]}`}
+          className={`text-[0.65rem] tracking-[0.14em] uppercase ${SUPPORT_STYLE[option.support]}`}
         >
           {option.support}
         </span>

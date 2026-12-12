@@ -106,7 +106,7 @@ function NavList({
         <div key={group} className="mb-6">
           <p
             className={cn(
-              "tracking-luxe text-muted/70 mb-2 px-3 text-[0.54rem] font-semibold uppercase",
+              "tracking-luxe text-muted/70 mb-2 px-3 text-[0.65rem] font-semibold uppercase",
               collapsed && "sr-only",
             )}
           >
@@ -154,7 +154,7 @@ function NavList({
                     {badge !== null && badge > 0 && (
                       <span
                         className={cn(
-                          "bg-gold text-obsidian flex h-4 min-w-4 items-center justify-center px-1 text-[0.6rem] leading-none font-bold tracking-normal",
+                          "bg-gold text-obsidian flex h-4 min-w-4 items-center justify-center px-1 text-[0.65rem] leading-none font-bold tracking-normal",
                           collapsed ? "absolute top-1.5 right-2" : "ml-auto",
                         )}
                       >
@@ -225,7 +225,7 @@ function Brand({ collapsed }: { collapsed: boolean }) {
           <span className="text-ivory block font-serif text-xl font-medium tracking-[0.3em]">
             AUTOV<span className="text-gold">É</span>RA
           </span>
-          <span className="tracking-luxe text-gold/80 mt-0.5 block text-[0.5rem] font-semibold uppercase">
+          <span className="tracking-luxe text-gold/80 mt-0.5 block text-[0.65rem] font-semibold uppercase">
             Command Center
           </span>
         </span>
@@ -325,14 +325,16 @@ export function AdminShell({
               <PanelLeftClose className="size-5" strokeWidth={1.4} />
             )}
           </button>
-          <p className="tracking-luxe text-muted min-w-0 flex-1 truncate text-[0.62rem] font-semibold uppercase">
+          <p className="tracking-luxe text-muted min-w-0 flex-1 truncate text-[0.65rem] font-semibold uppercase">
             <span className="hidden sm:inline">Command Center · </span>
             <span className="text-ivory">{current?.label ?? "Admin"}</span>
           </p>
           {identity}
         </header>
 
-        <main
+        {/* The site's own <main> already wraps this page: a second one would
+            be announced as a nested main landmark. */}
+        <div
           id="admin-main"
           tabIndex={-1}
           className="relative px-4 py-8 outline-none md:px-8 md:py-10"
@@ -341,7 +343,7 @@ export function AdminShell({
             {banner}
             {children}
           </div>
-        </main>
+        </div>
       </div>
 
       {/* Narrow screens: the same links in a drawer. */}

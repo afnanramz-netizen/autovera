@@ -92,7 +92,7 @@ export function ArrowLink({
   return (
     <Link
       href={href}
-      className="group text-silver hover:text-gold -my-3 inline-flex items-center gap-2 py-3 text-[0.62rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300"
+      className="group text-silver hover:text-gold -my-3 inline-flex items-center gap-2 py-3 text-[0.65rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300"
     >
       {children}
       <ArrowRight
@@ -124,7 +124,7 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 border px-2.5 py-1 text-[0.6rem] font-semibold tracking-[0.18em] whitespace-nowrap uppercase",
+        "inline-flex items-center gap-2 border px-2.5 py-1 text-[0.65rem] font-semibold tracking-[0.18em] whitespace-nowrap uppercase",
         TONES[tone].box,
       )}
     >
@@ -251,9 +251,9 @@ export function Pagination({
   const href = (target: number) =>
     target <= 1 ? basePath : `${basePath}?page=${target}`;
   const linkClass =
-    "border-ivory/15 text-silver hover:border-gold hover:text-gold flex h-10 items-center gap-2 border px-4 text-[0.62rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300";
+    "border-ivory/15 text-silver hover:border-gold hover:text-gold flex h-10 items-center gap-2 border px-4 text-[0.65rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300";
   const offClass =
-    "border-ivory/10 text-muted/50 flex h-10 items-center gap-2 border px-4 text-[0.62rem] font-semibold tracking-[0.18em] uppercase";
+    "border-ivory/10 text-muted/50 flex h-10 items-center gap-2 border px-4 text-[0.65rem] font-semibold tracking-[0.18em] uppercase";
 
   return (
     <nav

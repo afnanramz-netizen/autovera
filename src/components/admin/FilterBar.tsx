@@ -147,7 +147,7 @@ export function FilterBar({
         >
           <label
             htmlFor={`filter-${field.name}`}
-            className="tracking-luxe text-muted mb-2 block text-[0.58rem] font-semibold uppercase"
+            className="tracking-luxe text-muted mb-2 block text-[0.65rem] font-semibold uppercase"
           >
             {field.label}
           </label>
@@ -201,7 +201,7 @@ export function FilterBar({
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
-          className="tracking-luxe border-ivory/15 text-silver hover:text-ivory order-2 flex h-11 items-center justify-between border px-4 text-[0.62rem] font-semibold uppercase transition-colors sm:hidden"
+          className="tracking-luxe border-ivory/15 text-silver hover:text-ivory order-2 flex h-11 items-center justify-between border px-4 text-[0.65rem] font-semibold uppercase transition-colors sm:hidden"
         >
           <span>Filters{othersSet > 0 ? ` (${othersSet})` : ""}</span>
           <ChevronDown
@@ -216,7 +216,7 @@ export function FilterBar({
           onClick={() => {
             startTransition(() => router.replace(pathname, { scroll: false }));
           }}
-          className="tracking-luxe text-silver hover:text-gold order-4 flex h-11 items-center gap-2 text-[0.62rem] font-semibold uppercase transition-colors"
+          className="tracking-luxe text-silver hover:text-gold order-4 flex h-11 items-center gap-2 text-[0.65rem] font-semibold uppercase transition-colors"
         >
           <X className="size-3.5" strokeWidth={1.6} />
           Clear

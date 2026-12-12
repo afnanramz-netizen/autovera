@@ -76,13 +76,13 @@ function Badges({ vehicle }: { vehicle: AdminVehicleItem }) {
     <div className="flex flex-wrap items-center gap-2">
       <AvailabilityPill status={vehicle.availability} />
       {vehicle.featured && (
-        <span className="text-gold flex items-center gap-1.5 text-[0.58rem] font-semibold tracking-[0.16em] uppercase">
+        <span className="text-gold flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-[0.16em] uppercase">
           <Star className="size-3" fill="currentColor" strokeWidth={0} />{" "}
           Featured
         </span>
       )}
       {vehicle.builtIn && (
-        <span className="text-muted border-ivory/10 border px-2 py-1 text-[0.56rem] font-semibold tracking-[0.16em] uppercase">
+        <span className="text-muted border-ivory/10 border px-2 py-1 text-[0.65rem] font-semibold tracking-[0.16em] uppercase">
           Built-in
         </span>
       )}
@@ -250,7 +250,7 @@ export function VehiclesView({
                 aria-current={view === key ? "true" : undefined}
                 aria-label={`${name} view`}
                 className={cn(
-                  "flex h-9 items-center gap-2 border px-3 text-[0.58rem] font-semibold tracking-[0.16em] uppercase transition-colors",
+                  "flex h-9 items-center gap-2 border px-3 text-[0.65rem] font-semibold tracking-[0.16em] uppercase transition-colors",
                   view === key
                     ? "border-gold/60 text-gold bg-gold/[0.07]"
                     : "border-ivory/15 text-silver hover:text-ivory",
@@ -297,7 +297,7 @@ export function VehiclesView({
                 </Link>
                 <div className="flex flex-1 flex-col gap-3 p-5">
                   <div>
-                    <p className="tracking-luxe text-gold text-[0.56rem] font-semibold uppercase">
+                    <p className="tracking-luxe text-gold text-[0.65rem] font-semibold uppercase">
                       {vehicle.brand}
                     </p>
                     <Link
@@ -329,11 +329,11 @@ export function VehiclesView({
         ) : (
           <>
             {/* Wide screens: a table. */}
-            <div className="border-ivory/10 hidden overflow-x-auto border md:block">
+            <div className="border-ivory/10 relative hidden overflow-x-auto border md:block">
               <table className="w-full min-w-[56rem] text-left">
                 <caption className="sr-only">Vehicles</caption>
                 <thead>
-                  <tr className="border-ivory/10 text-muted border-b text-[0.58rem] tracking-[0.16em] uppercase">
+                  <tr className="border-ivory/10 text-muted border-b text-[0.65rem] tracking-[0.16em] uppercase">
                     <th scope="col" className="px-5 py-4 font-semibold">
                       Vehicle
                     </th>
@@ -376,7 +376,7 @@ export function VehiclesView({
                             className="h-12 w-[4.5rem]"
                           />
                           <span className="min-w-0">
-                            <span className="tracking-luxe text-gold block text-[0.54rem] font-semibold uppercase">
+                            <span className="tracking-luxe text-gold block text-[0.65rem] font-semibold uppercase">
                               {vehicle.brand}
                             </span>
                             <span className="text-ivory group-hover:text-gold block truncate text-sm transition-colors">
@@ -424,7 +424,7 @@ export function VehiclesView({
                   <Link href={edit(vehicle)} className="flex gap-4">
                     <Cover vehicle={vehicle} className="h-20 w-28" />
                     <span className="min-w-0">
-                      <span className="tracking-luxe text-gold block text-[0.54rem] font-semibold uppercase">
+                      <span className="tracking-luxe text-gold block text-[0.65rem] font-semibold uppercase">
                         {vehicle.brand}
                       </span>
                       <span className="text-ivory block font-serif text-xl leading-tight">

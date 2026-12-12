@@ -76,7 +76,7 @@ export function AccountIdentity({ identity }: { identity: DashboardIdentity }) {
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+        <p className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
           {identity.isAdmin ? "Administrator" : "Signed in as"}
         </p>
         <p className="text-ivory mt-1 truncate font-serif text-xl leading-tight">

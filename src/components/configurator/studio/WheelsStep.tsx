@@ -117,7 +117,7 @@ export function WheelsStep({
 
         {design && (
           <p className="text-studio-dim/75 mt-3 px-5 text-[0.66rem] leading-relaxed lg:px-0">
-            <span className="text-studio-dim text-[0.58rem] font-semibold tracking-[0.22em] uppercase">
+            <span className="text-studio-dim text-[0.65rem] font-semibold tracking-[0.22em] uppercase">
               {design.label}
             </span>
             <span className="text-ivory mx-2.5">
@@ -151,7 +151,7 @@ export function WheelsStep({
         ) : (
           brakesUnavailable && (
             <p className="text-studio-dim/75 mt-3.5 px-5 text-[0.66rem] leading-relaxed lg:px-0">
-              <span className="text-studio-dim mr-2.5 text-[0.58rem] font-semibold tracking-[0.22em] uppercase">
+              <span className="text-studio-dim mr-2.5 text-[0.65rem] font-semibold tracking-[0.22em] uppercase">
                 Brakes
               </span>
               Not available. {brakesUnavailable}

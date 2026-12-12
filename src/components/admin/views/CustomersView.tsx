@@ -137,11 +137,11 @@ export function CustomersView({
           </EmptyPanel>
         ) : (
           <>
-            <div className="border-ivory/10 hidden overflow-x-auto border md:block">
+            <div className="border-ivory/10 relative hidden overflow-x-auto border md:block">
               <table className="w-full min-w-[52rem] text-left">
                 <caption className="sr-only">Customers</caption>
                 <thead>
-                  <tr className="border-ivory/10 text-muted border-b text-[0.58rem] tracking-[0.16em] uppercase">
+                  <tr className="border-ivory/10 text-muted border-b text-[0.65rem] tracking-[0.16em] uppercase">
                     <th scope="col" className="px-5 py-4 font-semibold">
                       Customer
                     </th>

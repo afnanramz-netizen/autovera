@@ -23,8 +23,37 @@ function storagePattern() {
   }
 }
 
+/*
+  Headers sent with every page. They switch off a few things a browser does
+  by default that this site never needs:
+  - X-Content-Type-Options: do not guess a file's type (blocks a download
+    from being run as a script).
+  - X-Frame-Options: no other website may show AUTOVÉRA inside a frame
+    (stops "clickjacking"). The site's own pages may.
+  - Referrer-Policy: other sites only learn which site a visitor came from,
+    never which page or its address details.
+  - Permissions-Policy: the camera, microphone and location are never asked
+    for (the site does not use them). Fullscreen is kept for the 3D viewers.
+
+  There is no Content-Security-Policy yet. See docs/launch/README.md.
+*/
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value:
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=(), fullscreen=(self)",
+  },
+];
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Do not announce which framework runs the site.
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   logging: {

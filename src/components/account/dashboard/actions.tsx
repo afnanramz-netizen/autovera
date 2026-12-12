@@ -19,7 +19,7 @@ import { useAccount } from "@/stores/account";
 */
 
 const quiet =
-  "flex h-10 items-center text-[0.62rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300 disabled:opacity-50";
+  "flex h-10 items-center text-[0.65rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300 disabled:opacity-50";
 
 /** Cancels a pending test-drive request, after asking once more. */
 export function CancelBookingButton({

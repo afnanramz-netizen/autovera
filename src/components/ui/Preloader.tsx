@@ -51,7 +51,7 @@ export function Preloader() {
             transition={{ duration: 1.6, ease: [0.65, 0, 0.35, 1] }}
             className="bg-gold mt-7 block h-px w-40 origin-left"
           />
-          <p className="tracking-luxe text-muted mt-6 text-[0.6rem] font-medium uppercase">
+          <p className="tracking-luxe text-muted mt-6 text-[0.65rem] font-medium uppercase">
             Beyond the Drive
           </p>
         </motion.div>

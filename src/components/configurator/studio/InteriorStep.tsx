@@ -55,7 +55,7 @@ export function InteriorStep({
         className="pointer-events-none absolute inset-x-0 bottom-0 z-30"
       >
         <div className="studio-rise pointer-events-auto mx-auto max-w-xl px-6 pt-3 pb-8 text-center lg:pb-10">
-          <p className="text-gold text-[0.58rem] font-semibold tracking-[0.22em] uppercase">
+          <p className="text-gold text-[0.65rem] font-semibold tracking-[0.22em] uppercase">
             Not available for this model
           </p>
           <h3 className="text-ivory mt-3 font-serif text-2xl font-light">
@@ -212,7 +212,7 @@ function Chips({
               key={choice.id}
               title={choice.description}
               className={cn(
-                "has-[:focus-visible]:outline-gold flex h-9 cursor-pointer items-center gap-2.5 px-3.5 text-[0.62rem] font-semibold tracking-[0.16em] uppercase transition-colors duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-[3px]",
+                "has-[:focus-visible]:outline-gold flex h-9 cursor-pointer items-center gap-2.5 px-3.5 text-[0.65rem] font-semibold tracking-[0.16em] uppercase transition-colors duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-[3px]",
                 index > 0 && "border-l border-white/10",
                 selected
                   ? "bg-paper text-ink"

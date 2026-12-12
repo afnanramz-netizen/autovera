@@ -49,7 +49,7 @@ export function StudioTitle({
   const position = STUDIO_STEPS.findIndex((item) => item.id === step);
   const dim = light ? "text-ink-soft" : "text-studio-dim";
   const link = cn(
-    "transition-colors duration-300",
+    "inline-flex min-h-6 items-center transition-colors duration-300",
     light ? "hover:text-ink" : "hover:text-ivory",
   );
 
@@ -69,7 +69,7 @@ export function StudioTitle({
       <nav
         aria-label="Breadcrumb"
         className={cn(
-          "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.56rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-700",
+          "flex flex-wrap items-center gap-x-2.5 text-[0.65rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-700",
           dim,
         )}
       >
@@ -96,7 +96,7 @@ export function StudioTitle({
           type="button"
           onClick={onDetails}
           className={cn(
-            "mt-3 border px-2.5 py-1.5 text-[0.54rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300",
+            "mt-3 border px-2.5 py-1.5 text-[0.65rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300",
             light
               ? "border-gold-deep/50 text-gold-deep hover:border-gold-deep"
               : "border-gold/40 text-gold hover:border-gold",
@@ -120,7 +120,7 @@ export function StudioTitle({
 
       <div
         className={cn(
-          "mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.6rem] transition-colors duration-700",
+          "mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.65rem] transition-colors duration-700",
           dim,
         )}
       >
@@ -187,7 +187,7 @@ export function StudioTitle({
       {/* The credit the model's licence asks for, wherever it is shown. */}
       <p
         className={cn(
-          "mt-3 text-[0.6rem] leading-relaxed transition-colors duration-700",
+          "mt-3 text-[0.65rem] leading-relaxed transition-colors duration-700",
           light ? "text-ink-soft" : "text-studio-dim/75",
         )}
       >

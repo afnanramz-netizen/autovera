@@ -36,7 +36,7 @@ export function WishlistButton({
         aria-pressed={saved}
         aria-label={label}
         className={cn(
-          "flex h-12 items-center justify-center gap-2.5 border px-2 text-[0.62rem] font-semibold tracking-[0.14em] whitespace-nowrap uppercase transition-colors duration-300",
+          "flex h-12 items-center justify-center gap-2.5 border px-2 text-[0.65rem] font-semibold tracking-[0.14em] whitespace-nowrap uppercase transition-colors duration-300",
           saved
             ? "border-gold bg-gold/10 text-gold"
             : "border-ivory/20 text-ivory hover:border-gold hover:text-gold",
