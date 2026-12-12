@@ -14,4 +14,6 @@ export type AccountSnapshot = {
   /** Listing ids as the site's code writes them ("atv-001"), newest first. */
   wishlist: string[];
   configurations: SavedConfiguration[];
+  /** Unread notifications; null when they could not be counted. */
+  unread: number | null;
 };

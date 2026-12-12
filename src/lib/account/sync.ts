@@ -85,6 +85,10 @@ async function load(userId: string) {
   useWishlist.getState().replace(result.data.wishlist, userId);
   useConfigurator.getState().replaceSaved(result.data.configurations, userId);
   useAccount.getState().setProfile(result.data.profile);
+  // The dashboard's own count, when it is on screen, is the fresher one.
+  if (useAccount.getState().unread === null) {
+    useAccount.getState().setUnread(result.data.unread);
+  }
   useAccount.getState().setSynced(true);
 
   for (const id of addedMeanwhile) useWishlist.getState().toggle(id);

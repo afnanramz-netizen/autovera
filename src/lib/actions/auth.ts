@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
+import { checkPassword, passwordCheckMessage } from "@/lib/account/password";
 import type { ActionResult } from "@/lib/actions/result";
 import { fail, invalid, MESSAGES, ok, requireUser } from "@/lib/actions/shared";
 import { createServerSupabase, isNetworkError } from "@/lib/supabase/server";
@@ -10,6 +11,7 @@ import {
   signInSchema,
   signUpSchema,
 } from "@/lib/validation/auth";
+import { changePasswordSchema } from "@/lib/validation/dashboard";
 
 /*
   Signing up, signing in and out, and resetting a password.
@@ -210,6 +212,16 @@ export async function resendConfirmation(
 
 /* ---------- Sign out ---------- */
 
+/** Removes this browser's session cookies. */
+async function forgetSession() {
+  const cookieStore = await cookies();
+  for (const { name } of cookieStore.getAll()) {
+    if (name.startsWith("sb-") && name.includes("-auth-token")) {
+      cookieStore.delete(name);
+    }
+  }
+}
+
 export async function signOut(): Promise<ActionResult> {
   const supabase = await createServerSupabase();
   if (supabase) {
@@ -221,13 +233,42 @@ export async function signOut(): Promise<ActionResult> {
     }
   }
   // Whatever Supabase answered, this browser must end up signed out.
-  const cookieStore = await cookies();
-  for (const { name } of cookieStore.getAll()) {
-    if (name.startsWith("sb-") && name.includes("-auth-token")) {
-      cookieStore.delete(name);
-    }
-  }
+  await forgetSession();
   return ok(null);
+}
+
+/**
+ * Signs the visitor out on every device, this one included.
+ *
+ * Unlike signing out here, this only means something if Supabase heard it:
+ * if it did not, nothing is changed and the visitor is told so.
+ */
+export async function signOutEverywhere(): Promise<ActionResult> {
+  const session = await requireUser();
+  if (session.failure) return session.failure;
+
+  try {
+    const { error } = await session.supabase.auth.signOut({ scope: "global" });
+    if (error) return authFailure("sign out everywhere", error);
+  } catch (error) {
+    return authFailure("sign out everywhere", error as AuthError);
+  }
+  await forgetSession();
+  return ok(null);
+}
+
+/** Signs the visitor out everywhere except in this browser. */
+export async function signOutOtherDevices(): Promise<ActionResult> {
+  const session = await requireUser();
+  if (session.failure) return session.failure;
+
+  try {
+    const { error } = await session.supabase.auth.signOut({ scope: "others" });
+    if (error) return authFailure("sign out other devices", error);
+  } catch (error) {
+    return authFailure("sign out other devices", error as AuthError);
+  }
+  return ok(null, "Every other device has been signed out.");
 }
 
 /* ---------- Forgotten password ---------- */
@@ -283,4 +324,51 @@ export async function updatePassword(input: unknown): Promise<ActionResult> {
     return authFailure("password update", error as AuthError);
   }
   return ok(null);
+}
+
+/**
+ * Changes the password of a visitor who is signed in and knows the current
+ * one (the account settings page).
+ *
+ * The current password is checked first, so a browser left signed in cannot
+ * be used to take the account over. Every other device is then signed out.
+ */
+export async function changePassword(input: unknown): Promise<ActionResult> {
+  const parsed = changePasswordSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+
+  const session = await requireUser();
+  if (session.failure) return session.failure;
+
+  const check = await checkPassword(session.user, parsed.data.currentPassword);
+  if (check !== "correct") {
+    const failure = passwordCheckMessage(check, "currentPassword");
+    return fail(failure.reason, failure.message, failure.fields);
+  }
+
+  try {
+    const { error } = await session.supabase.auth.updateUser({
+      password: parsed.data.password,
+    });
+    if (error) {
+      if (
+        error.code === "reauthentication_needed" ||
+        error.code === "session_not_found" ||
+        error.code === "session_expired"
+      ) {
+        return fail(
+          "refused",
+          "Your password could not be changed from this session. Please use the reset link instead: it is sent to your email address.",
+        );
+      }
+      return authFailure("password change", error);
+    }
+    await session.supabase.auth.signOut({ scope: "others" }).catch(() => null);
+  } catch (error) {
+    return authFailure("password change", error as AuthError);
+  }
+  return ok(
+    null,
+    "Your password has been changed. Any other device has been signed out.",
+  );
 }

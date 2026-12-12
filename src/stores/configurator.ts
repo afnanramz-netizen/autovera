@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { renameConfiguration } from "@/lib/actions/dashboard";
 import { deleteConfiguration, saveConfiguration } from "@/lib/actions/saved";
 import { useAccount } from "@/stores/account";
 import type { ConfigSelection, SavedConfiguration } from "@/types";
@@ -31,6 +32,8 @@ type ConfiguratorState = {
     selection: ConfigSelection,
   ) => Promise<SaveOutcome>;
   remove: (id: string) => void;
+  /** Gives a saved configuration another name. */
+  rename: (id: string, name: string) => Promise<SaveOutcome>;
   /** Replaces the saved list, for example with an account's own. */
   replaceSaved: (saved: SavedConfiguration[], owner: string | null) => void;
 };
@@ -118,6 +121,55 @@ export const useConfigurator = create<ConfiguratorState>()(
                 "error",
               );
           });
+      },
+      rename: async (id, name) => {
+        const item = get().saved.find((entry) => entry.id === id);
+        if (!item) {
+          return {
+            ok: false,
+            message: "That configuration is no longer here.",
+          };
+        }
+        const apply = (finalName: string) =>
+          set((state) => ({
+            saved: state.saved.map((entry) =>
+              entry.id === id ? { ...entry, name: finalName } : entry,
+            ),
+          }));
+
+        if (!get().savedOwner) {
+          // One name per car, whatever the capital letters: the same rule
+          // the account's database applies.
+          const taken = get().saved.some(
+            (entry) =>
+              entry.id !== id &&
+              entry.vehicleSlug === item.vehicleSlug &&
+              entry.name.toLowerCase() === name.toLowerCase(),
+          );
+          if (taken) {
+            return {
+              ok: false,
+              message:
+                "You already have a configuration with that name for this car.",
+            };
+          }
+          apply(name);
+          return { ok: true, where: "device" };
+        }
+
+        // The name changes here only once the account has taken it.
+        const result = await renameConfiguration({ id, name }).catch(
+          () => null,
+        );
+        if (!result) {
+          return {
+            ok: false,
+            message: "Your account could not be reached. Nothing was changed.",
+          };
+        }
+        if (!result.ok) return { ok: false, message: result.message };
+        apply(result.data.name);
+        return { ok: true, where: "account" };
       },
       replaceSaved: (saved, owner) => set({ saved, savedOwner: owner }),
     }),

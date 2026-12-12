@@ -14,7 +14,7 @@
 -- to test with, and then undoes all of it, whether the checks pass or not.
 -- No email is sent and no real account is touched.
 --
--- Run the three migrations first. Running the vehicle import first is
+-- Run the four migrations first. Running the vehicle import first is
 -- optional: without it the checks make a temporary car of their own.
 
 -- Runs one statement as a given kind of visitor and reports what happened:
@@ -199,7 +199,19 @@ begin
       'Foundations', 'Row level security is on for all nine tables', n = 9, n || ' of 9');
 
     select count(*) into n
-    from unnest(array['profiles', 'saved_configurations', 'wishlists', 'enquiries', 'test_drive_bookings']) t
+    from pg_class c
+    join pg_namespace s on s.oid = c.relnamespace
+    where s.nspname = 'public'
+      and c.relrowsecurity
+      and c.relname in ('notifications', 'account_deletion_requests');
+    results := results || pg_temp.av_fact(
+      'Foundations', 'Row level security is on for the two dashboard tables', n = 2, n || ' of 2');
+
+    select count(*) into n
+    from unnest(array[
+      'profiles', 'saved_configurations', 'wishlists', 'enquiries', 'test_drive_bookings',
+      'notifications', 'account_deletion_requests'
+    ]) t
     where has_table_privilege('anon', 'public.' || t, 'select')
        or has_table_privilege('anon', 'public.' || t, 'insert')
        or has_table_privilege('anon', 'public.' || t, 'update')
@@ -220,7 +232,26 @@ begin
         and not has_column_privilege('authenticated', 'public.saved_configurations', 'user_id', 'insert')
         and not has_column_privilege('authenticated', 'public.saved_configurations', 'user_id', 'update')
         and not has_column_privilege('authenticated', 'public.enquiries', 'user_id', 'insert')
-        and not has_column_privilege('authenticated', 'public.test_drive_bookings', 'user_id', 'insert'),
+        and not has_column_privilege('authenticated', 'public.test_drive_bookings', 'user_id', 'insert')
+        and not has_column_privilege('authenticated', 'public.account_deletion_requests', 'user_id', 'insert')
+        and not has_column_privilege('authenticated', 'public.account_deletion_requests', 'user_id', 'update'),
+      '');
+
+    results := results || pg_temp.av_fact(
+      'Foundations', 'Signed-in visitors hold no right to write a notification, only to mark one as read',
+      not has_table_privilege('authenticated', 'public.notifications', 'insert')
+        and not has_table_privilege('authenticated', 'public.notifications', 'delete')
+        and not has_column_privilege('authenticated', 'public.notifications', 'title', 'update')
+        and not has_column_privilege('authenticated', 'public.notifications', 'user_id', 'update')
+        and has_column_privilege('authenticated', 'public.notifications', 'read_at', 'update'),
+      '');
+
+    results := results || pg_temp.av_fact(
+      'Foundations', 'A request''s date, car and contact details cannot be rewritten after sending',
+      not has_column_privilege('authenticated', 'public.test_drive_bookings', 'preferred_date', 'update')
+        and not has_column_privilege('authenticated', 'public.test_drive_bookings', 'vehicle_id', 'update')
+        and not has_column_privilege('authenticated', 'public.test_drive_bookings', 'contact_phone', 'update')
+        and not has_column_privilege('authenticated', 'public.test_drive_bookings', 'user_id', 'update'),
       '');
 
     -- -----------------------------------------------------------------------
@@ -437,6 +468,28 @@ begin
       'insert into public.enquiries (name, email, message) values (''Alice Example'', ''alice@example.invalid'', ''One enquiry too many today.'')',
       'error:P0001');
 
+    -- The reply to an enquiry (the customer dashboard).
+    results := results || pg_temp.av_expect('Enquiries', 'A customer cannot write the reply to their own enquiry',
+      'authenticated', alice, 'update public.enquiries set response = ''I answer myself.''', 'rows=0');
+    results := results || pg_temp.av_expect('Enquiries', 'Another customer cannot write a reply either',
+      'authenticated', bob, 'update public.enquiries set response = ''Planted reply.''', 'rows=0');
+    results := results || pg_temp.av_expect('Enquiries', 'An administrator can reply',
+      'authenticated', boss,
+      format('update public.enquiries set response = ''Thank you. This is the reply.'' where user_id = %L and message = ''General question number 1.''', alice),
+      'rows=1');
+    select e.status into txt from public.enquiries e
+    where e.user_id = alice and e.message = 'General question number 1.';
+    results := results || pg_temp.av_fact(
+      'Enquiries', 'An enquiry with a reply counts as answered', txt = 'answered', txt);
+    results := results || pg_temp.av_expect('Enquiries', 'The customer can read the reply',
+      'authenticated', alice, 'select * from public.enquiries where response is not null', 'rows=1');
+    results := results || pg_temp.av_expect('Enquiries', 'Another customer cannot read the reply',
+      'authenticated', bob, 'select * from public.enquiries where response is not null', 'rows=0');
+    results := results || pg_temp.av_expect('Enquiries', 'An empty reply is refused',
+      'authenticated', boss,
+      format('update public.enquiries set response = ''   '' where user_id = %L and message = ''General question number 2.''', alice),
+      'error:23514');
+
     -- -----------------------------------------------------------------------
     -- Test-drive bookings
     -- -----------------------------------------------------------------------
@@ -463,7 +516,19 @@ begin
       format('insert into public.test_drive_bookings (user_id, vehicle_id, preferred_date, preferred_time, contact_name, contact_phone) values (%L, %L, %L, ''10:00'', ''Bob Example'', ''+44 20 0000 0000'')', bob, car2, tomorrow),
       'denied');
     results := results || pg_temp.av_expect('Bookings', 'A customer cannot confirm their own request',
-      'authenticated', alice, 'update public.test_drive_bookings set status = ''confirmed''', 'rows=0');
+      'authenticated', alice, 'update public.test_drive_bookings set status = ''confirmed''', 'blocked');
+    results := results || pg_temp.av_expect('Bookings', 'A customer cannot mark their own request as completed',
+      'authenticated', alice, 'update public.test_drive_bookings set status = ''completed''', 'blocked');
+    results := results || pg_temp.av_expect('Bookings', 'A customer cannot move a request to another day',
+      'authenticated', alice,
+      format('update public.test_drive_bookings set preferred_date = %L', to_char(current_date + 30, 'YYYY-MM-DD')),
+      'denied');
+    results := results || pg_temp.av_expect('Bookings', 'A customer cannot hand a request to another account',
+      'authenticated', alice, format('update public.test_drive_bookings set user_id = %L', bob), 'denied');
+    results := results || pg_temp.av_expect('Bookings', 'Another customer cannot cancel it',
+      'authenticated', bob, 'update public.test_drive_bookings set status = ''cancelled''', 'rows=0');
+    results := results || pg_temp.av_expect('Bookings', 'A customer cannot delete a request',
+      'authenticated', alice, 'delete from public.test_drive_bookings', 'rows=0');
     results := results || pg_temp.av_expect('Bookings', 'A customer cannot request an already-confirmed booking',
       'authenticated', alice,
       format('insert into public.test_drive_bookings (vehicle_id, preferred_date, preferred_time, contact_name, contact_phone, status) values (%L, %L, ''10:00'', ''Alice Example'', ''+44 20 0000 0000'', ''confirmed'')', car2, tomorrow),
@@ -475,6 +540,166 @@ begin
     results := results || pg_temp.av_expect('Bookings', 'An administrator can read and confirm it',
       'authenticated', boss,
       format('update public.test_drive_bookings set status = ''confirmed'' where user_id = %L', alice), 'rows=1');
+
+    -- Withdrawing a request (the customer dashboard).
+    results := results || pg_temp.av_expect('Bookings', 'Once confirmed, a request can no longer be cancelled by the customer',
+      'authenticated', alice, 'update public.test_drive_bookings set status = ''cancelled''', 'rows=0');
+    results := results || pg_temp.av_expect('Bookings', 'A customer can make a second request, for another car',
+      'authenticated', alice,
+      format('insert into public.test_drive_bookings (vehicle_id, preferred_date, preferred_time, contact_name, contact_phone) values (%L, %L, ''11:00'', ''Alice Example'', ''+44 20 0000 0000'')', car2, tomorrow),
+      'rows=1');
+    results := results || pg_temp.av_expect('Bookings', 'A customer can cancel their own waiting request',
+      'authenticated', alice,
+      format('update public.test_drive_bookings set status = ''cancelled'' where vehicle_id = %L', car2), 'rows=1');
+    results := results || pg_temp.av_expect('Bookings', 'A cancelled request cannot be reopened by the customer',
+      'authenticated', alice,
+      format('update public.test_drive_bookings set status = ''pending'' where vehicle_id = %L', car2), 'rows=0');
+    select count(*) into n from public.test_drive_bookings b
+    where b.user_id = alice and b.updated_at >= b.created_at;
+    results := results || pg_temp.av_fact(
+      'Bookings', 'Each request records when it last changed', n = 2, n || ' of 2');
+
+    -- Filing and withdrawing over and over is capped: ten requests a day.
+    for i in 1..8 loop
+      perform pg_temp.av_try('authenticated', alice,
+        format('insert into public.test_drive_bookings (vehicle_id, preferred_date, preferred_time, contact_name, contact_phone) values (%L, %L, ''12:00'', ''Alice Example'', ''+44 20 0000 0000'')', car2, to_char(current_date + 40 + i, 'YYYY-MM-DD')));
+      perform pg_temp.av_try('authenticated', alice,
+        format('update public.test_drive_bookings set status = ''cancelled'' where vehicle_id = %L and status = ''pending''', car2));
+    end loop;
+    select count(*) into n from public.test_drive_bookings b where b.user_id = alice;
+    select t.state || ' ' || coalesce(t.msg, '') into txt
+    from pg_temp.av_try('authenticated', alice,
+      format('insert into public.test_drive_bookings (vehicle_id, preferred_date, preferred_time, contact_name, contact_phone) values (%L, %L, ''12:00'', ''Alice Example'', ''+44 20 0000 0000'')', car2, to_char(current_date + 60, 'YYYY-MM-DD'))) t;
+    results := results || pg_temp.av_fact(
+      'Bookings', 'An eleventh request within 24 hours is refused',
+      n = 10 and txt = 'P0001 booking_daily_limit', n || ' stored, then: ' || txt);
+
+    -- -----------------------------------------------------------------------
+    -- Notifications (the customer dashboard)
+    -- -----------------------------------------------------------------------
+    select count(*) into n from public.notifications x
+    where x.user_id = alice and x.kind = 'booking_received' and x.booking_id is not null;
+    results := results || pg_temp.av_fact(
+      'Notifications', 'Every test-drive request produced a "request received" notification',
+      n = 10, n || ' of 10');
+
+    select count(*) into n from public.notifications x
+    where x.user_id = alice and x.kind = 'booking_status';
+    select max(x.title) into txt from public.notifications x
+    where x.user_id = alice and x.kind = 'booking_status';
+    results := results || pg_temp.av_fact(
+      'Notifications', 'An administrator confirming a request tells the customer, once; the customer''s own cancellations tell nobody',
+      n = 1 and txt = 'Test drive confirmed', n || ' notification(s): ' || coalesce(txt, ''));
+
+    select count(*) into n from public.notifications x
+    where x.user_id = alice and x.kind = 'booking_received'
+      and x.body like '%not a confirmed appointment%';
+    results := results || pg_temp.av_fact(
+      'Notifications', 'A "request received" notification says it is not a confirmed appointment',
+      n = 10, n || ' of 10');
+
+    select string_agg(x.title, ' | ' order by x.title) into txt from public.notifications x
+    where x.user_id = alice and x.kind = 'enquiry_status';
+    results := results || pg_temp.av_fact(
+      'Notifications', 'A changed status and a reply to an enquiry each tell the customer, once',
+      txt = 'AUTOVÉRA replied to your enquiry | Your enquiry has been responded to', txt);
+
+    update auth.users set encrypted_password = 'first-' || tag where id = alice;
+    select count(*) into n from public.notifications x
+    where x.user_id = alice and x.title = 'Your password was changed';
+    results := results || pg_temp.av_fact(
+      'Notifications', 'Setting a first password is not reported as a change', n = 0, n || ' notification(s)');
+    update auth.users set encrypted_password = 'second-' || tag where id = alice;
+    select count(*) into n from public.notifications x
+    where x.user_id = alice and x.title = 'Your password was changed';
+    results := results || pg_temp.av_fact(
+      'Notifications', 'A changed password tells the account''s owner', n = 1, n || ' notification(s)');
+    select count(*) into n from public.notifications x
+    where x.user_id = alice and x.title = 'Your email address was changed';
+    results := results || pg_temp.av_fact(
+      'Notifications', 'A changed email address tells the account''s owner', n = 1, n || ' notification(s)');
+
+    select count(*) into n from public.notifications x where x.user_id in (bob, boss, sneak);
+    results := results || pg_temp.av_fact(
+      'Notifications', 'Nobody else received any of them', n = 0, n || ' stray notification(s)');
+
+    results := results || pg_temp.av_expect('Notifications', 'A signed-out visitor cannot read notifications',
+      'anon', null, 'select * from public.notifications', 'blocked');
+    results := results || pg_temp.av_expect('Notifications', 'A customer sees their own notifications',
+      'authenticated', alice, 'select * from public.notifications', 'rows=15');
+    results := results || pg_temp.av_expect('Notifications', 'Another customer sees none of them',
+      'authenticated', bob, 'select * from public.notifications', 'rows=0');
+    results := results || pg_temp.av_expect('Notifications', 'Not even an administrator can read a customer''s notifications',
+      'authenticated', boss, 'select * from public.notifications', 'rows=0');
+    results := results || pg_temp.av_expect('Notifications', 'A customer cannot write a notification by hand',
+      'authenticated', alice,
+      format('insert into public.notifications (user_id, kind, title, body) values (%L, ''account'', ''Made up'', ''Made up.'')', alice),
+      'denied');
+    results := results || pg_temp.av_expect('Notifications', 'A customer cannot plant a notification on another account',
+      'authenticated', alice,
+      format('insert into public.notifications (user_id, kind, title, body) values (%L, ''booking_status'', ''Test drive confirmed'', ''Planted.'')', bob),
+      'denied');
+    results := results || pg_temp.av_expect('Notifications', 'A customer cannot rewrite a notification',
+      'authenticated', alice, 'update public.notifications set title = ''Test drive confirmed''', 'denied');
+    results := results || pg_temp.av_expect('Notifications', 'A customer cannot call the function that writes notifications',
+      'authenticated', alice,
+      format('select private.notify(%L, ''account'', ''Made up'', ''Made up.'')', alice), 'denied');
+    results := results || pg_temp.av_expect('Notifications', 'Another customer cannot mark them as read',
+      'authenticated', bob, 'update public.notifications set read_at = now()', 'rows=0');
+    results := results || pg_temp.av_expect('Notifications', 'A customer can mark their own as read',
+      'authenticated', alice, 'update public.notifications set read_at = now() where read_at is null', 'rows=15');
+    perform pg_temp.av_try('authenticated', alice,
+      'update public.notifications set read_at = ''2001-01-01T00:00:00Z''');
+    select count(*) into n from public.notifications x
+    where x.user_id = alice and (x.read_at is null or x.read_at < now() - interval '1 hour');
+    results := results || pg_temp.av_fact(
+      'Notifications', 'The time a notification was read is the real one, and cannot be rewritten',
+      n = 0, n || ' with a wrong time');
+    results := results || pg_temp.av_expect('Notifications', 'A customer cannot delete notifications',
+      'authenticated', alice, 'delete from public.notifications', 'denied');
+
+    -- -----------------------------------------------------------------------
+    -- Account deletion requests (the customer dashboard)
+    -- -----------------------------------------------------------------------
+    results := results || pg_temp.av_expect('Account deletion', 'A signed-out visitor cannot read deletion requests',
+      'anon', null, 'select * from public.account_deletion_requests', 'blocked');
+    results := results || pg_temp.av_expect('Account deletion', 'A signed-out visitor cannot file one',
+      'anon', null, 'insert into public.account_deletion_requests (reason) values (''Anon'')', 'denied');
+    results := results || pg_temp.av_expect('Account deletion', 'A customer cannot delete their own profile or account directly',
+      'authenticated', alice, format('delete from public.profiles where id = %L', alice), 'denied');
+    results := results || pg_temp.av_expect('Account deletion', 'A customer can ask for their account to be deleted',
+      'authenticated', alice,
+      'insert into public.account_deletion_requests (reason) values (''No longer needed.'')', 'rows=1');
+    results := results || pg_temp.av_expect('Account deletion', 'A second open request is refused',
+      'authenticated', alice,
+      'insert into public.account_deletion_requests (reason) values (''Again.'')', 'error:23505');
+    results := results || pg_temp.av_expect('Account deletion', 'A customer cannot ask for another account to be deleted',
+      'authenticated', alice,
+      format('insert into public.account_deletion_requests (user_id, reason) values (%L, ''Planted.'')', bob), 'denied');
+    results := results || pg_temp.av_expect('Account deletion', 'A customer cannot set the status when asking',
+      'authenticated', bob,
+      'insert into public.account_deletion_requests (reason, status) values (''Skip the queue.'', ''declined'')', 'denied');
+    results := results || pg_temp.av_expect('Account deletion', 'A customer sees their own request',
+      'authenticated', alice, 'select * from public.account_deletion_requests', 'rows=1');
+    results := results || pg_temp.av_expect('Account deletion', 'Another customer sees none of it',
+      'authenticated', bob, 'select * from public.account_deletion_requests', 'rows=0');
+    results := results || pg_temp.av_expect('Account deletion', 'Another customer cannot withdraw it',
+      'authenticated', bob, 'update public.account_deletion_requests set status = ''withdrawn''', 'rows=0');
+    results := results || pg_temp.av_expect('Account deletion', 'A customer cannot decide their own request',
+      'authenticated', alice, 'update public.account_deletion_requests set status = ''declined''', 'blocked');
+    results := results || pg_temp.av_expect('Account deletion', 'A customer cannot remove the request''s record',
+      'authenticated', alice, 'delete from public.account_deletion_requests', 'denied');
+    results := results || pg_temp.av_expect('Account deletion', 'An administrator can read the request',
+      'authenticated', boss,
+      format('select * from public.account_deletion_requests where user_id = %L', alice), 'rows=1');
+    results := results || pg_temp.av_expect('Account deletion', 'Its owner can withdraw it',
+      'authenticated', alice, 'update public.account_deletion_requests set status = ''withdrawn''', 'rows=1');
+    results := results || pg_temp.av_expect('Account deletion', 'A withdrawn request cannot be reopened; a new one can be made',
+      'authenticated', alice, 'update public.account_deletion_requests set status = ''pending''', 'rows=0');
+    select count(*) into n from public.notifications x
+    where x.user_id = alice and x.title = 'Account deletion requested';
+    results := results || pg_temp.av_fact(
+      'Account deletion', 'Asking is acknowledged with a notification', n = 1, n || ' notification(s)');
 
     -- -----------------------------------------------------------------------
     -- The helper functions
@@ -558,6 +783,48 @@ begin
       'authenticated', boss,
       format('insert into storage.objects (bucket_id, name) values (''vehicle-images'', ''check-%s.jpg'')', tag),
       'rows=1');
+
+    -- -----------------------------------------------------------------------
+    -- What happens when an administrator deletes an account
+    -- -----------------------------------------------------------------------
+    -- Done here as the database owner, the way Supabase's own Authentication
+    -- page does it. (No customer can: see "Account deletion" above.)
+    perform pg_temp.av_try('authenticated', alice,
+      format('insert into public.wishlists (vehicle_id) values (%L)', car2));
+    perform pg_temp.av_try('authenticated', alice,
+      format('insert into public.saved_configurations (vehicle_id, configuration_name, configuration_data) values (%L, ''Kept until the end'', ''{}'')', car2));
+    select
+      (select count(*) from public.wishlists w where w.user_id = alice)
+      + (select count(*) from public.saved_configurations c where c.user_id = alice)
+      + (select count(*) from public.enquiries e where e.user_id = alice)
+      + (select count(*) from public.test_drive_bookings b where b.user_id = alice)
+      + (select count(*) from public.notifications x where x.user_id = alice)
+      + (select count(*) from public.account_deletion_requests d where d.user_id = alice)
+    into n;
+    results := results || pg_temp.av_fact(
+      'Deleting an account', 'Before: the account holds rows in all six customer tables',
+      n >= 30, n || ' rows');
+
+    delete from auth.users where id = alice;
+    select
+      (select count(*) from public.profiles p where p.id = alice)
+      + (select count(*) from public.wishlists w where w.user_id = alice)
+      + (select count(*) from public.saved_configurations c where c.user_id = alice)
+      + (select count(*) from public.enquiries e where e.user_id = alice)
+      + (select count(*) from public.test_drive_bookings b where b.user_id = alice)
+      + (select count(*) from public.notifications x where x.user_id = alice)
+      + (select count(*) from public.account_deletion_requests d where d.user_id = alice)
+    into n;
+    results := results || pg_temp.av_fact(
+      'Deleting an account', 'After: the profile and everything that belonged to it are gone, with nothing left pointing at them',
+      n = 0, n || ' rows left');
+    select count(*) into n from public.vehicles v where v.id in (car1, car2);
+    results := results || pg_temp.av_fact(
+      'Deleting an account', 'The vehicles the account had saved, configured and asked about are untouched',
+      n = 2, n || ' of 2');
+    select count(*) into n from public.profiles p where p.id in (bob, boss, sneak);
+    results := results || pg_temp.av_fact(
+      'Deleting an account', 'Every other account is untouched', n = 3, n || ' of 3');
 
     -- Undo everything the checks did. The results are kept in a variable,
     -- which survives.

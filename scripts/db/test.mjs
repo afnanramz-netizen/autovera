@@ -8,7 +8,7 @@
   running inside Node), gives it a stand-in for the parts of Supabase the
   migrations rely on, and then:
 
-    1. runs the three migrations, twice, to prove they can be run again;
+    1. runs the migrations, twice, to prove they can be run again;
     2. runs the vehicle import, twice, and compares what arrived with the
        vehicle data in the code;
     3. runs the security checks: every rule, tried as a signed-out visitor,
@@ -205,7 +205,7 @@ if (checks) {
     }
   }
   expect(
-    checks.length >= 80,
+    checks.length >= 150,
     `${checks.length} checks ran`,
     "fewer than expected",
   );
@@ -219,6 +219,8 @@ if (checks) {
       (select count(*) from public.enquiries) as enquiries,
       (select count(*) from public.test_drive_bookings) as bookings,
       (select count(*) from public.saved_configurations) as configurations,
+      (select count(*) from public.notifications) as notifications,
+      (select count(*) from public.account_deletion_requests) as deletion_requests,
       (select count(*) from storage.objects) as files,
       (select count(*) from public.brands) as brands
   `);
@@ -230,6 +232,8 @@ if (checks) {
       Number(after.enquiries) === 0 &&
       Number(after.bookings) === 0 &&
       Number(after.configurations) === 0 &&
+      Number(after.notifications) === 0 &&
+      Number(after.deletion_requests) === 0 &&
       Number(after.files) === 0 &&
       Number(after.brands) === summary.brands,
     "the checks left nothing behind",
