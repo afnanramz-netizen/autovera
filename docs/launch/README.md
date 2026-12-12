@@ -72,13 +72,19 @@ off; the first five are already done (12 December 2026).
 - [ ] **Run `supabase/tests/security_checks.sql` once on the live project** (SQL
       Editor). It exists and passes 257 checks on a local copy of the database;
       it has not been run against the live project since migration 5.
-- [ ] **Set up your own email sending** (Authentication, Emails, SMTP Settings).
-      Supabase's built-in email service is meant for trying things out: it is
-      rate-limited and, as last checked, it only delivers to the addresses of
-      your own project team. Real customers will not get their "confirm your
-      email" message until you connect an email provider (see "Know the limits
-      of Supabase's built-in email" in
-      [docs/backend/README.md](../backend/README.md)).
+- [x] **Own email sending is on** (Authentication, Emails, SMTP Settings), done
+      12 December 2026 through the owner's Gmail address (`smtp.gmail.com`, port
+      465, an app password), and a test password-reset email reached the inbox.
+      This is a stop-gap, not a launch-grade setup: Supabase itself warns that
+      Gmail is meant for personal rather than transactional mail, so
+      confirmation emails may land in spam; Gmail allows roughly 500 messages a
+      day; Supabase limits the site to 30 sign-in emails an hour unless you
+      change it under Authentication, Rate Limits; and customers see a personal
+      address as the sender. If the app password is revoked or the Google
+      account's password changes, sending stops: make a new app password and
+      paste it in the same form. For a real launch, move to a transactional
+      provider on your own domain, and update the Privacy Policy when you do
+      (it says Gmail sends the sign-in emails).
 - [ ] **Replace the default email templates** with the ones in
       [docs/backend/README.md](../backend/README.md), so the "confirm your
       email" and "reset your password" links work in any browser, not only the
@@ -195,10 +201,12 @@ Tick these before telling people about the site.
       what the site really does. They are still the author's own wording: they
       say so at the top until `legalReviewed` in `src/lib/legal.ts` is set to
       `true`. The site collects names, emails and phone numbers, so they matter.
-- [ ] **Decide the open points** the pages leave out on purpose: a real contact
-      email for questions about personal data (today the pages point to the
-      Contact page, which promises no reply), which country's law governs the
-      Terms, and what others may do with the site's own code and design.
+- [ ] **Decide the open points** the pages leave out on purpose: which
+      country's law governs the Terms, and what others may do with the site's
+      own code and design. (The Privacy Policy now gives
+      `afnanramz3579@gmail.com` for questions about personal data, set in
+      `privacyEmail` in `src/lib/legal.ts`; you are then expected to answer
+      what arrives there.)
 - [ ] **Keep the Privacy Policy true.** Change it in the same piece of work as
       any change to what the site keeps (an analytics tool, a new form field, a
       new service), and move `legalUpdated` in `src/lib/legal.ts`.
@@ -210,7 +218,7 @@ Tick these before telling people about the site.
 
 **Accounts and email**
 
-- [ ] Custom email sending set up (section 2).
+- [x] Custom email sending set up (section 2: Gmail for now).
 - [ ] You have signed up as an ordinary customer with a second email address,
       received the confirmation email, signed in, saved a car, sent an enquiry
       and requested a test drive, and seen each of them in the admin pages.

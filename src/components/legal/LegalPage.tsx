@@ -150,8 +150,8 @@ export function TextLink({
 }) {
   const className =
     "text-silver hover:text-gold underline underline-offset-4 transition-colors";
-  // A jump to another part of the same page.
-  if (href.startsWith("#")) {
+  // A jump to another part of the same page, or to the visitor's mail program.
+  if (href.startsWith("#") || href.startsWith("mailto:")) {
     return (
       <a href={href} className={className}>
         {children}
