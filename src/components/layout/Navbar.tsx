@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Heart, Menu, User, X } from "lucide-react";
+import { Heart, Menu, ShieldCheck, User, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/layout/Logo";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -40,6 +40,13 @@ export function Navbar() {
   // Unread notifications, once the account has been read. Never a guess.
   const unread = useAccount((state) =>
     state.status === "signed-in" ? (state.unread ?? 0) : 0,
+  );
+  // An administrator gets a shortcut to the Admin Command Center, which opens
+  // in its own tab so the site and the admin pages can stay open side by side.
+  // Like the label above, this only decides what to draw: /admin checks the
+  // visitor itself, and anyone else who types the address sees "not found".
+  const isAdmin = useAccount(
+    (state) => state.status === "signed-in" && state.profile?.role === "admin",
   );
   const inAccount = pathname === "/account" || pathname.startsWith("/account/");
   const accountHref = signedIn ? "/account" : "/login";
@@ -107,6 +114,19 @@ export function Navbar() {
               </span>
             )}
           </Link>
+          {isAdmin && (
+            <Link
+              href="/admin"
+              target="_blank"
+              rel="noopener"
+              title="Open the Admin Command Center in a new tab"
+              className="tracking-luxe text-gold hover:text-gold-soft hidden items-center gap-2 text-[0.7rem] font-medium uppercase transition-colors sm:flex"
+            >
+              <ShieldCheck className="size-4" strokeWidth={1.4} />
+              Admin
+              <span className="sr-only">(opens in a new tab)</span>
+            </Link>
+          )}
           <Link
             href={accountHref}
             aria-current={inAccount ? "page" : undefined}
@@ -192,6 +212,19 @@ export function Navbar() {
               >
                 Book a Viewing
               </Button>
+              {isAdmin && (
+                <Button
+                  href="/admin"
+                  target="_blank"
+                  rel="noopener"
+                  variant="outline"
+                  size="lg"
+                  onClick={() => setOpen(false)}
+                >
+                  <ShieldCheck className="size-4" strokeWidth={1.4} />
+                  Admin (new tab)
+                </Button>
+              )}
               <Button
                 href={accountHref}
                 variant="outline"

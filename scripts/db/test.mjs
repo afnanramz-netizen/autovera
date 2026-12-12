@@ -178,6 +178,75 @@ expect(
   differences.slice(0, 8).join("\n          "),
 );
 
+/* ---------- 2b. What the public pages read ---------- */
+
+console.log("\nWhat the public pages read");
+{
+  // The public pages draw their cars from the database through one mapper
+  // (src/lib/catalogue/map.ts). Here it is fed the rows of the import above,
+  // in the shape Supabase hands them over, in a scrambled order, and what
+  // comes out must be exactly the code's own list: the same 44 listings, in
+  // the same order, every field, every picture and every 3D record.
+  const { rowsToCatalogue } = await import("../../src/lib/catalogue/map.ts");
+  const { deepStrictEqual } = await import("node:assert");
+
+  const joined = await db.query(`
+    select v.id, v.slug, v.name, v.legacy_id, v.model_year, v.price,
+      v.description, v.specifications, v.category, v.fuel_type,
+      v.transmission, v.body_type, v.horsepower, v.torque, v.top_speed,
+      v.acceleration, v.availability_status, v.featured, v.specs_verified,
+      v.created_at,
+      (select json_build_object('name', b.name, 'slug', b.slug)
+        from public.brands b where b.id = v.brand_id) as brands,
+      coalesce((select json_agg(json_build_object(
+          'image_url', i.image_url, 'alt_text', i.alt_text,
+          'display_order', i.display_order) order by random())
+        from public.vehicle_images i where i.vehicle_id = v.id), '[]'::json)
+        as vehicle_images
+    from public.vehicles v
+    order by random()
+  `);
+  const rows = joined.rows.map((row) => ({
+    ...row,
+    created_at: new Date(row.created_at).toISOString(),
+  }));
+
+  const mapped = rowsToCatalogue(rows, vehicles);
+  expect(
+    mapped.skipped.length === 0,
+    "no imported listing is left out",
+    mapped.skipped
+      .slice(0, 5)
+      .map((item) => `${item.slug}: ${item.reason}`)
+      .join("\n          "),
+  );
+  expect(
+    mapped.vehicles.length === vehicles.length,
+    `${vehicles.length} listings come out`,
+    `got ${mapped.vehicles.length}`,
+  );
+  expect(
+    mapped.vehicles.map((vehicle) => vehicle.slug).join() ===
+      vehicles.map((vehicle) => vehicle.slug).join(),
+    "in the order the code lists them",
+  );
+
+  const wrong = [];
+  for (const [index, vehicle] of vehicles.entries()) {
+    try {
+      deepStrictEqual(mapped.vehicles[index], vehicle);
+    } catch (error) {
+      const lines = String(error.message).split("\n");
+      wrong.push(`${vehicle.slug}: ${lines.slice(0, 6).join(" ")}`);
+    }
+  }
+  expect(
+    wrong.length === 0,
+    "every one is the code's own listing, field for field (the database round trip loses nothing the pages draw)",
+    wrong.slice(0, 3).join("\n          "),
+  );
+}
+
 /* ---------- 3. Security checks ---------- */
 
 console.log("\nSecurity checks");

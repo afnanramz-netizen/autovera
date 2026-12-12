@@ -9,7 +9,7 @@ import {
   ok,
   requireUser,
 } from "@/lib/actions/shared";
-import { getVehicleBySlug } from "@/lib/data/vehicles";
+import { findVehicle } from "@/lib/catalogue";
 import {
   enquirySchema,
   testDriveSchema,
@@ -29,7 +29,7 @@ export async function sendEnquiry(input: unknown): Promise<ActionResult> {
   if (!parsed.success) return invalid(parsed.error);
   const { vehicle, name, email, phone, message } = parsed.data;
 
-  if (vehicle !== "" && !getVehicleBySlug(vehicle)) {
+  if (vehicle !== "" && !(await findVehicle(vehicle))) {
     return fail("invalid", "Please check the highlighted fields.", {
       vehicle: "That vehicle is not in the collection.",
     });
@@ -68,9 +68,15 @@ export async function requestTestDrive(input: unknown): Promise<ActionResult> {
   if (!parsed.success) return invalid(parsed.error);
   const { vehicle, date, time, name, phone } = parsed.data;
 
-  if (!getVehicleBySlug(vehicle)) {
+  const car = await findVehicle(vehicle);
+  if (!car) {
     return fail("invalid", "Please check the highlighted fields.", {
       vehicle: "Please choose a vehicle from the collection.",
+    });
+  }
+  if (car.availability === "Sold") {
+    return fail("invalid", "Please check the highlighted fields.", {
+      vehicle: "That car has been sold, so it cannot be test driven.",
     });
   }
   // The server allows one day less notice than the form: see testDriveWindow.

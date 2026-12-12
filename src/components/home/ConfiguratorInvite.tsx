@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { Eyebrow } from "@/components/ui/SectionHeading";
 import { STUDIO_STEPS, type StudioStepId } from "@/lib/configurator/steps";
+import { getVehicles } from "@/lib/catalogue";
 import { getConfiguratorVehicles } from "@/lib/data/vehicles";
 
 // What a visitor does in each step of the Configurator, in a few words.
@@ -21,8 +22,8 @@ const STEP_NOTES: Record<StudioStepId, string> = {
   It lists the cars that can really be configured, taken from the same data
   as the Configurator's own page, and shows nothing if there are none.
 */
-export function ConfiguratorInvite() {
-  const vehicles = getConfiguratorVehicles().filter(
+export async function ConfiguratorInvite() {
+  const vehicles = getConfiguratorVehicles(await getVehicles()).filter(
     (vehicle) => vehicle.model3d,
   );
   if (vehicles.length === 0) return null;

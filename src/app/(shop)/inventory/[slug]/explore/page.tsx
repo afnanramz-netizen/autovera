@@ -4,13 +4,12 @@ import { Suspense } from "react";
 import { ExplorerDetails } from "@/components/explorer/ExplorerDetails";
 import { ExplorerUnavailable } from "@/components/explorer/ExplorerUnavailable";
 import { VehicleExplorer } from "@/components/explorer/VehicleExplorer";
+import { findVehicle, getVehicles } from "@/lib/catalogue";
 import {
   getConfiguratorModel,
   getExplorerModel,
   getExplorerVehicles,
-  getVehicleBySlug,
   vehicleName,
-  vehicles,
 } from "@/lib/data/vehicles";
 
 /*
@@ -23,14 +22,14 @@ import {
   to open the Explorer for another car.
 */
 
-export function generateStaticParams() {
-  return vehicles.map((vehicle) => ({ slug: vehicle.slug }));
+export async function generateStaticParams() {
+  return (await getVehicles()).map((vehicle) => ({ slug: vehicle.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/inventory/[slug]/explore">): Promise<Metadata> {
-  const vehicle = getVehicleBySlug((await params).slug);
+  const vehicle = await findVehicle((await params).slug);
   if (!vehicle) return { title: "3D Explorer" };
 
   const model = getExplorerModel(vehicle);
@@ -62,10 +61,10 @@ async function Content({
 }: {
   params: PageProps<"/inventory/[slug]/explore">["params"];
 }) {
-  const vehicle = getVehicleBySlug((await params).slug);
+  const vehicle = await findVehicle((await params).slug);
   if (!vehicle) notFound();
 
-  const explorable = getExplorerVehicles();
+  const explorable = getExplorerVehicles(await getVehicles());
   const model = getExplorerModel(vehicle);
   if (!model) {
     return <ExplorerUnavailable vehicle={vehicle} available={explorable} />;

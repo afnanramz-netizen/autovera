@@ -17,12 +17,16 @@ import {
   getConfiguratorModel,
   getExplorerModel,
   vehicleName,
-  vehicles,
 } from "@/lib/data/vehicles";
 import { formatPrice } from "@/lib/format";
 import { useConfigurator } from "@/stores/configurator";
 import { useWishlist } from "@/stores/wishlist";
 import type { Vehicle } from "@/types";
+import {
+  accelerationFigure,
+  figureText,
+  powerFigure,
+} from "@/lib/vehicles/figures";
 
 /*
   "My vehicles": every car the visitor has a connection with, in one list.
@@ -79,7 +83,10 @@ const times = (count: number, one: string, many: string) =>
 
 export function AccountVehicles({
   activity,
+  vehicles,
 }: {
+  /** The catalogue the saved, configured and requested cars are found in. */
+  vehicles: Vehicle[];
   /** The visitor's requests per listing, or null if they could not be read. */
   activity: VehicleActivity | null;
 }) {
@@ -236,7 +243,7 @@ export function AccountVehicles({
                       Power
                     </dt>
                     <dd className="text-ivory mt-1 text-sm">
-                      {vehicle.powerHp} hp
+                      {figureText(powerFigure(vehicle))}
                     </dd>
                   </div>
                   <div>
@@ -244,7 +251,7 @@ export function AccountVehicles({
                       0–100 km/h
                     </dt>
                     <dd className="text-ivory mt-1 text-sm">
-                      {vehicle.zeroToHundred.toFixed(1)} s
+                      {figureText(accelerationFigure(vehicle))}
                     </dd>
                   </div>
                   <div>

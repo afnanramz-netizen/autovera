@@ -3,12 +3,19 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
-import { getFeaturedVehicles } from "@/lib/data/vehicles";
+import { getFeaturedVehicles } from "@/lib/catalogue";
 
-// Reads the same central vehicle list as the inventory, so a card here and
-// the matching inventory card can never disagree.
-export function FeaturedCollection() {
-  const [lead, second, ...rest] = getFeaturedVehicles();
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five"];
+/** The most cars the home page's editorial grid shows. */
+const MOST_SHOWN = 5;
+
+// Reads the same catalogue as the inventory, so a card here and the matching
+// inventory card can never disagree. Which cars are featured is chosen in the
+// Admin Command Center; the grid shows the first five of them.
+export async function FeaturedCollection() {
+  const featured = (await getFeaturedVehicles()).slice(0, MOST_SHOWN);
+  if (featured.length === 0) return null;
+  const [lead, second, ...rest] = featured;
 
   return (
     <section id="collection" className="bg-obsidian py-24 md:py-36">
@@ -18,8 +25,9 @@ export function FeaturedCollection() {
             eyebrow="Featured collection"
             title={
               <>
-                Five automobiles, <em className="text-gold">chosen</em> without
-                compromise
+                {COUNT_WORDS[featured.length]}{" "}
+                {featured.length === 1 ? "automobile" : "automobiles"},{" "}
+                <em className="text-gold">chosen</em> without compromise
               </>
             }
             description="A first look at the collection. Prices shown are for demonstration only."
@@ -39,14 +47,16 @@ export function FeaturedCollection() {
             vehicle={lead}
             sizes="(min-width: 1024px) 58vw, 100vw"
             imageClassName="aspect-[4/3] lg:aspect-auto lg:h-[30rem]"
-            className="lg:col-span-7"
+            className={second ? "lg:col-span-7" : "lg:col-span-12"}
           />
-          <VehicleCard
-            vehicle={second}
-            sizes="(min-width: 1024px) 42vw, 100vw"
-            imageClassName="aspect-[4/3] lg:aspect-auto lg:h-[30rem]"
-            className="lg:col-span-5"
-          />
+          {second && (
+            <VehicleCard
+              vehicle={second}
+              sizes="(min-width: 1024px) 42vw, 100vw"
+              imageClassName="aspect-[4/3] lg:aspect-auto lg:h-[30rem]"
+              className="lg:col-span-5"
+            />
+          )}
           {rest.map((vehicle) => (
             <VehicleCard
               key={vehicle.id}

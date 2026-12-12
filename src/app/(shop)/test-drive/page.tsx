@@ -12,7 +12,9 @@ export const metadata: Metadata = {
   description: "Ask for a test drive of a car in the AUTOVÉRA collection.",
 };
 
-export default function TestDrivePage() {
+export default async function TestDrivePage() {
+  // A car that has been sold cannot be asked for a test drive.
+  const choices = await vehicleChoices(["Sold"]);
   return (
     <>
       <PageHeader
@@ -47,7 +49,7 @@ export default function TestDrivePage() {
         <div>
           <Suspense fallback={<FormSkeleton fields={3} />}>
             <SignInGate what="request a test drive">
-              <TestDriveForm choices={vehicleChoices()} />
+              <TestDriveForm choices={choices} />
             </SignInGate>
           </Suspense>
         </div>

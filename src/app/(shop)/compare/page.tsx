@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CompareView } from "@/components/compare/CompareView";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { getVehicles } from "@/lib/catalogue";
 
 export const metadata: Metadata = {
   title: "Compare",
@@ -8,7 +9,8 @@ export const metadata: Metadata = {
     "Compare up to three vehicles side by side: price, performance and specification.",
 };
 
-export default function ComparePage() {
+export default async function ComparePage() {
+  const vehicles = await getVehicles();
   return (
     <>
       <PageHeader
@@ -21,7 +23,7 @@ export default function ComparePage() {
         }
         description="Choose up to three automobiles and see where they differ, from price and power to the way they put it on the road."
       />
-      <CompareView />
+      <CompareView vehicles={vehicles} />
     </>
   );
 }

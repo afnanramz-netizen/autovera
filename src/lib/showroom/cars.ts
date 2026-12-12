@@ -3,8 +3,9 @@
 
   The showroom shows every vehicle whose 3D model was tested and cleared for
   viewing, in the order of the vehicle data. Nothing about a car is written
-  here: it is all read from the listing (src/lib/data/vehicles.ts) and from
-  the model's own record (src/lib/data/vehicle-models.ts). Clearing a new
+  here: it is all read from the listing (the catalogue the public pages show,
+  which is the database) and from the model's own record
+  (src/lib/data/vehicle-models.ts). Clearing a new
   model for the 3D Explorer there is all it takes to give it a platform.
 
   The honesty rule of the 3D pages applies here too. A car is named by what
@@ -19,7 +20,13 @@ import {
   getExplorerVehicles,
   vehicleName,
 } from "@/lib/data/vehicles";
-import type { ModelDimensions } from "@/types";
+import type { ModelDimensions, Vehicle } from "@/types";
+import {
+  accelerationFigure,
+  figureText,
+  powerFigure,
+  topSpeedFigure,
+} from "@/lib/vehicles/figures";
 
 /** Everything the showroom needs to know about one car. Plain data only. */
 export type ShowroomCar = {
@@ -52,8 +59,12 @@ export type ShowroomCar = {
   customizeHref: string | null;
 };
 
-export function getShowroomCars(): ShowroomCar[] {
-  return getExplorerVehicles().flatMap((vehicle) => {
+/**
+ * The cars on display. `list` is the catalogue to draw from (the public
+ * pages pass the database's); without it, the built-in list is used.
+ */
+export function getShowroomCars(list?: readonly Vehicle[]): ShowroomCar[] {
+  return getExplorerVehicles(list).flatMap((vehicle) => {
     const model = getExplorerModel(vehicle);
     if (!model) return [];
     return [
@@ -72,12 +83,12 @@ export function getShowroomCars(): ShowroomCar[] {
         fileBytes: model.fileBytes,
         dimensions: model.dimensions,
         specs: [
-          { label: "Power", value: `${vehicle.powerHp} hp` },
+          { label: "Power", value: figureText(powerFigure(vehicle)) },
           {
             label: "0–100 km/h",
-            value: `${vehicle.zeroToHundred.toFixed(1)} s`,
+            value: figureText(accelerationFigure(vehicle)),
           },
-          { label: "Top speed", value: `${vehicle.topSpeedKmh} km/h` },
+          { label: "Top speed", value: figureText(topSpeedFigure(vehicle)) },
           { label: "Engine", value: vehicle.engineShort },
           { label: "Drivetrain", value: vehicle.drivetrain },
           { label: "Model year", value: String(vehicle.year) },

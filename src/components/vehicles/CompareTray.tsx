@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, X } from "lucide-react";
 import { useHydrated } from "@/hooks/useHydrated";
-import { vehicles } from "@/lib/data/vehicles";
 import { MAX_COMPARE, useCompare } from "@/stores/compare";
 
 /*
@@ -14,7 +13,10 @@ import { MAX_COMPARE, useCompare } from "@/stores/compare";
   added to the comparison. It follows the visitor around the site so the
   selection is never lost, and hides on the compare page itself.
 */
-export function CompareTray() {
+/** What the bar needs to know about a listing: its id and its first photograph. */
+export type TrayVehicle = { id: string; image: string };
+
+export function CompareTray({ vehicles }: { vehicles: TrayVehicle[] }) {
   const pathname = usePathname();
   const hydrated = useHydrated(useCompare);
   const ids = useCompare((state) => state.ids);
@@ -44,7 +46,7 @@ export function CompareTray() {
                 className="relative size-11 overflow-hidden"
               >
                 <Image
-                  src={vehicle.images[0].src}
+                  src={vehicle.image}
                   alt=""
                   fill
                   sizes="44px"

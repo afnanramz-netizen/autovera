@@ -9,7 +9,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/SectionHeading";
 import { categories, images } from "@/lib/data/demo";
-import { vehicles } from "@/lib/data/vehicles";
+import { getVehicles } from "@/lib/catalogue";
 
 export const metadata: Metadata = {
   title: "Explore Cars",
@@ -23,7 +23,8 @@ export const metadata: Metadata = {
   It reads the filters from the page address, which is only known in the
   browser, so it sits inside <Suspense> and shows a skeleton until ready.
 */
-export default function InventoryPage() {
+export default async function InventoryPage() {
+  const vehicles = await getVehicles();
   const marqueCount = new Set(vehicles.map((vehicle) => vehicle.brandSlug))
     .size;
 
@@ -88,7 +89,7 @@ export default function InventoryPage() {
       </section>
 
       <Suspense fallback={<InventorySkeleton />}>
-        <InventoryExplorer />
+        <InventoryExplorer vehicles={vehicles} />
       </Suspense>
     </>
   );

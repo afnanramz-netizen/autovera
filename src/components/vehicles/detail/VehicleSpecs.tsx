@@ -1,20 +1,26 @@
-import { formatMileage } from "@/lib/format";
+import {
+  accelerationFigure,
+  figureText,
+  mileageFigure,
+  powerFigure,
+  topSpeedFigure,
+} from "@/lib/vehicles/figures";
 import type { Vehicle } from "@/types";
 
 // Full specification list for a vehicle page.
 export function VehicleSpecs({ vehicle }: { vehicle: Vehicle }) {
   const rows: [label: string, value: string | null][] = [
     ["Engine", vehicle.engine],
-    ["Power", `${vehicle.powerHp} hp`],
+    ["Power", figureText(powerFigure(vehicle))],
     ["Torque", vehicle.torqueNm ? `${vehicle.torqueNm} Nm` : null],
-    ["0–100 km/h", `${vehicle.zeroToHundred.toFixed(1)} s`],
-    ["Top speed", `${vehicle.topSpeedKmh} km/h`],
+    ["0–100 km/h", figureText(accelerationFigure(vehicle))],
+    ["Top speed", figureText(topSpeedFigure(vehicle))],
     ["Transmission", vehicle.transmissionDetail],
     ["Drivetrain", vehicle.drivetrain],
     ["Fuel type", vehicle.fuelType],
     ["Body type", vehicle.bodyType],
     ["Model year", String(vehicle.year)],
-    ["Mileage", formatMileage(vehicle.mileageKm)],
+    ["Mileage", figureText(mileageFigure(vehicle))],
     ["Exterior colour", vehicle.exteriorColor],
   ];
 
@@ -27,7 +33,7 @@ export function VehicleSpecs({ vehicle }: { vehicle: Vehicle }) {
       )}
       <dl className="border-ivory/10 grid border-t sm:grid-cols-2 sm:gap-x-12">
         {rows
-          .filter(([, value]) => value !== null)
+          .filter(([, value]) => value !== null && value !== "")
           .map(([label, value]) => (
             <div
               key={label}

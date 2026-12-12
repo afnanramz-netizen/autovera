@@ -8,6 +8,7 @@ import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Eyebrow } from "@/components/ui/SectionHeading";
 import { buildCatalogue } from "@/lib/configurator/options";
+import { getVehicles } from "@/lib/catalogue";
 import { getConfiguratorVehicles } from "@/lib/data/vehicles";
 
 export const metadata: Metadata = {
@@ -22,8 +23,8 @@ export const metadata: Metadata = {
   Lists the cars that can be configured (those with a tested 3D model) and
   the visitor's saved configurations.
 */
-export default function ConfiguratorPage() {
-  const vehicles = getConfiguratorVehicles();
+export default async function ConfiguratorPage() {
+  const vehicles = getConfiguratorVehicles(await getVehicles());
 
   // What the saved list needs to describe a configuration and link to it.
   const cars = Object.fromEntries(

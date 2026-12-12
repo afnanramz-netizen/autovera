@@ -16,6 +16,32 @@ export type BookingStatus = "pending" | "confirmed" | "completed" | "cancelled";
 export type NotificationKind =
   "booking_received" | "booking_status" | "enquiry_status" | "account";
 export type DeletionRequestStatus = "pending" | "withdrawn" | "declined";
+export type AvailabilityStatus =
+  "Available" | "Reserved" | "Arriving Soon" | "Sold";
+export type AdminAction =
+  | "vehicle_created"
+  | "vehicle_updated"
+  | "vehicle_deleted"
+  | "vehicle_sold"
+  | "vehicle_images_changed"
+  | "brand_created"
+  | "enquiry_status_changed"
+  | "enquiry_replied"
+  | "enquiry_note_added"
+  | "booking_status_changed"
+  | "deletion_request_updated"
+  | "role_changed"
+  | "settings_updated";
+export type AdminTargetType =
+  | "vehicle"
+  | "brand"
+  | "enquiry"
+  | "booking"
+  | "customer"
+  | "deletion_request"
+  | "settings";
+export type AnalyticsRange = "30d" | "90d" | "12m" | "all";
+export type VehicleView = "table" | "grid";
 
 type Table<Row, Insert, Update = Partial<Insert>> = {
   Row: Row;
@@ -162,6 +188,51 @@ export type AccountDeletionRequestRow = {
   updated_at: string;
 };
 
+/** What administrators did. Written only by database triggers. */
+export type AdminActivityRow = {
+  id: string;
+  admin_id: string | null;
+  action: AdminAction;
+  description: string;
+  target_type: AdminTargetType | null;
+  target_id: string | null;
+  details: Json;
+  created_at: string;
+};
+
+/** An internal note on an enquiry. Administrators only; never edited. */
+export type EnquiryNoteRow = {
+  id: string;
+  enquiry_id: string;
+  admin_id: string | null;
+  note: string;
+  created_at: string;
+};
+
+export type AdminPreferencesRow = {
+  user_id: string;
+  page_size: number;
+  analytics_range: AnalyticsRange;
+  vehicle_view: VehicleView;
+  updated_at: string;
+};
+
+/** One row of the customer list (public.admin_customers). */
+export type AdminCustomerRow = {
+  id: string;
+  full_name: string | null;
+  email: string | null;
+  phone: string | null;
+  role: UserRole;
+  created_at: string;
+  email_confirmed: boolean;
+  wishlist_count: number;
+  enquiry_count: number;
+  booking_count: number;
+  deletion_pending: boolean;
+  total_count: number;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -231,9 +302,57 @@ export type Database = {
         Partial<Pick<AccountDeletionRequestRow, "reason">>,
         Partial<Pick<AccountDeletionRequestRow, "status">>
       >;
+      admin_activity: Table<
+        AdminActivityRow,
+        // Nobody writes a line of the log through the web API.
+        never,
+        never
+      >;
+      enquiry_notes: Table<
+        EnquiryNoteRow,
+        Pick<EnquiryNoteRow, "enquiry_id" | "note">,
+        never
+      >;
+      admin_preferences: Table<
+        AdminPreferencesRow,
+        Partial<
+          Pick<
+            AdminPreferencesRow,
+            "page_size" | "analytics_range" | "vehicle_view"
+          >
+        >,
+        Partial<
+          Pick<
+            AdminPreferencesRow,
+            "page_size" | "analytics_range" | "vehicle_view"
+          >
+        >
+      >;
     };
     Views: Record<never, never>;
-    Functions: Record<never, never>;
+    Functions: {
+      admin_overview: { Args: Record<never, never>; Returns: Json };
+      admin_trends: {
+        Args: { p_since?: string | null; p_bucket?: string };
+        Returns: Json;
+      };
+      admin_rankings: { Args: { p_limit?: number }; Returns: Json };
+      admin_customers: {
+        Args: {
+          p_search?: string | null;
+          p_role?: string | null;
+          p_sort?: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_id?: string | null;
+        };
+        Returns: AdminCustomerRow[];
+      };
+      admin_reorder_vehicle_images: {
+        Args: { p_vehicle: string; p_ids: string[] };
+        Returns: undefined;
+      };
+    };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;
   };

@@ -60,19 +60,22 @@ function Shortcuts({ vehicle }: { vehicle: Vehicle }) {
             </Link>
           </li>
         )}
-        <li>
-          <Link href={`/test-drive?vehicle=${vehicle.slug}`} className={link}>
-            Test drive
-          </Link>
-        </li>
+        {vehicle.availability !== "Sold" && (
+          <li>
+            <Link href={`/test-drive?vehicle=${vehicle.slug}`} className={link}>
+              Test drive
+            </Link>
+          </li>
+        )}
       </ul>
     </div>
   );
 }
 
-export function AccountWishlist() {
+export function AccountWishlist({ vehicles }: { vehicles: Vehicle[] }) {
   return (
     <WishlistView
+      vehicles={vehicles}
       embedded
       pageSize={12}
       extras={(vehicle) => <Shortcuts vehicle={vehicle} />}
