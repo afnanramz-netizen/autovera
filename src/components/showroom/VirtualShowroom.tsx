@@ -1010,14 +1010,14 @@ export function VirtualShowroom({ cars }: { cars: ShowroomCar[] }) {
           {stage === "arriving" && (
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
               <div className="showroom-title absolute inset-x-0 bottom-[17%] px-6">
-                <p className="tracking-luxe text-gold text-[0.62rem] font-semibold uppercase">
+                <p className="tracking-luxe text-gold text-[0.65rem] font-semibold uppercase">
                   Welcome
                 </p>
                 <p className="text-ivory mt-3 font-serif text-3xl font-light md:text-4xl">
                   The Virtual Showroom
                 </p>
               </div>
-              <p className="showroom-skip text-silver/80 absolute bottom-8 text-[0.6rem] tracking-[0.22em] uppercase">
+              <p className="showroom-skip text-silver/80 absolute bottom-8 text-[0.65rem] tracking-[0.22em] uppercase">
                 <span className="[@media(pointer:coarse)]:hidden">
                   Click or press a key to skip
                 </span>
@@ -1036,7 +1036,7 @@ export function VirtualShowroom({ cars }: { cars: ShowroomCar[] }) {
                   <p className="text-ivory font-serif text-[0.95rem] font-medium tracking-[0.2em] max-[349px]:hidden sm:text-xl sm:tracking-[0.3em] md:text-2xl">
                     AUTOV<span className="text-gold">É</span>RA
                   </p>
-                  <p className="text-silver/80 mt-1 hidden text-[0.56rem] tracking-[0.3em] uppercase sm:block">
+                  <p className="text-silver/80 mt-1 hidden text-[0.65rem] tracking-[0.3em] uppercase sm:block">
                     Virtual Showroom
                   </p>
                 </div>
@@ -1047,7 +1047,7 @@ export function VirtualShowroom({ cars }: { cars: ShowroomCar[] }) {
                     onClick={() => togglePanel("collection")}
                   >
                     <CarFront />
-                    <span className="hidden text-[0.6rem] font-semibold tracking-[0.2em] uppercase lg:inline">
+                    <span className="hidden text-[0.65rem] font-semibold tracking-[0.2em] uppercase lg:inline">
                       Collection
                     </span>
                   </BarButton>
@@ -1075,7 +1075,7 @@ export function VirtualShowroom({ cars }: { cars: ShowroomCar[] }) {
                   )}
                   <BarButton label="Exit the showroom" onClick={exit}>
                     <X />
-                    <span className="hidden text-[0.6rem] font-semibold tracking-[0.2em] uppercase sm:inline">
+                    <span className="hidden text-[0.65rem] font-semibold tracking-[0.2em] uppercase sm:inline">
                       Exit
                     </span>
                   </BarButton>
@@ -1089,7 +1089,7 @@ export function VirtualShowroom({ cars }: { cars: ShowroomCar[] }) {
                     aria-hidden
                     className="bg-ivory/80 absolute top-1/2 left-1/2 size-1.5 -translate-1/2 rounded-full shadow-[0_0_0_1px_rgba(0,0,0,0.4)]"
                   />
-                  <p className="text-silver/90 bg-obsidian/55 absolute top-[4.5rem] left-1/2 -translate-x-1/2 px-3 py-1.5 text-[0.6rem] tracking-[0.2em] uppercase backdrop-blur-md md:top-24">
+                  <p className="text-silver/90 bg-obsidian/55 absolute top-[4.5rem] left-1/2 -translate-x-1/2 px-3 py-1.5 text-[0.65rem] tracking-[0.2em] uppercase backdrop-blur-md md:top-24">
                     Esc releases the mouse
                   </p>
                 </>
@@ -1177,14 +1177,14 @@ export function VirtualShowroom({ cars }: { cars: ShowroomCar[] }) {
                         <button
                           type="button"
                           onClick={enter}
-                          className="text-gold hover:text-gold-soft text-[0.6rem] font-semibold tracking-[0.2em] uppercase"
+                          className="text-gold hover:text-gold-soft text-[0.65rem] font-semibold tracking-[0.2em] uppercase"
                         >
                           Try again
                         </button>
                         <button
                           type="button"
                           onClick={() => setFailNoticeFor(attempt)}
-                          className="text-silver hover:text-ivory text-[0.6rem] font-semibold tracking-[0.2em] uppercase"
+                          className="text-silver hover:text-ivory text-[0.65rem] font-semibold tracking-[0.2em] uppercase"
                         >
                           Dismiss
                         </button>
@@ -1208,7 +1208,7 @@ export function VirtualShowroom({ cars }: { cars: ShowroomCar[] }) {
                     className="border-gold/50 bg-obsidian/70 hover:border-gold pointer-events-auto flex max-w-full items-center gap-3.5 border py-2.5 pr-4 pl-5 backdrop-blur-xl transition-colors duration-300"
                   >
                     <span className="min-w-0 text-left">
-                      <span className="text-gold block text-[0.54rem] font-semibold tracking-[0.24em] uppercase">
+                      <span className="text-gold block text-[0.65rem] font-semibold tracking-[0.24em] uppercase">
                         View details
                       </span>
                       <span className="text-ivory block truncate font-serif text-lg leading-tight">
@@ -1235,7 +1235,7 @@ export function VirtualShowroom({ cars }: { cars: ShowroomCar[] }) {
               {!(touch && chosen) && (
                 <p
                   className={cn(
-                    "text-muted absolute bottom-3 text-[0.6rem] leading-relaxed md:bottom-5",
+                    "text-muted absolute bottom-3 text-[0.65rem] leading-relaxed md:bottom-5",
                     touch
                       ? "right-3 max-w-[52%] text-right"
                       : "left-3 max-w-[34rem] md:left-5",
@@ -1266,7 +1266,7 @@ export function VirtualShowroom({ cars }: { cars: ShowroomCar[] }) {
               <p className="text-ivory font-serif text-3xl font-light tracking-[0.3em] md:text-4xl">
                 AUTOV<span className="text-gold">É</span>RA
               </p>
-              <p className="text-silver mt-8 text-[0.62rem] tracking-[0.24em] uppercase">
+              <p className="text-silver mt-8 text-[0.65rem] tracking-[0.24em] uppercase">
                 {loadingFor === "return"
                   ? "Returning to the showroom"
                   : loadingFor === "quality"
@@ -1303,7 +1303,7 @@ export function VirtualShowroom({ cars }: { cars: ShowroomCar[] }) {
               <button
                 type="button"
                 onClick={exit}
-                className="text-silver hover:text-gold mt-8 h-10 px-4 text-[0.6rem] font-semibold tracking-[0.22em] uppercase transition-colors duration-300"
+                className="text-silver hover:text-gold mt-8 h-10 px-4 text-[0.65rem] font-semibold tracking-[0.22em] uppercase transition-colors duration-300"
               >
                 Cancel
               </button>

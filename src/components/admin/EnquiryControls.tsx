@@ -52,7 +52,7 @@ export function EnquiryStatusButtons({
               run(next, () => updateEnquiryStatus({ id, status: next }))
             }
             className={cn(
-              "h-11 border px-3 text-[0.6rem] font-semibold tracking-[0.16em] uppercase transition-colors duration-300 disabled:pointer-events-none",
+              "h-11 border px-3 text-[0.65rem] font-semibold tracking-[0.16em] uppercase transition-colors duration-300 disabled:pointer-events-none",
               current
                 ? "border-gold bg-gold text-obsidian"
                 : "border-ivory/15 text-silver hover:border-gold hover:text-gold disabled:opacity-50",

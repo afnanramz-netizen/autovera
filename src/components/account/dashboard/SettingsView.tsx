@@ -43,7 +43,7 @@ function Fact({
 }) {
   return (
     <div>
-      <dt className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+      <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
         {label}
       </dt>
       <dd className="text-ivory mt-2 text-sm">{children}</dd>

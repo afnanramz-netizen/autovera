@@ -205,7 +205,7 @@ export function CompareView({ vehicles }: { vehicles: Vehicle[] }) {
           <button
             type="button"
             onClick={clear}
-            className="tracking-luxe text-muted hover:text-gold text-[0.65rem] font-semibold uppercase transition-colors duration-300"
+            className="tracking-luxe text-muted hover:text-gold inline-flex min-h-6 items-center text-[0.65rem] font-semibold uppercase transition-colors duration-300"
           >
             Clear comparison
           </button>
@@ -254,7 +254,7 @@ export function CompareView({ vehicles }: { vehicles: Vehicle[] }) {
                     <X className="size-4" strokeWidth={1.5} />
                   </button>
                 </div>
-                <p className="tracking-luxe text-gold mt-4 truncate text-[0.6rem] font-semibold uppercase">
+                <p className="tracking-luxe text-gold mt-4 truncate text-[0.65rem] font-semibold uppercase">
                   {vehicle.brand}
                 </p>
                 <Link
@@ -276,7 +276,7 @@ export function CompareView({ vehicles }: { vehicles: Vehicle[] }) {
                   className="group border-ivory/20 text-muted hover:border-gold hover:text-gold flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 border border-dashed transition-colors duration-300"
                 >
                   <Plus className="size-6" strokeWidth={1.2} />
-                  <span className="tracking-luxe text-[0.6rem] font-semibold uppercase">
+                  <span className="tracking-luxe text-[0.65rem] font-semibold uppercase">
                     Add Vehicle
                   </span>
                 </button>

@@ -34,7 +34,7 @@ export function OptionTitle({
     <div className={cn("flex min-h-6 items-baseline gap-3", className)}>
       <h3
         id={id}
-        className="text-studio-dim text-[0.58rem] font-semibold tracking-[0.22em] whitespace-nowrap uppercase"
+        className="text-studio-dim text-[0.65rem] font-semibold tracking-[0.22em] whitespace-nowrap uppercase"
       >
         {label}
       </h3>
@@ -45,7 +45,7 @@ export function OptionTitle({
         {value}
       </p>
       {original && value && (
-        <span className="text-gold/80 text-[0.5rem] font-semibold tracking-[0.18em] uppercase">
+        <span className="text-gold/80 text-[0.65rem] font-semibold tracking-[0.18em] uppercase">
           Original
         </span>
       )}
@@ -212,7 +212,7 @@ export function OptionCard({
           <span
             aria-hidden
             className={cn(
-              "text-[0.6rem] tabular-nums transition-colors duration-300",
+              "text-[0.65rem] tabular-nums transition-colors duration-300",
               selected ? "text-gold-deep" : "text-studio-dim/70",
             )}
           >

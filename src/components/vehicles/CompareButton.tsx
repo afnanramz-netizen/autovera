@@ -57,7 +57,7 @@ export function CompareButton({
       className={cn(
         "flex items-center justify-center gap-2.5 font-semibold whitespace-nowrap uppercase transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-40",
         variant === "full"
-          ? "h-12 border px-2 text-[0.62rem] tracking-[0.14em]"
+          ? "h-12 border px-2 text-[0.65rem] tracking-[0.14em]"
           : // "relative z-10" keeps it clickable above the card's stretched link.
             "tracking-luxe relative z-10 -my-2 py-2 text-[0.65rem]",
         selected

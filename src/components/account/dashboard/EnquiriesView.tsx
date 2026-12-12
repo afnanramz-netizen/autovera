@@ -80,7 +80,7 @@ export function EnquiriesView({ list }: { list: Paged<EnquiryItem> }) {
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+                <p className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
                   {item.general ? "General enquiry" : "About"}
                 </p>
                 <h2 className="text-ivory mt-1.5 font-serif text-2xl leading-tight font-light">
@@ -101,7 +101,7 @@ export function EnquiriesView({ list }: { list: Paged<EnquiryItem> }) {
               <EnquiryStatusBadge status={item.status} />
             </div>
 
-            <p className="text-muted mt-5 text-[0.6rem] tracking-[0.18em] uppercase">
+            <p className="text-muted mt-5 text-[0.65rem] tracking-[0.18em] uppercase">
               Your message · {formatDay(item.createdAt)}
             </p>
             <p className="text-silver mt-2 text-sm leading-relaxed break-words whitespace-pre-line">
@@ -110,7 +110,7 @@ export function EnquiriesView({ list }: { list: Paged<EnquiryItem> }) {
 
             {item.response && (
               <div className="border-gold/40 mt-6 border-l-2 pl-5">
-                <p className="text-gold text-[0.6rem] font-semibold tracking-[0.18em] uppercase">
+                <p className="text-gold text-[0.65rem] font-semibold tracking-[0.18em] uppercase">
                   Reply from AUTOVÉRA · {formatDay(item.updatedAt)}
                 </p>
                 <p className="text-ivory mt-2 text-sm leading-relaxed break-words whitespace-pre-line">
@@ -128,7 +128,7 @@ export function EnquiriesView({ list }: { list: Paged<EnquiryItem> }) {
               {item.vehicle && (
                 <Link
                   href={`/inventory/${item.vehicle.slug}`}
-                  className="text-silver hover:text-gold text-[0.62rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300"
+                  className="text-silver hover:text-gold text-[0.65rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300"
                 >
                   View the listing
                 </Link>

@@ -84,7 +84,7 @@ export function BookingActions({
             aria-busy={busy === move.to || undefined}
             onClick={() => (move.confirm ? setAsking(move) : go(move))}
             className={cn(
-              "flex h-10 items-center justify-center gap-2 border px-4 text-[0.6rem] font-semibold tracking-[0.16em] whitespace-nowrap uppercase transition-colors duration-300 disabled:pointer-events-none disabled:opacity-50",
+              "flex h-10 items-center justify-center gap-2 border px-4 text-[0.65rem] font-semibold tracking-[0.16em] whitespace-nowrap uppercase transition-colors duration-300 disabled:pointer-events-none disabled:opacity-50",
               move.primary
                 ? "border-gold bg-gold text-obsidian hover:bg-gold-soft"
                 : "border-ivory/15 text-silver hover:border-gold hover:text-gold",

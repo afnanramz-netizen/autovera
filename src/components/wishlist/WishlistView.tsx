@@ -128,7 +128,7 @@ export function WishlistView({
         <button
           type="button"
           onClick={clear}
-          className="tracking-luxe text-muted hover:text-gold text-[0.65rem] font-semibold uppercase transition-colors duration-300"
+          className="tracking-luxe text-muted hover:text-gold inline-flex min-h-6 items-center text-[0.65rem] font-semibold uppercase transition-colors duration-300"
         >
           Clear wishlist
         </button>

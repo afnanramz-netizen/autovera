@@ -27,7 +27,7 @@ export function VehicleSpecs({ vehicle }: { vehicle: Vehicle }) {
   return (
     <div>
       {!vehicle.specsVerified && (
-        <p className="border-gold/40 text-gold mb-6 inline-block border px-3 py-1.5 text-[0.6rem] font-semibold tracking-[0.18em] uppercase">
+        <p className="border-gold/40 text-gold mb-6 inline-block border px-3 py-1.5 text-[0.65rem] font-semibold tracking-[0.18em] uppercase">
           Demonstration specifications · not verified
         </p>
       )}

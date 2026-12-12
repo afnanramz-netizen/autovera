@@ -21,7 +21,7 @@ export function Breadcrumbs({
               {item.href && !last ? (
                 <Link
                   href={item.href}
-                  className="hover:text-gold transition-colors duration-300"
+                  className="hover:text-gold inline-flex min-h-6 items-center transition-colors duration-300"
                 >
                   {item.label}
                 </Link>

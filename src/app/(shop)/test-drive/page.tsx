@@ -10,6 +10,7 @@ import { vehicleChoices } from "@/lib/vehicles/choices";
 export const metadata: Metadata = {
   title: "Book a Test Drive",
   description: "Ask for a test drive of a car in the AUTOVÉRA collection.",
+  alternates: { canonical: "/test-drive" },
 };
 
 export default async function TestDrivePage() {
@@ -30,7 +31,7 @@ export default async function TestDrivePage() {
       <Container className="grid gap-16 py-16 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-24">
         <aside>
           <p className="border-gold/40 text-silver border px-5 py-4 text-sm leading-relaxed">
-            <span className="tracking-luxe text-gold block text-[0.6rem] font-semibold uppercase">
+            <span className="tracking-luxe text-gold block text-[0.65rem] font-semibold uppercase">
               A demonstration site
             </span>
             <span className="mt-2 block">

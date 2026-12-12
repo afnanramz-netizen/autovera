@@ -130,10 +130,10 @@ export function ExplorerDetails({
         <aside className="lg:col-span-5">
           <div className="border-ivory/10 bg-card border p-6 md:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+              <p className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
                 The listed vehicle
               </p>
-              <p className="border-gold/40 text-gold border px-2.5 py-1 text-[0.55rem] font-semibold tracking-[0.18em] uppercase">
+              <p className="border-gold/40 text-gold border px-2.5 py-1 text-[0.65rem] font-semibold tracking-[0.18em] uppercase">
                 Demonstration listing
               </p>
             </div>
@@ -149,7 +149,7 @@ export function ExplorerDetails({
             <dl className="border-ivory/10 mt-6 grid grid-cols-3 gap-4 border-t pt-6">
               {stats.map((stat) => (
                 <div key={stat.label} className="flex flex-col-reverse">
-                  <dt className="text-muted mt-1 text-[0.58rem] tracking-[0.16em] uppercase">
+                  <dt className="text-muted mt-1 text-[0.65rem] tracking-[0.16em] uppercase">
                     {stat.label}
                   </dt>
                   <dd className="text-ivory font-serif text-2xl">
@@ -169,7 +169,7 @@ export function ExplorerDetails({
                 ` They describe the listed ${vehicle.model}, not the ${model.label} shown in 3D.`}
             </p>
 
-            <p className="text-muted mt-6 text-[0.6rem] tracking-[0.18em] uppercase">
+            <p className="text-muted mt-6 text-[0.65rem] tracking-[0.18em] uppercase">
               Demo price
             </p>
             <p className="text-ivory mt-1 font-serif text-4xl font-light">

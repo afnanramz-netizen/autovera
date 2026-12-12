@@ -37,7 +37,7 @@ export function WishlistHeader() {
 }
 
 const link =
-  "text-silver hover:text-gold flex h-9 items-center text-[0.62rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300";
+  "text-silver hover:text-gold flex h-9 items-center text-[0.65rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300";
 
 function Shortcuts({ vehicle }: { vehicle: Vehicle }) {
   const explorable = getExplorerModel(vehicle) !== null;

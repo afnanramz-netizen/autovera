@@ -827,7 +827,7 @@ export function StudioStage({
         <p
           aria-live="polite"
           className={cn(
-            "absolute right-[calc(var(--cover-right)+1.25rem)] bottom-[calc(var(--cover-bottom)+0.9rem)] left-[calc(var(--cover-left)+1.25rem)] text-center text-[0.58rem] tracking-[0.2em] uppercase transition-opacity duration-700",
+            "absolute right-[calc(var(--cover-right)+1.25rem)] bottom-[calc(var(--cover-bottom)+0.9rem)] left-[calc(var(--cover-left)+1.25rem)] text-center text-[0.65rem] tracking-[0.2em] uppercase transition-opacity duration-700",
             // Beside the Summary the picture's buttons stand here instead.
             light ? "text-ink-soft lg:hidden" : "text-studio-dim",
             spot || !interacted ? "opacity-100" : "opacity-0",
@@ -859,7 +859,7 @@ export function StudioStage({
           role="status"
           className="pointer-events-none absolute inset-x-0 top-[var(--cover-top)] bottom-[var(--cover-bottom)] z-40 flex flex-col items-center justify-center px-6 text-center"
         >
-          <p className="text-studio-dim text-[0.62rem] tracking-[0.24em] uppercase">
+          <p className="text-studio-dim text-[0.65rem] tracking-[0.24em] uppercase">
             {percent >= 100 ? "Preparing the 3D view" : "Loading the 3D model"}
           </p>
           <div
@@ -939,7 +939,7 @@ function ViewGroup({
     <div className="py-1">
       <p
         className={cn(
-          "px-3 pt-1.5 pb-1 text-[0.52rem] font-semibold tracking-[0.22em] uppercase",
+          "px-3 pt-1.5 pb-1 text-[0.65rem] font-semibold tracking-[0.22em] uppercase",
           light ? "text-ink-soft" : "text-studio-dim/70",
         )}
       >
@@ -967,7 +967,7 @@ function ViewButton({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "flex h-9 w-full items-center px-3 text-left text-[0.62rem] font-semibold tracking-[0.16em] uppercase transition-colors duration-300",
+        "flex h-9 w-full items-center px-3 text-left text-[0.65rem] font-semibold tracking-[0.16em] uppercase transition-colors duration-300",
         active
           ? light
             ? "text-gold-deep"

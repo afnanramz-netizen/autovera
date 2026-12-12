@@ -160,7 +160,7 @@ function FrontLink({ href, children }: { href: string; children: string }) {
   return (
     <Link
       href={href}
-      className="text-gold hover:text-gold-soft tracking-luxe inline-flex h-9 items-center gap-2 text-[0.64rem] font-semibold uppercase transition-colors duration-300"
+      className="text-gold hover:text-gold-soft tracking-luxe inline-flex h-9 items-center gap-2 text-[0.65rem] font-semibold uppercase transition-colors duration-300"
     >
       {children}
       <ArrowUpRight className="size-3.5" strokeWidth={1.5} />

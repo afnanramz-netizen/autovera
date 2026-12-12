@@ -63,7 +63,10 @@ export default function ResetPasswordPage() {
         </>
       }
       footer={
-        <Link href="/login" className={authLink}>
+        <Link
+          href="/login"
+          className={`${authLink} inline-flex min-h-6 items-center`}
+        >
           Back to sign in
         </Link>
       }

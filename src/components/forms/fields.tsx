@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 */
 
 const labelClass =
-  "tracking-luxe text-muted text-[0.62rem] font-semibold uppercase";
+  "tracking-luxe text-muted text-[0.65rem] font-semibold uppercase";
 const controlClass =
   "text-ivory placeholder:text-muted/50 bg-obsidian/40 w-full min-w-0 border px-4 text-sm transition-colors duration-300 outline-none focus:border-gold disabled:opacity-60";
 

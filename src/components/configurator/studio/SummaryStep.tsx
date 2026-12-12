@@ -70,13 +70,13 @@ const NAME_LENGTH = 40;
 const noop = () => () => {};
 
 const eyebrow =
-  "text-ink-soft text-[0.56rem] font-semibold tracking-[0.22em] uppercase";
+  "text-ink-soft text-[0.65rem] font-semibold tracking-[0.22em] uppercase";
 const field =
   "text-ink placeholder:text-ink-soft/70 bg-paper-raised h-11 w-full min-w-0 border border-black/15 px-3.5 text-sm";
 const solidButton =
-  "bg-ink text-paper hover:bg-black flex h-11 shrink-0 items-center justify-center gap-2.5 px-5 text-[0.6rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300";
+  "bg-ink text-paper hover:bg-black flex h-11 shrink-0 items-center justify-center gap-2.5 px-5 text-[0.65rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300";
 const outlineButton =
-  "text-ink hover:bg-ink hover:text-paper flex h-11 shrink-0 items-center justify-center gap-2.5 border border-black/30 px-5 text-[0.6rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300";
+  "text-ink hover:bg-ink hover:text-paper flex h-11 shrink-0 items-center justify-center gap-2.5 border border-black/30 px-5 text-[0.65rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300";
 const small = "text-ink-soft text-[0.7rem] leading-relaxed";
 
 /** The order in which a block arrives, for its entrance. */
@@ -275,14 +275,14 @@ export function SummaryStep({
             style={order(4 + position)}
           >
             <div className="flex items-center justify-between gap-4 border-b border-black/10 pb-2.5">
-              <h3 className="text-ink text-[0.6rem] font-semibold tracking-[0.22em] uppercase">
+              <h3 className="text-ink text-[0.65rem] font-semibold tracking-[0.22em] uppercase">
                 {stepLabel(section.id)}
               </h3>
               {step.options.length > 0 && (
                 <button
                   type="button"
                   onClick={(event) => onEdit(section.id, originOf(event))}
-                  className="text-gold-deep hover:text-ink -my-2 flex h-9 items-center text-[0.58rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300"
+                  className="text-gold-deep hover:text-ink -my-2 flex h-9 items-center text-[0.65rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300"
                 >
                   Edit {section.name}
                 </button>
@@ -337,10 +337,10 @@ export function SummaryStep({
       {/* The listing's own figures. */}
       <div className="studio-rise mt-10" style={order(7)}>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-2.5">
-          <h3 className="text-ink text-[0.6rem] font-semibold tracking-[0.22em] uppercase">
+          <h3 className="text-ink text-[0.65rem] font-semibold tracking-[0.22em] uppercase">
             The listed vehicle
           </h3>
-          <p className="border-gold-deep/50 text-gold-deep border px-2 py-1 text-[0.5rem] font-semibold tracking-[0.18em] uppercase">
+          <p className="border-gold-deep/50 text-gold-deep border px-2 py-1 text-[0.65rem] font-semibold tracking-[0.18em] uppercase">
             Demonstration listing
           </p>
         </div>
@@ -373,7 +373,7 @@ export function SummaryStep({
         <div className="mt-4 flex flex-wrap gap-x-7 gap-y-1">
           <Link
             href={listing.href}
-            className="text-gold-deep hover:text-ink flex h-9 items-center gap-2 text-[0.58rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300"
+            className="text-gold-deep hover:text-ink flex h-9 items-center gap-2 text-[0.65rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300"
           >
             View the full listing
             <ArrowUpRight className="size-3.5" strokeWidth={1.5} />
@@ -381,7 +381,7 @@ export function SummaryStep({
           <button
             type="button"
             onClick={onDetails}
-            className="text-gold-deep hover:text-ink flex h-9 items-center text-[0.58rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300"
+            className="text-gold-deep hover:text-ink flex h-9 items-center text-[0.65rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300"
           >
             3D model details and credit
           </button>
@@ -390,7 +390,7 @@ export function SummaryStep({
 
       {/* Save. */}
       <div className="studio-rise mt-10" style={order(8)}>
-        <h3 className="text-ink border-b border-black/10 pb-2.5 text-[0.6rem] font-semibold tracking-[0.22em] uppercase">
+        <h3 className="text-ink border-b border-black/10 pb-2.5 text-[0.65rem] font-semibold tracking-[0.22em] uppercase">
           Save
         </h3>
         <form onSubmit={onSubmit} className="mt-4 flex gap-2.5">
@@ -456,7 +456,7 @@ export function SummaryStep({
 
       {/* Share. */}
       <div className="studio-rise mt-10" style={order(9)}>
-        <h3 className="text-ink border-b border-black/10 pb-2.5 text-[0.6rem] font-semibold tracking-[0.22em] uppercase">
+        <h3 className="text-ink border-b border-black/10 pb-2.5 text-[0.65rem] font-semibold tracking-[0.22em] uppercase">
           Share
         </h3>
         <label htmlFor="config-link" className="sr-only">
@@ -536,7 +536,7 @@ function SpecCard({
       )}
     >
       <div className="min-w-0 flex-1">
-        <dt className="text-ink-soft text-[0.52rem] font-semibold tracking-[0.2em] uppercase">
+        <dt className="text-ink-soft text-[0.65rem] font-semibold tracking-[0.2em] uppercase">
           {label}
         </dt>
         <dd

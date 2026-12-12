@@ -43,6 +43,7 @@ export async function generateMetadata({
   return {
     title: `${model.name} in 3D`,
     description: `Turn, zoom and inspect a 3D model of the ${model.name}. 3D model by ${model.credit.author}, ${model.credit.license}.`,
+    alternates: { canonical: `/inventory/${vehicle.slug}/explore` },
   };
 }
 

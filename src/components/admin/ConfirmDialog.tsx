@@ -39,7 +39,7 @@ export function ConfirmDialog({
       <div className="p-7 md:p-8">
         <p
           className={cn(
-            "tracking-luxe text-[0.62rem] font-semibold uppercase",
+            "tracking-luxe text-[0.65rem] font-semibold uppercase",
             danger ? "text-red-300" : "text-gold",
           )}
         >

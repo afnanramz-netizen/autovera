@@ -130,7 +130,7 @@ export function SettingsView({
                     <p className="text-ivory truncate text-sm">
                       {admin.name?.trim() || "No name given"}
                       {admin.id === currentId && (
-                        <span className="text-gold ml-2 text-[0.6rem] tracking-[0.16em] uppercase">
+                        <span className="text-gold ml-2 text-[0.65rem] tracking-[0.16em] uppercase">
                           You
                         </span>
                       )}

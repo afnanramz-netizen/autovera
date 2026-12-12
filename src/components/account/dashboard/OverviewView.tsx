@@ -54,7 +54,7 @@ function StatTile({
         <span className="text-ivory block font-serif text-5xl leading-none font-light">
           {value}
         </span>
-        <span className="text-muted mt-3 block min-h-8 text-[0.62rem] leading-4 font-semibold tracking-[0.18em] uppercase">
+        <span className="text-muted mt-3 block min-h-8 text-[0.65rem] leading-4 font-semibold tracking-[0.18em] uppercase">
           {label}
         </span>
       </span>
@@ -98,7 +98,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
             You have {counts.unread} unread{" "}
             {counts.unread === 1 ? "notification" : "notifications"}.
           </span>
-          <span className="tracking-luxe text-gold text-[0.62rem] font-semibold uppercase">
+          <span className="tracking-luxe text-gold text-[0.65rem] font-semibold uppercase">
             View
           </span>
         </Link>
@@ -221,7 +221,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
         >
           <dl className="grid gap-5 sm:grid-cols-2">
             <div>
-              <dt className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+              <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
                 Name
               </dt>
               <dd className="text-ivory mt-1.5 text-sm break-words">
@@ -229,7 +229,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
               </dd>
             </div>
             <div>
-              <dt className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+              <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
                 Email
               </dt>
               <dd className="text-ivory mt-1.5 text-sm break-all">
@@ -237,7 +237,7 @@ export function OverviewView({ data }: { data: OverviewData }) {
               </dd>
             </div>
             <div>
-              <dt className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+              <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
                 Member since
               </dt>
               <dd className="text-ivory mt-1.5 text-sm">

@@ -101,7 +101,10 @@ export function LoginForm() {
         autoComplete="current-password"
         error={errors.password?.message}
         aside={
-          <Link href="/forgot-password" className={authLink}>
+          <Link
+            href="/forgot-password"
+            className={`${authLink} inline-flex min-h-6 items-center`}
+          >
             Forgotten it?
           </Link>
         }

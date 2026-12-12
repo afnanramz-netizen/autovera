@@ -12,7 +12,7 @@ import {
 const headingClass =
   "tracking-luxe text-ivory text-[0.65rem] font-semibold uppercase";
 const linkClass =
-  "text-muted hover:text-gold text-sm transition-colors duration-300";
+  "text-muted hover:text-gold inline-flex min-h-7 items-center text-sm transition-colors duration-300";
 
 export function Footer() {
   return (
@@ -26,14 +26,14 @@ export function Footer() {
           <p className="tracking-luxe text-gold mt-6 text-[0.65rem] font-medium uppercase">
             {siteConfig.tagline}.
           </p>
-          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-0.5">
             {socialLinks.map((social) => (
               <li key={social.label}>
                 <a
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="tracking-luxe text-silver hover:text-gold text-[0.65rem] font-medium uppercase transition-colors duration-300"
+                  className="tracking-luxe text-silver hover:text-gold inline-flex min-h-7 min-w-7 items-center justify-center text-[0.65rem] font-medium uppercase transition-colors duration-300"
                 >
                   {social.label}
                 </a>
@@ -45,7 +45,7 @@ export function Footer() {
         {footerNav.map((group) => (
           <nav key={group.title} aria-label={group.title}>
             <h2 className={headingClass}>{group.title}</h2>
-            <ul className="mt-6 flex flex-col gap-3.5">
+            <ul className="mt-5 flex flex-col gap-1.5">
               {group.links.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className={linkClass}>
@@ -62,7 +62,7 @@ export function Footer() {
           <dl className="mt-6 flex flex-col gap-4">
             {contactInfo.map((item) => (
               <div key={item.label}>
-                <dt className="text-muted/70 text-[0.6rem] tracking-[0.18em] uppercase">
+                <dt className="text-muted/70 text-[0.65rem] tracking-[0.18em] uppercase">
                   {item.label}
                 </dt>
                 <dd className="text-silver mt-1 text-sm">{item.value}</dd>
@@ -84,7 +84,7 @@ export function Footer() {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="hover:text-gold transition-colors duration-300"
+                  className="hover:text-gold inline-flex min-h-7 items-center transition-colors duration-300"
                 >
                   {link.label}
                 </Link>

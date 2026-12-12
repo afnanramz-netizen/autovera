@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: "3D Configurator",
   description:
     "Change the paint, finish, wheels, brake calipers and interior colours of a 3D car model and see every change at once.",
+  alternates: { canonical: "/configurator" },
 };
 
 /*

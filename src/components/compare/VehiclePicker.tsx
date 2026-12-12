@@ -92,7 +92,7 @@ export function VehiclePicker({
                 />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="tracking-luxe text-gold block text-[0.6rem] font-semibold uppercase">
+                <span className="tracking-luxe text-gold block text-[0.65rem] font-semibold uppercase">
                   {vehicle.brand}
                 </span>
                 <span className="text-ivory block truncate font-serif text-xl font-light">

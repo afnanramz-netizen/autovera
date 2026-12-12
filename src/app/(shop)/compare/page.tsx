@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Compare",
   description:
     "Compare up to three vehicles side by side: price, performance and specification.",
+  robots: { index: false },
 };
 
 export default async function ComparePage() {

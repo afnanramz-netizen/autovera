@@ -8,7 +8,7 @@ import { AVATAR_ACCEPT, AVATAR_MAX_BYTES } from "@/lib/validation/account";
 import { cn } from "@/lib/utils";
 
 const link =
-  "tracking-luxe text-gold hover:text-gold-soft text-[0.62rem] font-semibold uppercase transition-colors duration-300 disabled:opacity-50";
+  "tracking-luxe text-gold hover:text-gold-soft text-[0.65rem] font-semibold uppercase transition-colors duration-300 disabled:opacity-50";
 
 /*
   The visitor's profile picture.

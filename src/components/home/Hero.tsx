@@ -138,13 +138,13 @@ export function Hero() {
         >
           <span className="text-ivory font-serif text-lg">01</span>
           <span aria-hidden className="bg-ivory/30 h-24 w-px" />
-          <span className="tracking-luxe text-[0.6rem] uppercase [writing-mode:vertical-rl]">
+          <span className="tracking-luxe text-[0.65rem] uppercase [writing-mode:vertical-rl]">
             Scroll
           </span>
         </div>
         <p
           data-hero-fade
-          className="tracking-luxe text-muted absolute top-1/2 right-10 hidden -translate-y-1/2 text-[0.6rem] uppercase [writing-mode:vertical-rl] xl:block"
+          className="tracking-luxe text-muted absolute top-1/2 right-10 hidden -translate-y-1/2 text-[0.65rem] uppercase [writing-mode:vertical-rl] xl:block"
         >
           Established 2026 · Demonstration collection
         </p>
@@ -214,7 +214,7 @@ export function Hero() {
               key={fact.label}
               className="border-ivory/10 flex flex-col-reverse items-center gap-1 border-l px-3 py-4 text-center first:border-l-0 md:py-5"
             >
-              <dt className="text-muted text-[0.6rem] tracking-[0.18em] uppercase md:text-[0.65rem]">
+              <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase md:text-[0.65rem]">
                 {fact.label}
               </dt>
               <dd className="text-gold font-serif text-xl md:text-2xl">

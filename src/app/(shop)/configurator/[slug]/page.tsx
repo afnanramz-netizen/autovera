@@ -57,6 +57,7 @@ export async function generateMetadata({
   return {
     title: `Configure the ${model.name} in 3D`,
     description: `Change the ${options} of a 3D model of the ${model.name} and see it at once. 3D model by ${model.credit.author}, ${model.credit.license}.`,
+    alternates: { canonical: `/configurator/${vehicle.slug}` },
   };
 }
 

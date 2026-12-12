@@ -64,7 +64,7 @@ export function ProfileView({ data }: { data: ProfileData }) {
       <Panel title="Your account">
         <dl className="space-y-6">
           <div>
-            <dt className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+            <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
               Email address
             </dt>
             <dd className="mt-2 flex flex-wrap items-center gap-3">
@@ -78,7 +78,7 @@ export function ProfileView({ data }: { data: ProfileData }) {
             </dd>
           </div>
           <div>
-            <dt className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+            <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
               Account created
             </dt>
             <dd className="text-ivory mt-2 text-sm">
@@ -87,7 +87,7 @@ export function ProfileView({ data }: { data: ProfileData }) {
           </div>
           {data.isAdmin && (
             <div>
-              <dt className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+              <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
                 Role
               </dt>
               <dd className="text-ivory mt-2 text-sm">Administrator</dd>

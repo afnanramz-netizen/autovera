@@ -84,7 +84,7 @@ export function Card({
       {(title || aside) && (
         <div className="border-ivory/[0.07] flex items-center justify-between gap-4 border-b px-5 py-4 md:px-6">
           {title && (
-            <h2 className="tracking-luxe text-gold text-[0.62rem] font-semibold uppercase">
+            <h2 className="tracking-luxe text-gold text-[0.65rem] font-semibold uppercase">
               {title}
             </h2>
           )}
@@ -125,7 +125,7 @@ export function StatCard({
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="tracking-luxe text-muted text-[0.58rem] font-semibold uppercase">
+        <p className="tracking-luxe text-muted text-[0.65rem] font-semibold uppercase">
           {label}
         </p>
         {icon && (
@@ -176,7 +176,7 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 border px-2.5 py-1 text-[0.58rem] font-semibold tracking-[0.16em] whitespace-nowrap uppercase",
+        "inline-flex items-center gap-2 border px-2.5 py-1 text-[0.65rem] font-semibold tracking-[0.16em] whitespace-nowrap uppercase",
         TONES[tone].box,
       )}
     >
@@ -276,7 +276,7 @@ export function Unavailable({
 }) {
   return (
     <div className="border-ivory/15 border border-dashed p-5">
-      <p className="tracking-luxe text-muted text-[0.58rem] font-semibold uppercase">
+      <p className="tracking-luxe text-muted text-[0.65rem] font-semibold uppercase">
         Not measured
       </p>
       <p className="text-silver mt-3 font-serif text-2xl font-light">{title}</p>
@@ -321,9 +321,9 @@ export function Pager({
     return query ? `${basePath}?${query}` : basePath;
   };
   const link =
-    "border-ivory/15 text-silver hover:border-gold hover:text-gold flex h-10 items-center gap-2 border px-4 text-[0.6rem] font-semibold tracking-[0.16em] uppercase transition-colors duration-300";
+    "border-ivory/15 text-silver hover:border-gold hover:text-gold flex h-10 items-center gap-2 border px-4 text-[0.65rem] font-semibold tracking-[0.16em] uppercase transition-colors duration-300";
   const off =
-    "border-ivory/10 text-muted/40 flex h-10 items-center gap-2 border px-4 text-[0.6rem] font-semibold tracking-[0.16em] uppercase";
+    "border-ivory/10 text-muted/40 flex h-10 items-center gap-2 border px-4 text-[0.65rem] font-semibold tracking-[0.16em] uppercase";
 
   return (
     <nav
@@ -393,7 +393,7 @@ export function Fact({
 }) {
   return (
     <div className={className}>
-      <dt className="tracking-luxe text-muted text-[0.58rem] font-semibold uppercase">
+      <dt className="tracking-luxe text-muted text-[0.65rem] font-semibold uppercase">
         {label}
       </dt>
       <dd className="text-ivory mt-1.5 text-sm leading-relaxed break-words">
@@ -413,7 +413,7 @@ export function BackLink({
   return (
     <Link
       href={href}
-      className="tracking-luxe text-silver hover:text-gold mb-6 inline-flex items-center gap-2 text-[0.6rem] font-semibold uppercase transition-colors"
+      className="tracking-luxe text-silver hover:text-gold mb-6 inline-flex min-h-6 items-center gap-2 text-[0.65rem] font-semibold uppercase transition-colors"
     >
       <ArrowLeft className="size-3.5" strokeWidth={1.5} />
       {children}

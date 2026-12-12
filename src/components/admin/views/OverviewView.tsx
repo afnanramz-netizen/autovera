@@ -212,7 +212,7 @@ export function OverviewView({
           aside={
             <Link
               href={`${base}/vehicles`}
-              className="text-gold hover:text-gold-soft"
+              className="text-gold hover:text-gold-soft inline-flex min-h-6 items-center"
             >
               All vehicles
             </Link>
@@ -249,7 +249,7 @@ export function OverviewView({
           aside={
             <Link
               href={`${base}/analytics`}
-              className="text-gold hover:text-gold-soft"
+              className="text-gold hover:text-gold-soft inline-flex min-h-6 items-center"
             >
               Analytics
             </Link>
@@ -288,7 +288,7 @@ export function OverviewView({
           aside={
             <Link
               href={`${base}/enquiries`}
-              className="text-gold hover:text-gold-soft"
+              className="text-gold hover:text-gold-soft inline-flex min-h-6 items-center"
             >
               All enquiries
             </Link>
@@ -305,7 +305,7 @@ export function OverviewView({
           aside={
             <Link
               href={`${base}/bookings`}
-              className="text-gold hover:text-gold-soft"
+              className="text-gold hover:text-gold-soft inline-flex min-h-6 items-center"
             >
               All requests
             </Link>
@@ -325,7 +325,7 @@ export function OverviewView({
           aside={
             <Link
               href={`${base}/activity`}
-              className="text-gold hover:text-gold-soft"
+              className="text-gold hover:text-gold-soft inline-flex min-h-6 items-center"
             >
               Full log
             </Link>
@@ -349,7 +349,7 @@ export function OverviewView({
             </Unavailable>
             <Link
               href={`${base}/analytics`}
-              className="tracking-luxe text-gold hover:text-gold-soft flex items-center gap-2 text-[0.62rem] font-semibold uppercase"
+              className="tracking-luxe text-gold hover:text-gold-soft flex min-h-6 items-center gap-2 text-[0.65rem] font-semibold uppercase"
             >
               <ChartColumn className="size-3.5" strokeWidth={1.5} />
               Open full analytics

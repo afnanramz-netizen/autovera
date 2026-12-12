@@ -78,7 +78,7 @@ export function ListingPreview({
     <article className="border-ivory/10 bg-charcoal border">
       {image}
       <div className="p-5 md:p-6">
-        <p className="tracking-luxe text-gold text-[0.56rem] font-semibold uppercase">
+        <p className="tracking-luxe text-gold text-[0.65rem] font-semibold uppercase">
           {brand || "Brand"} ·{" "}
           {CATEGORY_LABEL[values.category] ?? values.category}
         </p>
@@ -92,7 +92,7 @@ export function ListingPreview({
         )}
         <p className="text-ivory mt-4 font-serif text-2xl tabular-nums">
           {price !== null ? formatPrice(price) : "Price"}
-          <span className="text-muted ml-2 font-sans text-[0.6rem] tracking-[0.16em] uppercase">
+          <span className="text-muted ml-2 font-sans text-[0.65rem] tracking-[0.16em] uppercase">
             Demo price
           </span>
         </p>
@@ -101,7 +101,7 @@ export function ListingPreview({
             <dl className="border-ivory/10 mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-6 sm:grid-cols-4">
               {facts.map(([label, value]) => (
                 <div key={label}>
-                  <dt className="tracking-luxe text-muted text-[0.54rem] font-semibold uppercase">
+                  <dt className="tracking-luxe text-muted text-[0.65rem] font-semibold uppercase">
                     {label}
                   </dt>
                   <dd className="text-ivory mt-1 text-sm">{value}</dd>
@@ -109,7 +109,7 @@ export function ListingPreview({
               ))}
             </dl>
             {values.description.trim() && (
-              <p className="text-silver mt-6 text-sm leading-relaxed whitespace-pre-line">
+              <p className="text-silver mt-6 text-sm leading-relaxed break-words whitespace-pre-line">
                 {values.description.trim()}
               </p>
             )}

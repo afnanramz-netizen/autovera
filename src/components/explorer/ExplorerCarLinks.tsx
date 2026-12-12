@@ -72,7 +72,7 @@ export function ExplorerCarLinks({
                   {/* A small card has no room for the full caption on one
                       line, so it shows a short one. The line under the name
                       already says which listing the car belongs to. */}
-                  <span className="tracking-luxe bg-obsidian/60 text-ivory/90 absolute bottom-4 left-4 px-3 py-2 text-[0.6rem] font-medium whitespace-nowrap uppercase backdrop-blur-md">
+                  <span className="tracking-luxe bg-obsidian/60 text-ivory/90 absolute bottom-4 left-4 px-3 py-2 text-[0.65rem] font-medium whitespace-nowrap uppercase backdrop-blur-md">
                     <span className="@[30rem]:hidden">Listing photograph</span>
                     <span className="hidden @[30rem]:inline">
                       {model.matchesListing

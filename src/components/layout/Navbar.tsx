@@ -108,7 +108,7 @@ export function Navbar() {
             {wishlistReady && wishlistCount > 0 && (
               <span
                 aria-hidden
-                className="bg-gold text-obsidian absolute top-0.5 right-0 flex h-4 min-w-4 items-center justify-center px-1 text-[0.6rem] leading-none font-bold"
+                className="bg-gold text-obsidian absolute top-0.5 right-0 flex h-4 min-w-4 items-center justify-center px-1 text-[0.65rem] leading-none font-bold"
               >
                 {wishlistCount}
               </span>

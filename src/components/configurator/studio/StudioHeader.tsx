@@ -130,7 +130,7 @@ export function StudioHeader({
                   aria-current={open ? "step" : undefined}
                   onClick={(event) => onStep(item.id, originOf(event))}
                   className={cn(
-                    "relative h-10 w-full px-4 text-[0.6rem] font-semibold tracking-[0.2em] whitespace-nowrap transition-colors lg:px-3 xl:px-6",
+                    "relative h-10 w-full px-4 text-[0.65rem] font-semibold tracking-[0.2em] whitespace-nowrap transition-colors lg:px-3 xl:px-6",
                     open
                       ? light
                         ? "text-paper"
@@ -175,7 +175,7 @@ export function StudioHeader({
         >
           <span
             className={cn(
-              "block text-[0.5rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-700",
+              "block text-[0.65rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-700",
               light ? "text-ink-soft" : "text-studio-dim",
             )}
           >
@@ -194,7 +194,7 @@ export function StudioHeader({
           <button
             type="button"
             onClick={onSave}
-            className="bg-gold text-ink hover:bg-gold-soft flex h-10 items-center gap-2.5 px-5 text-[0.6rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300"
+            className="bg-gold text-ink hover:bg-gold-soft flex h-10 items-center gap-2.5 px-5 text-[0.65rem] font-semibold tracking-[0.2em] uppercase transition-colors duration-300"
           >
             {saved ? "Saved" : "Save"}
             {saved ? (
@@ -208,7 +208,7 @@ export function StudioHeader({
             type="button"
             id="studio-next"
             onClick={(event) => onNext(originOf(event))}
-            className="border-gold/70 text-gold hover:bg-gold hover:text-studio flex h-10 items-center gap-2.5 border px-5 text-[0.6rem] font-semibold tracking-[0.2em] whitespace-nowrap uppercase transition-colors duration-300"
+            className="border-gold/70 text-gold hover:bg-gold hover:text-studio flex h-10 items-center gap-2.5 border px-5 text-[0.65rem] font-semibold tracking-[0.2em] whitespace-nowrap uppercase transition-colors duration-300"
           >
             Next step
             <ArrowRight className="size-3.5" strokeWidth={1.5} />

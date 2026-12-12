@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Virtual Showroom",
   description:
     "Walk through AUTOVÉRA's 3D showroom, go up to each car on its platform, then inspect it or change its colours.",
+  alternates: { canonical: "/showroom" },
 };
 
 /*

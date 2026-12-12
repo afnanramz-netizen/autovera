@@ -30,7 +30,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 });
 
 const actionShape =
-  "flex h-9 items-center gap-2 text-[0.62rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300";
+  "flex h-9 items-center gap-2 text-[0.65rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300";
 const action = `text-gold hover:text-gold-soft ${actionShape}`;
 
 /*
@@ -106,7 +106,7 @@ export function SavedConfigurationRow({
             <button
               type="button"
               className={cn(
-                "flex h-9 items-center text-[0.62rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300",
+                "flex h-9 items-center text-[0.65rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300",
                 colours.quiet,
               )}
               onClick={() => setConfirming(false)}

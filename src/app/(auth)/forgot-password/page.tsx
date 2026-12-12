@@ -13,6 +13,7 @@ import { supabaseConfigured } from "@/lib/supabase/config";
 export const metadata: Metadata = {
   title: "Reset Password",
   description: "Ask for a link to choose a new AUTOVÉRA password.",
+  robots: { index: false },
 };
 
 export default function ForgotPasswordPage() {

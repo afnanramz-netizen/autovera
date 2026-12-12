@@ -50,3 +50,18 @@ npm run check:forms  # test every form's rules with good and bad input
 npm run db:build     # rebuild supabase/seed.sql and setup.sql from the vehicle data
 npm run db:probe     # test the real Supabase project from outside, as a signed-out visitor
 ```
+
+## Quality checks and launching
+
+Before a release, and after one, the checks below test the code and the running
+site. [docs/launch/README.md](docs/launch/README.md) lists the settings the site
+needs, the exact Vercel steps and the launch checklist;
+[docs/qa/phase-12-audit.md](docs/qa/phase-12-audit.md) is the quality audit.
+
+```bash
+npm run typecheck    # TypeScript, no output files
+npm run lint         # ESLint
+npm run format:check # Prettier
+npm run build        # production build
+npm run check:site   # read a running copy of the site from outside (default http://localhost:3200)
+```

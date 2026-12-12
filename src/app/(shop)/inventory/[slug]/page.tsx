@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Eyebrow } from "@/components/ui/SectionHeading";
 import { AvailabilityBadge } from "@/components/vehicles/AvailabilityBadge";
 import { RelatedVehicles } from "@/components/vehicles/detail/RelatedVehicles";
@@ -15,6 +16,8 @@ import { VehicleSummary } from "@/components/vehicles/detail/VehicleSummary";
 import { getCategory } from "@/lib/data/demo";
 import { findVehicle, getVehicles } from "@/lib/catalogue";
 import { vehicleName } from "@/lib/data/vehicles";
+import { siteConfig } from "@/lib/constants";
+import { absoluteUrl } from "@/lib/site";
 
 // Tells Next.js which vehicle pages exist so it can build them ahead of time.
 // A listing added in the admin pages after the last build is drawn the first
@@ -29,9 +32,26 @@ export async function generateMetadata({
   const vehicle = await findVehicle((await params).slug);
   if (!vehicle) return { title: "Vehicle not found" };
 
+  const title = `${vehicle.year} ${vehicleName(vehicle)}`;
+  const cover = vehicle.images[0];
   return {
-    title: `${vehicle.year} ${vehicleName(vehicle)}`,
+    title,
     description: vehicle.description,
+    alternates: { canonical: `/inventory/${vehicle.slug}` },
+    openGraph: {
+      type: "website",
+      siteName: siteConfig.name,
+      title: `${title} — ${siteConfig.name}`,
+      description: vehicle.description,
+      url: `/inventory/${vehicle.slug}`,
+      ...(cover ? { images: [{ url: cover.src, alt: cover.alt }] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} — ${siteConfig.name}`,
+      description: vehicle.description,
+      ...(cover ? { images: [cover.src] } : {}),
+    },
   };
 }
 
@@ -64,6 +84,44 @@ async function VehicleDetail({
 
   return (
     <article>
+      {/* What the page says about the car, in a form search engines read.
+          There is deliberately no price or "offer": the prices here are
+          demonstration figures and the page says so. */}
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Car",
+              name: `${vehicle.year} ${name}`,
+              description: vehicle.description,
+              url: absoluteUrl(`/inventory/${vehicle.slug}`),
+              image: vehicle.images.map((image) => image.src),
+              brand: { "@type": "Brand", name: vehicle.brand },
+              model: vehicle.model,
+              vehicleModelDate: String(vehicle.year),
+              bodyType: vehicle.bodyType,
+              fuelType: vehicle.fuelType,
+              ...(vehicle.exteriorColor
+                ? { color: vehicle.exteriorColor }
+                : {}),
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                ["Home", "/"],
+                ["Explore Cars", "/inventory"],
+                [`${vehicle.year} ${name}`, `/inventory/${vehicle.slug}`],
+              ].map(([label, path], index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                name: label,
+                item: absoluteUrl(path),
+              })),
+            },
+          ],
+        }}
+      />
       <Container className="pt-28 md:pt-36">
         <Breadcrumbs
           items={[
@@ -99,7 +157,7 @@ async function VehicleDetail({
             <li>
               <AvailabilityBadge status={vehicle.availability} />
             </li>
-            <li className="border-ivory/20 text-muted border px-2.5 py-1 text-[0.6rem] tracking-[0.18em] uppercase">
+            <li className="border-ivory/20 text-muted border px-2.5 py-1 text-[0.65rem] tracking-[0.18em] uppercase">
               Demonstration listing
             </li>
           </ul>

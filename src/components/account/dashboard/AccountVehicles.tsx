@@ -68,11 +68,11 @@ type Entry = {
 const PAGE = 8;
 
 const link =
-  "text-silver hover:text-gold flex h-9 items-center text-[0.62rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300";
+  "text-silver hover:text-gold flex h-9 items-center text-[0.65rem] font-semibold tracking-[0.18em] uppercase transition-colors duration-300";
 
 function Tag({ children }: { children: string }) {
   return (
-    <li className="border-ivory/15 text-silver border px-2 py-1 text-[0.58rem] font-semibold tracking-[0.16em] uppercase">
+    <li className="border-ivory/15 text-silver border px-2 py-1 text-[0.65rem] font-semibold tracking-[0.16em] uppercase">
       {children}
     </li>
   );
@@ -184,7 +184,7 @@ export function AccountVehicles({
               <div className="min-w-0 flex-1 p-5 md:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="tracking-luxe text-gold text-[0.62rem] font-semibold uppercase">
+                    <p className="tracking-luxe text-gold text-[0.65rem] font-semibold uppercase">
                       {vehicle.brand} · {vehicle.year}
                     </p>
                     <h2 className="text-ivory mt-1.5 font-serif text-2xl leading-tight font-light">
@@ -231,7 +231,7 @@ export function AccountVehicles({
 
                 <dl className="border-ivory/10 mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 xl:grid-cols-4">
                   <div>
-                    <dt className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+                    <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
                       Engine
                     </dt>
                     <dd className="text-ivory mt-1 text-sm">
@@ -239,7 +239,7 @@ export function AccountVehicles({
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+                    <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
                       Power
                     </dt>
                     <dd className="text-ivory mt-1 text-sm">
@@ -247,7 +247,7 @@ export function AccountVehicles({
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+                    <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
                       0–100 km/h
                     </dt>
                     <dd className="text-ivory mt-1 text-sm">
@@ -255,7 +255,7 @@ export function AccountVehicles({
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+                    <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
                       Demo price
                     </dt>
                     <dd className="text-ivory mt-1 text-sm">

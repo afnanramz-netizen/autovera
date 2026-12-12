@@ -11,6 +11,7 @@ import { supabaseConfigured } from "@/lib/supabase/config";
 export const metadata: Metadata = {
   title: "Create Account",
   description: "Create an AUTOVÉRA account.",
+  robots: { index: false },
 };
 
 export default function SignupPage() {

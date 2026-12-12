@@ -49,7 +49,7 @@ const WHAT_IT_MEANS: Record<BookingStatus, string> = {
 function Fact({ label, children }: { label: string; children: string }) {
   return (
     <div>
-      <dt className="text-muted text-[0.6rem] tracking-[0.18em] uppercase">
+      <dt className="text-muted text-[0.65rem] tracking-[0.18em] uppercase">
         {label}
       </dt>
       <dd className="text-ivory mt-1.5 text-sm break-words">{children}</dd>
