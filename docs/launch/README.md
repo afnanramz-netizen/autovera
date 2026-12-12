@@ -189,14 +189,19 @@ Tick these before telling people about the site.
 
 **Content and legal (yours to decide)**
 
-- [ ] **Write the Privacy Policy and the Terms and Conditions.** Both pages are
-      honest "coming soon" placeholders today, and the site collects names,
-      emails and phone numbers (accounts, enquiries, test-drive requests). I can
-      draft them from what the site really does, but they are legal documents:
-      have them checked before relying on them.
-- [ ] **Write the About page** (also a placeholder).
-- [ ] Add About, Privacy and Terms to the list in `src/app/sitemap.ts` once they
-      are written.
+- [ ] **Read the Privacy Policy, the Terms and the About page, and have a
+      lawyer check the first two.** They are written (see
+      `src/app/(marketing)/privacy`, `terms` and `about`), in plain language, from
+      what the site really does. They are still the author's own wording: they
+      say so at the top until `legalReviewed` in `src/lib/legal.ts` is set to
+      `true`. The site collects names, emails and phone numbers, so they matter.
+- [ ] **Decide the open points** the pages leave out on purpose: a real contact
+      email for questions about personal data (today the pages point to the
+      Contact page, which promises no reply), which country's law governs the
+      Terms, and what others may do with the site's own code and design.
+- [ ] **Keep the Privacy Policy true.** Change it in the same piece of work as
+      any change to what the site keeps (an analytics tool, a new form field, a
+      new service), and move `legalUpdated` in `src/lib/legal.ts`.
 - [ ] Keep the "demonstration" labels while listings, prices and specifications
       are demonstration data. Every price on the site is illustrative.
 - [ ] Keep every 3D model's credit visible wherever the model is shown (several
@@ -229,7 +234,7 @@ Tick these before telling people about the site.
 
 Listed so nothing is assumed to be finished.
 
-- **Privacy Policy, Terms and About pages are placeholders.** See section 5.
+- **Privacy Policy and Terms have not been checked by a lawyer.** See section 5.
 - **No Content-Security-Policy header.** The other security headers are in
   `next.config.ts`. A strict policy needs careful testing against the 3D
   viewers (they use workers and WebAssembly), the Supabase connection and
