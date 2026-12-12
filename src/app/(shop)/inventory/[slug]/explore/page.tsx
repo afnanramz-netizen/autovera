@@ -93,6 +93,9 @@ async function Content({
           title: model.credit.title,
           author: model.credit.author,
           license: model.credit.license,
+          sourceUrl: model.credit.sourceUrl,
+          changes: model.credit.changes,
+          shareAlike: model.credit.shareAlike,
         }}
         listing={{
           name: vehicleName(vehicle),

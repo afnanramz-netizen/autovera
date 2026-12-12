@@ -3,6 +3,7 @@ import { Brands } from "@/components/home/Brands";
 import { Categories } from "@/components/home/Categories";
 import { ConfiguratorInvite } from "@/components/home/ConfiguratorInvite";
 import { FeaturedCollection } from "@/components/home/FeaturedCollection";
+import { FinderInvite } from "@/components/home/FinderInvite";
 import { Hero } from "@/components/home/Hero";
 import { Newsletter } from "@/components/home/Newsletter";
 import { PrivateViewing } from "@/components/home/PrivateViewing";
@@ -44,6 +45,7 @@ export default function HomePage() {
       <FeaturedCollection />
       <ConfiguratorInvite />
       <Categories />
+      <FinderInvite />
       <ShowroomPreview />
       <Brands />
       <WhyAutovera />

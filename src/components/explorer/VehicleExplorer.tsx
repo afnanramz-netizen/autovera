@@ -25,6 +25,7 @@ import type { KeyboardEvent, ReactNode, Ref } from "react";
 import { useReducedMotion } from "motion/react";
 import {
   ArrowDown,
+  Camera,
   Maximize2,
   Minimize2,
   Minus,
@@ -34,6 +35,9 @@ import {
 } from "lucide-react";
 import { LazyExplorerStage } from "@/components/three/LazyExplorerStage";
 import { ModelErrorBoundary } from "@/components/three/ModelErrorBoundary";
+import { PhotoStatus } from "@/components/three/PhotoStatus";
+import { usePhoto } from "@/hooks/usePhoto";
+import type { PhotoCredit } from "@/lib/photo/compose";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
 import { useScrollLock } from "@/hooks/useScrollLock";
@@ -65,7 +69,8 @@ export type VehicleExplorerProps = {
   identity: { shown: string; listed: string } | null;
   /** Name of the wheel close-up. It mentions brakes only if the model has them. */
   wheelLabel: string;
-  credit: { title: string; author: string; license: string };
+  /** Printed on every photo taken here, as the model's licence asks. */
+  credit: PhotoCredit;
   listing: { name: string; href: string };
   /** What this page is, as the last step of the breadcrumb trail. */
   pageLabel?: string;
@@ -134,6 +139,7 @@ export function VehicleExplorer({
   const switcher = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const api = useRef<ExplorerApi | null>(null);
+  const photo = usePhoto(api, reducedMotion);
 
   /** Counts "Try again" presses. A new number loads the 3D view afresh. */
   const [attempt, setAttempt] = useState(0);
@@ -574,6 +580,11 @@ export function VehicleExplorer({
           )}
         >
           <>
+            <PhotoStatus
+              flash={photo.flash}
+              note={photo.note}
+              className="top-16 md:top-28"
+            />
             {/* Top row: outside or inside, and the tools. */}
             <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-3 md:inset-x-10 md:top-28 md:justify-end">
               {outsideInside("top") || <span />}
@@ -604,6 +615,18 @@ export function VehicleExplorer({
                 </Tool>
                 <Tool label="Reset view" onClick={reset}>
                   <RotateCcw />
+                </Tool>
+                <Tool
+                  label="Take a photo"
+                  onClick={() =>
+                    void photo.take({
+                      name,
+                      subtitle: pageLabel,
+                      credit,
+                    })
+                  }
+                >
+                  <Camera />
                 </Tool>
                 <Tool
                   label={fullscreen ? "Exit full screen" : "Full screen"}

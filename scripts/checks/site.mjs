@@ -58,6 +58,7 @@ const publicPages = [
   "/inventory/porsche-911-gt3-rs/explore",
   "/configurator",
   "/configurator/porsche-911-gt3-rs",
+  "/finder",
   "/showroom",
   "/test-drive",
   "/contact",
@@ -98,6 +99,7 @@ for (const path of [
   "/",
   "/inventory",
   "/inventory/porsche-911-gt3-rs",
+  "/finder",
   "/contact",
 ]) {
   const { text } = await get(path);
@@ -209,6 +211,7 @@ section("robots.txt and sitemap.xml");
     "sitemap lists About, Privacy and Terms",
     ["/about", "/privacy", "/terms"].every((u) => urls.includes(u)),
   );
+  check("sitemap lists the Car Finder", urls.includes("/finder"));
 }
 
 section("About, Privacy and Terms are written, not placeholders");
@@ -223,6 +226,90 @@ for (const path of ["/about", "/privacy", "/terms"]) {
     `${path} has real content (not the "coming soon" page)`,
     status === 200 && !text.includes("In the atelier") && words > 400,
     `${words} words`,
+  );
+}
+
+/* ---------- share links ---------- */
+section("Share links and their picture");
+{
+  const slug = "porsche-911-gt3-rs";
+  const query = "paint=midnight-blue&finish=matte";
+  const plain = await get(`/configurator/${slug}`);
+  const shared = await get(`/configurator/${slug}?${query}`);
+  const canonical = (html) =>
+    tag(html, /<link rel="canonical" href="([^"]*)"/) ?? "";
+
+  check(
+    "a configurator link with choices is still a public page",
+    shared.status === 200,
+    `${shared.status}`,
+  );
+  const picture = meta(shared.text, "og:image") ?? "";
+  check(
+    "its sharing picture is drawn for those choices",
+    picture.includes(`/configurator/${slug}/card?`) &&
+      picture.includes("paint=midnight-blue"),
+    picture,
+  );
+  check(
+    "its sharing picture is the same for the chat apps that read twitter tags",
+    meta(shared.text, "twitter:image") === picture &&
+      meta(shared.text, "twitter:card") === "summary_large_image",
+  );
+  check(
+    "its title names the colour",
+    /Midnight Blue/.test(meta(shared.text, "og:title") ?? ""),
+    meta(shared.text, "og:title"),
+  );
+  check(
+    "its description says the colours are demonstrations",
+    /demonstration colours/i.test(meta(shared.text, "og:description") ?? ""),
+  );
+  check(
+    "its canonical address is the car's page, not the link with choices",
+    canonical(shared.text).endsWith(`/configurator/${slug}`),
+    canonical(shared.text),
+  );
+  check(
+    "the car's page without choices keeps the site's own sharing picture",
+    !(meta(plain.text, "og:image") ?? "").includes("/card"),
+    meta(plain.text, "og:image"),
+  );
+
+  const card = await fetch(
+    `${base}/configurator/${slug}/card?${query}&wheels=gunmetal`,
+  );
+  const bytes = (await card.arrayBuffer()).byteLength;
+  check(
+    "the picture is a PNG",
+    card.status === 200 && card.headers.get("content-type") === "image/png",
+    `${card.status} ${card.headers.get("content-type")}`,
+  );
+  check(
+    "the picture is not empty and not huge",
+    bytes > 5_000 && bytes < 500_000,
+    `${bytes} bytes`,
+  );
+  check(
+    "the picture may be kept by chat apps and caches",
+    /max-age=\d+/.test(card.headers.get("cache-control") ?? ""),
+    card.headers.get("cache-control") ?? "none",
+  );
+  const original = await fetch(`${base}/configurator/${slug}/card`);
+  check("the original car has a picture too", original.status === 200);
+  const nonsense = await fetch(
+    `${base}/configurator/${slug}/card?paint=nonsense&wheels=%00%00`,
+  );
+  check(
+    "nonsense choices give a picture, not an error",
+    nonsense.status === 200,
+    `${nonsense.status}`,
+  );
+  const missing = await fetch(`${base}/configurator/not-a-car/card?paint=x`);
+  check(
+    "an unknown car has no picture (404)",
+    missing.status === 404,
+    `${missing.status}`,
   );
 }
 

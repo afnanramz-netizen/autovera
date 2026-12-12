@@ -156,6 +156,12 @@ npm run check:forms
 ```
 
 ```bash
+npm run check:finder
+npm run check:share
+npm run check:compare
+```
+
+```bash
 npm run db:test
 ```
 

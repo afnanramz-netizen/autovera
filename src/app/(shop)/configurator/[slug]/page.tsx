@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { VehicleConfigurator } from "@/components/configurator/VehicleConfigurator";
 import { ExplorerDetails } from "@/components/explorer/ExplorerDetails";
 import { ExplorerUnavailable } from "@/components/explorer/ExplorerUnavailable";
 import { buildCatalogue, categorySummary } from "@/lib/configurator/options";
 import { formatNumber } from "@/lib/format";
+import {
+  cardPath,
+  shareCardFor,
+  shareDescription,
+  shareTitle,
+} from "@/lib/share/configuration";
+import { siteConfig } from "@/lib/constants";
 import { findVehicle, getVehicles } from "@/lib/catalogue";
 import {
   getConfiguratorModel,
@@ -41,8 +49,10 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<"/configurator/[slug]">): Promise<Metadata> {
-  const vehicle = await findVehicle((await params).slug);
+  const { slug } = await params;
+  const vehicle = await findVehicle(slug);
   if (!vehicle) return { title: "Configurator" };
 
   const model = getConfiguratorModel(vehicle);
@@ -54,10 +64,54 @@ export async function generateMetadata({
   }
   // The title names what the model really shows, not the listing.
   const options = categorySummary(buildCatalogue(model)).toLowerCase();
-  return {
+  const base: Metadata = {
     title: `Configure the ${model.name} in 3D`,
     description: `Change the ${options} of a 3D model of the ${model.name} and see it at once. 3D model by ${model.credit.author}, ${model.credit.license}.`,
     alternates: { canonical: `/configurator/${vehicle.slug}` },
+  };
+
+  /*
+    A shared link carries the visitor's choices ("?paint=midnight-blue"), and
+    it should show a picture of them when it is posted in a chat. That needs
+    the choices, which only the request knows, so this part of the metadata
+    is made when the page is asked for (see DynamicMarker below). Without
+    choices in the address nothing here changes: the page keeps the site's
+    ordinary sharing picture, and its canonical address stays the car's page.
+  */
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(await searchParams)) {
+    if (typeof value === "string") query.set(key, value);
+  }
+  const card = shareCardFor(vehicle.slug, query.toString());
+  if (!card || !card.found) return base;
+
+  const title = shareTitle(card);
+  const description = shareDescription(card);
+  const image = {
+    url: cardPath(vehicle.slug, card.query),
+    width: 1200,
+    height: 630,
+    alt: `${card.modelName}: ${card.summary}`,
+  };
+  return {
+    ...base,
+    title,
+    description,
+    // A page that sets "openGraph" replaces the site's whole block.
+    openGraph: {
+      type: "website",
+      siteName: siteConfig.name,
+      locale: "en_US",
+      title: `${title} — ${siteConfig.name}`,
+      description,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} — ${siteConfig.name}`,
+      description,
+      images: [image.url],
+    },
   };
 }
 
@@ -65,8 +119,28 @@ export default function ConfiguratorVehiclePage({
   params,
 }: PageProps<"/configurator/[slug]">) {
   return (
-    <Suspense fallback={<div className="min-h-svh" />}>
-      <Content params={params} />
+    <>
+      <Suspense fallback={<div className="min-h-svh" />}>
+        <Content params={params} />
+      </Suspense>
+      <DynamicMarker />
+    </>
+  );
+}
+
+/*
+  Tells Next.js that this page's metadata is made per request on purpose (it
+  reads the link's choices), so the page itself can still be built ahead of
+  time. It draws nothing.
+*/
+async function Connection() {
+  await connection();
+  return null;
+}
+function DynamicMarker() {
+  return (
+    <Suspense fallback={null}>
+      <Connection />
     </Suspense>
   );
 }
@@ -111,6 +185,9 @@ async function Content({
           title: model.credit.title,
           author: model.credit.author,
           license: model.credit.license,
+          sourceUrl: model.credit.sourceUrl,
+          changes: model.credit.changes,
+          shareAlike: model.credit.shareAlike,
         },
       }}
       // The listing's own figures. They are demonstration data, and the

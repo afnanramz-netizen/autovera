@@ -22,6 +22,7 @@ export const footerNav = [
       { label: "Explore Cars", href: "/inventory" },
       { label: "Virtual Showroom", href: "/showroom" },
       { label: "Configurator", href: "/configurator" },
+      { label: "Car Finder", href: "/finder" },
       { label: "Compare", href: "/compare" },
       { label: "Wishlist", href: "/wishlist" },
     ],

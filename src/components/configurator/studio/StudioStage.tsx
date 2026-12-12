@@ -40,6 +40,7 @@ import {
   useTransform,
 } from "motion/react";
 import {
+  Camera,
   Info,
   Maximize2,
   Minimize2,
@@ -51,8 +52,11 @@ import {
 } from "lucide-react";
 import { LazyExplorerStage } from "@/components/three/LazyExplorerStage";
 import { ModelErrorBoundary } from "@/components/three/ModelErrorBoundary";
+import { PhotoStatus } from "@/components/three/PhotoStatus";
 import { Button } from "@/components/ui/Button";
+import { usePhoto } from "@/hooks/usePhoto";
 import { useWebglSupport } from "@/hooks/useWebglSupport";
+import type { PhotoInfo } from "@/lib/photo/compose";
 import { viewForStep, type StudioStepId } from "@/lib/configurator/steps";
 import {
   createCurtain,
@@ -92,6 +96,8 @@ type StudioStageProps = {
   appearance: ModelAppearance;
   /** Every material the car's options can change. */
   materials: string[];
+  /** What a photo says under the car: its name, the choices and the credit. */
+  photo: PhotoInfo;
   step: StudioStepId;
   /** True on the Summary screen. */
   light: boolean;
@@ -131,6 +137,7 @@ export function StudioStage({
   listingHref,
   appearance,
   materials,
+  photo: photoInfo,
   step,
   light,
   washOrigin,
@@ -153,6 +160,7 @@ export function StudioStage({
 
   const picture = useRef<HTMLDivElement>(null);
   const api = useRef<ExplorerApi | null>(null);
+  const photo = usePhoto(api, reducedMotion);
   /** The view the camera is in, readable from event handlers. */
   const viewNow = useRef<ExplorerView | null>(null);
   const curtain = useRef<ReturnType<typeof createCurtain<ExplorerView>> | null>(
@@ -623,6 +631,9 @@ export function StudioStage({
         </div>
       )}
 
+      {/* Photo mode: the flash, and a note when the picture is saved. */}
+      <PhotoStatus flash={photo.flash} note={photo.note} className="top-24" />
+
       {/* Soft shading so the text stays readable over the car. Dark room only. */}
       <div
         aria-hidden
@@ -746,6 +757,15 @@ export function StudioStage({
               className={toolClass}
             >
               <RotateCcw />
+            </button>
+            <button
+              type="button"
+              aria-label="Take a photo"
+              title="Take a photo"
+              onClick={() => void photo.take(photoInfo)}
+              className={toolClass}
+            >
+              <Camera />
             </button>
             {canFullscreen && (
               <button

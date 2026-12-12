@@ -43,6 +43,7 @@ import {
   appearanceFor,
   chosenChoice,
   cleanSelection,
+  describeSelection,
   sameSelection,
   selectionFromQuery,
   selectionToQuery,
@@ -56,6 +57,7 @@ import {
   vantageFor,
   type StudioStepId,
 } from "@/lib/configurator/steps";
+import type { PhotoCredit, PhotoInfo } from "@/lib/photo/compose";
 import { cn } from "@/lib/utils";
 import { useConfigurator } from "@/stores/configurator";
 import type { ConfigSelection, InteriorView } from "@/types";
@@ -92,7 +94,7 @@ type VehicleConfiguratorProps = {
     differs: boolean;
     /** Name of the wheel close-up. It mentions brakes only if the model has them. */
     wheelLabel: string;
-    credit: { title: string; author: string; license: string };
+    credit: PhotoCredit;
   };
   /** The listing the car belongs to: its name, price and figures. */
   listing: ListingFigures;
@@ -141,6 +143,15 @@ export function VehicleConfigurator({
   const appearance = useMemo(
     () => appearanceFor(catalogue, selection),
     [catalogue, selection],
+  );
+  // What a photo of the car says under it: the choices, and the model's credit.
+  const photo = useMemo<PhotoInfo>(
+    () => ({
+      name: viewer.name,
+      subtitle: `Configurator · ${describeSelection(catalogue, selection)}`,
+      credit: viewer.credit,
+    }),
+    [viewer.name, viewer.credit, catalogue, selection],
   );
   // Options in the opened link that this car does not have.
   const ignoredFromLink = useMemo(
@@ -323,6 +334,7 @@ export function VehicleConfigurator({
         listingHref={listing.href}
         appearance={appearance}
         materials={materials}
+        photo={photo}
         step={step}
         light={light}
         washOrigin={washOrigin}

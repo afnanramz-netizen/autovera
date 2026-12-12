@@ -47,6 +47,9 @@ a fallback). How they fit together, and how to set them up step by step, is in
 ```bash
 npm run db:test      # test the database files and security rules locally
 npm run check:forms  # test every form's rules with good and bad input
+npm run check:finder # test the Car Finder's rules against every possible set of answers
+npm run check:share  # test share links, preview cards and the credit on photos
+npm run check:compare # test the compare radar numbers and the shared 3D camera
 npm run db:build     # rebuild supabase/seed.sql and setup.sql from the vehicle data
 npm run db:probe     # test the real Supabase project from outside, as a signed-out visitor
 ```
