@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -12,8 +14,29 @@ import {
 import { useHydrated } from "@/hooks/useHydrated";
 import { vehicles } from "@/lib/data/vehicles";
 import { useWishlist } from "@/stores/wishlist";
+import { cn } from "@/lib/utils";
+import type { Vehicle } from "@/types";
 
-const gridClass = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
+const pageGrid = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
+// Inside the dashboard the list has a sidebar beside it, so fewer columns.
+const embeddedGrid = "grid gap-6 sm:grid-cols-2 2xl:grid-cols-3";
+
+/** The page's own margins, or none when the dashboard provides them. */
+function Frame({
+  embedded,
+  className,
+  children,
+}: {
+  embedded: boolean;
+  className: string;
+  children: ReactNode;
+}) {
+  return embedded ? (
+    <div className="mt-8">{children}</div>
+  ) : (
+    <Container className={className}>{children}</Container>
+  );
+}
 
 /*
   Shows the vehicles saved with the heart button.
@@ -23,7 +46,20 @@ const gridClass = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
   it has been read. That avoids a "hydration error" (server and browser
   disagreeing about what the page should contain).
 */
-export function WishlistView() {
+export function WishlistView({
+  embedded = false,
+  pageSize,
+  extras,
+}: {
+  /** True inside the dashboard, which has its own margins and heading. */
+  embedded?: boolean;
+  /** Show this many to begin with, and a "Show more" button for the rest. */
+  pageSize?: number;
+  /** Something drawn under each card, e.g. links to the 3D pages. */
+  extras?: (vehicle: Vehicle) => ReactNode;
+} = {}) {
+  const gridClass = embedded ? embeddedGrid : pageGrid;
+  const [shown, setShown] = useState(pageSize ?? Infinity);
   const hydrated = useHydrated(useWishlist);
   const ids = useWishlist((state) => state.ids);
   const clear = useWishlist((state) => state.clear);
@@ -32,16 +68,16 @@ export function WishlistView() {
 
   if (!hydrated) {
     return (
-      <Container className="py-12 md:py-16">
+      <Frame embedded={embedded} className="py-12 md:py-16">
         <div aria-busy="true" aria-label="Loading wishlist">
           <div className="bg-ivory/10 h-8 w-48 animate-pulse" />
           <div className={`${gridClass} mt-10`}>
-            {Array.from({ length: 3 }, (_, index) => (
+            {Array.from({ length: embedded ? 2 : 3 }, (_, index) => (
               <VehicleCardSkeleton key={index} />
             ))}
           </div>
         </div>
-      </Container>
+      </Frame>
     );
   }
 
@@ -51,8 +87,13 @@ export function WishlistView() {
 
   if (saved.length === 0) {
     return (
-      <Container className="py-20 md:py-28">
-        <div className="border-ivory/10 relative flex flex-col items-center overflow-hidden border px-6 py-20 text-center md:py-28">
+      <Frame embedded={embedded} className="py-20 md:py-28">
+        <div
+          className={cn(
+            "border-ivory/10 relative flex flex-col items-center overflow-hidden border px-6 text-center",
+            embedded ? "py-16 md:py-20" : "py-20 md:py-28",
+          )}
+        >
           <div
             aria-hidden
             className="absolute inset-0 bg-[radial-gradient(ellipse_45%_55%_at_50%_0%,rgba(198,166,107,0.12),transparent_70%)]"
@@ -71,12 +112,12 @@ export function WishlistView() {
             Explore Cars
           </Button>
         </div>
-      </Container>
+      </Frame>
     );
   }
 
   return (
-    <Container className="py-12 md:py-16">
+    <Frame embedded={embedded} className="py-12 md:py-16">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p aria-live="polite" className="text-muted text-sm">
           <span className="text-ivory font-serif text-2xl">{saved.length}</span>{" "}
@@ -93,7 +134,7 @@ export function WishlistView() {
 
       <div className={`${gridClass} mt-10`}>
         <AnimatePresence mode="popLayout" initial={false}>
-          {saved.map((vehicle) => (
+          {saved.slice(0, shown).map((vehicle) => (
             <motion.div
               key={vehicle.id}
               layout
@@ -101,21 +142,49 @@ export function WishlistView() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="flex"
+              className="flex flex-col"
             >
               <VehicleCard
                 vehicle={vehicle}
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                className="w-full"
+                className="w-full flex-1"
               />
+              {extras?.(vehicle)}
             </motion.div>
           ))}
         </AnimatePresence>
       </div>
 
+      {saved.length > shown && (
+        <div className="mt-10 flex justify-center">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setShown((count) => count + (pageSize ?? 12))}
+          >
+            Show More ({saved.length - shown} left)
+          </Button>
+        </div>
+      )}
+
       <p className="text-muted/80 mt-12 text-xs leading-relaxed">
         {inAccount ? (
-          "Your wishlist is kept with your AUTOVÉRA account, so it is here wherever you sign in."
+          <>
+            Your wishlist is kept with your AUTOVÉRA account, so it is here
+            wherever you sign in.
+            {!embedded && (
+              <>
+                {" "}
+                <Link
+                  href="/account/wishlist"
+                  className="text-silver hover:text-gold underline underline-offset-2 transition-colors"
+                >
+                  Open it in your account
+                </Link>
+                .
+              </>
+            )}
+          </>
         ) : (
           <>
             Your wishlist is stored in this browser only.{" "}
@@ -129,6 +198,6 @@ export function WishlistView() {
           </>
         )}
       </p>
-    </Container>
+    </Frame>
   );
 }

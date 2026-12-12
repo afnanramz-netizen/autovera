@@ -124,6 +124,15 @@ const nothingGiven = (answer) =>
     Array.isArray(answer.json) &&
     answer.json.length === 0);
 
+/**
+ * The table is not there at all. Only expected for the two tables that the
+ * customer dashboard's database update adds, before that update is run.
+ */
+const absent = (answer) =>
+  answer.status === 404 || answer.json?.code === "PGRST205";
+const DASHBOARD_TABLES = ["notifications", "account_deletion_requests"];
+let dashboardMissing = false;
+
 console.log(`\nProbing ${new URL(url).host} as a signed-out visitor\n`);
 
 // --- the public catalogue: should be readable --------------------------------
@@ -179,6 +188,15 @@ for (const table of [
   const answer = await ask("GET", `/rest/v1/${table}?select=*&limit=1`);
   report(nothingGiven(answer), `${table}`, brief(answer));
 }
+for (const table of DASHBOARD_TABLES) {
+  const answer = await ask("GET", `/rest/v1/${table}?select=*&limit=1`);
+  if (absent(answer)) {
+    dashboardMissing = true;
+    console.log(`  --    ${table}  (not created yet)`);
+    continue;
+  }
+  report(nothingGiven(answer), `${table}`, brief(answer));
+}
 
 // --- writing: must be refused -------------------------------------------------
 console.log("\nNothing can be written");
@@ -195,6 +213,11 @@ for (const table of [
 ]) {
   // An empty row: even if the right to write existed, it could not be stored.
   const answer = await ask("POST", `/rest/v1/${table}`, { body: {} });
+  report(refused(answer), `${table}: add a row`, brief(answer));
+}
+for (const table of DASHBOARD_TABLES) {
+  const answer = await ask("POST", `/rest/v1/${table}`, { body: {} });
+  if (absent(answer)) continue;
   report(refused(answer), `${table}: add a row`, brief(answer));
 }
 {
@@ -288,6 +311,12 @@ console.log("\nAccounts");
     settings.mailer_autoconfirm === false,
     "a new account must confirm its email before signing in",
     `autoconfirm: ${settings.mailer_autoconfirm}`,
+  );
+}
+
+if (dashboardMissing) {
+  console.log(
+    "\nThe customer dashboard's tables are not in this project yet: run supabase/migrations/20261213100000_customer_dashboard.sql (docs/backend/README.md, step 2).",
   );
 }
 

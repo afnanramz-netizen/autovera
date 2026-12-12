@@ -17,6 +17,8 @@ export const MESSAGES = {
   signedOut: "Please sign in to continue.",
   notSetUp:
     "The site's database has not been set up yet, so this cannot be saved.",
+  needsUpdate:
+    "This part of your account needs a database update that has not been run yet (docs/backend/README.md, step 2).",
   noCatalogue:
     "The vehicle catalogue has not been imported into the database yet, so this cannot be saved.",
   invalid: "Please check the highlighted fields.",
@@ -73,6 +75,19 @@ export function isMissingTable(error: DatabaseError | null) {
 }
 
 /**
+ * True when the error means "the database is older than the site": a table
+ * or a column the site asks for is not there yet. It happens when a newer
+ * file in supabase/migrations has not been run on the project.
+ */
+export function isMissingSchema(error: DatabaseError | null) {
+  return (
+    isMissingTable(error) ||
+    error?.code === "42703" ||
+    error?.code === "PGRST204"
+  );
+}
+
+/**
  * Turns a database error into a sentence for the visitor.
  *
  * `refusals` maps the database's own reasons (a constraint that said no, a
@@ -85,7 +100,7 @@ export function databaseFailure(
   refusals: Record<string, string> = {},
 ): ActionFailure {
   if (isNetworkError(error)) return fail("unavailable", MESSAGES.unreachable);
-  if (isMissingTable(error)) return fail("not-set-up", MESSAGES.notSetUp);
+  if (isMissingSchema(error)) return fail("not-set-up", MESSAGES.notSetUp);
 
   // Our own limits arrive as code P0001 with a short name as the message.
   const refusal =

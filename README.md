@@ -37,7 +37,8 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Backend: accounts and database
 
-Customer accounts, the database and file storage run on Supabase. How they
+Customer accounts, the database and file storage run on Supabase. The
+customer dashboard (everything under `/account`) is built on them. How they
 fit together, and how to set them up step by step, is in
 [docs/backend/README.md](docs/backend/README.md).
 

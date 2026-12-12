@@ -28,6 +28,8 @@ type AccountState = {
   profile: AccountProfile | null;
   /** True once the wishlist and configurations mirror the account. */
   synced: boolean;
+  /** Unread notifications; null while that is not known. */
+  unread: number | null;
   /** A short message shown at the bottom of the screen. */
   notice: Notice | null;
   setSession: (
@@ -36,6 +38,7 @@ type AccountState = {
   setUnavailable: () => void;
   setProfile: (profile: AccountProfile | null) => void;
   setSynced: (synced: boolean) => void;
+  setUnread: (unread: number | null) => void;
   say: (text: string, tone?: Notice["tone"]) => void;
   dismiss: () => void;
 };
@@ -48,6 +51,7 @@ export const useAccount = create<AccountState>()((set, get) => ({
   email: null,
   profile: null,
   synced: false,
+  unread: null,
   notice: null,
   setSession: (session) => {
     if (!session) {
@@ -58,6 +62,7 @@ export const useAccount = create<AccountState>()((set, get) => ({
         email: null,
         profile: null,
         synced: false,
+        unread: null,
       });
       return;
     }
@@ -74,12 +79,13 @@ export const useAccount = create<AccountState>()((set, get) => ({
       userId: session.userId,
       email: session.email,
       // Another account's details must never linger.
-      ...(sameUser ? {} : { profile: null, synced: false }),
+      ...(sameUser ? {} : { profile: null, synced: false, unread: null }),
     });
   },
   setUnavailable: () => set({ status: "unavailable" }),
   setProfile: (profile) => set({ profile }),
   setSynced: (synced) => set({ synced }),
+  setUnread: (unread) => set({ unread }),
   say: (text, tone = "info") =>
     set({ notice: { id: (noticeId += 1), tone, text } }),
   dismiss: () => set({ notice: null }),

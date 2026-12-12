@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { removeAvatar, uploadAvatar } from "@/lib/actions/account";
 import { send } from "@/components/forms/server";
@@ -25,6 +26,7 @@ export function AvatarForm({
   initialUrl: string | null;
   initials: string;
 }) {
+  const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState(initialUrl);
   const [busy, setBusy] = useState(false);
@@ -58,6 +60,8 @@ export function AvatarForm({
     }
     setUrl(result.data.url);
     setNote({ error: false, text: "Your picture has been saved." });
+    // The dashboard's sidebar shows the picture as well.
+    router.refresh();
   }
 
   async function remove() {
@@ -71,6 +75,7 @@ export function AvatarForm({
     }
     setUrl(null);
     setNote({ error: false, text: "Your picture has been removed." });
+    router.refresh();
   }
 
   return (

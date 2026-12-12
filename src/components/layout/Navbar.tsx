@@ -37,6 +37,11 @@ export function Navbar() {
   // "Account" for a signed-in visitor, "Login" for everyone else. This only
   // chooses a label: the account page checks the visitor itself.
   const signedIn = useAccount((state) => state.status === "signed-in");
+  // Unread notifications, once the account has been read. Never a guess.
+  const unread = useAccount((state) =>
+    state.status === "signed-in" ? (state.unread ?? 0) : 0,
+  );
+  const inAccount = pathname === "/account" || pathname.startsWith("/account/");
   const accountHref = signedIn ? "/account" : "/login";
 
   return (
@@ -104,16 +109,28 @@ export function Navbar() {
           </Link>
           <Link
             href={accountHref}
-            aria-current={pathname === "/account" ? "page" : undefined}
+            aria-current={inAccount ? "page" : undefined}
             className={cn(
               "tracking-luxe hidden items-center gap-2.5 text-[0.7rem] font-medium uppercase transition-colors sm:flex",
-              pathname === "/account"
-                ? "text-gold"
-                : "text-silver hover:text-gold",
+              inAccount ? "text-gold" : "text-silver hover:text-gold",
             )}
           >
-            <User className="size-4" strokeWidth={1.4} />
+            <span className="relative">
+              <User className="size-4" strokeWidth={1.4} />
+              {unread > 0 && (
+                <span
+                  aria-hidden
+                  className="bg-gold absolute -top-1 -right-1 size-1.5 rounded-full"
+                />
+              )}
+            </span>
             {signedIn ? "Account" : "Login"}
+            {unread > 0 && (
+              <span className="sr-only">
+                , {unread} unread{" "}
+                {unread === 1 ? "notification" : "notifications"}
+              </span>
+            )}
           </Link>
           <Button
             href="/test-drive"
@@ -181,7 +198,11 @@ export function Navbar() {
                 size="lg"
                 onClick={() => setOpen(false)}
               >
-                {signedIn ? "Your Account" : "Login / Create Account"}
+                {signedIn
+                  ? unread > 0
+                    ? `Your Account · ${unread} New`
+                    : "Your Account"
+                  : "Login / Create Account"}
               </Button>
             </div>
           </motion.nav>

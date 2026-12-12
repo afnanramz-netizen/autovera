@@ -23,6 +23,13 @@ const {
 } = await import("../../src/lib/validation/account.ts");
 const { enquirySchema, testDriveSchema, testDriveWindow } =
   await import("../../src/lib/validation/requests.ts");
+const {
+  rowIdSchema,
+  renameConfigurationSchema,
+  changePasswordSchema,
+  deletionRequestSchema,
+  pageNumber,
+} = await import("../../src/lib/validation/dashboard.ts");
 
 let failures = 0;
 let count = 0;
@@ -372,6 +379,96 @@ check(
     return first.endsWith(String(day.getDate()).padStart(2, "0"));
   })(),
 );
+
+console.log("\nThe customer dashboard");
+const rowId = "0b6f6c0e-5d0c-4a52-9d6c-3d1f3a7c9e11";
+check("a row's id is accepted", accepts(rowIdSchema, { id: rowId }));
+check(
+  "something that is not an id is refused",
+  refuses(rowIdSchema, { id: "1 or 1=1" }),
+);
+check("a missing id is refused", refuses(rowIdSchema, {}));
+check(
+  "a new name for a configuration is accepted",
+  accepts(renameConfigurationSchema, { id: rowId, name: "Weekend car" }),
+);
+check(
+  "an empty name is refused",
+  refuses(renameConfigurationSchema, { id: rowId, name: "   " }),
+);
+check(
+  "a name of 61 characters is refused",
+  refuses(renameConfigurationSchema, { id: rowId, name: "x".repeat(61) }),
+);
+check(
+  "spaces around a name are removed",
+  renameConfigurationSchema.safeParse({ id: rowId, name: "  Weekend car  " })
+    .data?.name === "Weekend car",
+);
+check(
+  "a rename without a valid id is refused",
+  refuses(renameConfigurationSchema, { id: "mine", name: "Weekend car" }),
+);
+const passwords = {
+  currentPassword: "old-password-1",
+  password: "new-password-2",
+  confirmPassword: "new-password-2",
+};
+check(
+  "a complete password change is accepted",
+  accepts(changePasswordSchema, passwords),
+);
+check(
+  "no current password is refused",
+  refuses(changePasswordSchema, { ...passwords, currentPassword: "" }),
+);
+check(
+  "a new password of 7 characters is refused",
+  refuses(changePasswordSchema, {
+    ...passwords,
+    password: "short-1",
+    confirmPassword: "short-1",
+  }),
+);
+check(
+  "two new passwords that differ are refused",
+  refuses(changePasswordSchema, {
+    ...passwords,
+    confirmPassword: "new-password-3",
+  }),
+);
+check(
+  "the current password again as the new one is refused",
+  refuses(changePasswordSchema, {
+    currentPassword: "same-password-1",
+    password: "same-password-1",
+    confirmPassword: "same-password-1",
+  }),
+);
+const deletion = { password: "old-password-1", reason: "", confirm: true };
+check(
+  "a deletion request with the box ticked is accepted",
+  accepts(deletionRequestSchema, deletion),
+);
+check(
+  "a deletion request without the tick is refused",
+  refuses(deletionRequestSchema, { ...deletion, confirm: false }),
+);
+check(
+  "a deletion request without the password is refused",
+  refuses(deletionRequestSchema, { ...deletion, password: "" }),
+);
+check(
+  "a reason of 501 characters is refused",
+  refuses(deletionRequestSchema, { ...deletion, reason: "x".repeat(501) }),
+);
+check('"?page=3" is page 3', pageNumber("3") === 3);
+check('"?page=0" becomes page 1', pageNumber("0") === 1);
+check('"?page=-2" becomes page 1', pageNumber("-2") === 1);
+check('"?page=abc" becomes page 1', pageNumber("abc") === 1);
+check('"?page=2;drop" becomes page 1', pageNumber("2;drop") === 1);
+check("no page at all is page 1", pageNumber(undefined) === 1);
+check("a repeated page uses the first", pageNumber(["2", "9"]) === 2);
 
 console.log(
   failures === 0

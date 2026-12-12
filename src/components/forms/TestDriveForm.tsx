@@ -92,13 +92,14 @@ export function TestDriveForm({ choices }: { choices: VehicleChoice[] }) {
           Your request has been stored
         </p>
         <p className="text-muted mt-3 text-sm leading-relaxed">
-          It is kept with your account, where you can see it. AUTOVÉRA is a
+          It is waiting in your account as a pending request, where you can
+          follow it or cancel it. A request is not an appointment. AUTOVÉRA is a
           demonstration site: no test drive has been arranged, no car is being
           held, and nobody will contact you.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
-          <Button href="/account" variant="outline">
-            View Your Account
+          <Button href="/account/bookings" variant="outline">
+            View Your Requests
           </Button>
           <Button
             type="button"

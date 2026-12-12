@@ -102,6 +102,8 @@ export async function requestTestDrive(input: unknown): Promise<ActionResult> {
       booking_date_far: "Please choose a date within the next year.",
       booking_limit:
         "You have five open test-drive requests, which is the most an account can hold.",
+      booking_daily_limit:
+        "You have made ten test-drive requests in the last 24 hours. Please try again tomorrow.",
     });
   }
   return ok(null, "Your request has been stored with your account.");

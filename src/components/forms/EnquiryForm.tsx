@@ -94,8 +94,8 @@ export function EnquiryForm({ choices }: { choices: VehicleChoice[] }) {
           you.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
-          <Button href="/account" variant="outline">
-            View Your Account
+          <Button href="/account/enquiries" variant="outline">
+            View Your Enquiries
           </Button>
           <Button
             type="button"

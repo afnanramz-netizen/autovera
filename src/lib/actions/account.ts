@@ -116,7 +116,7 @@ export async function loadAccount(
 
   /* 2. Read the account back. */
 
-  const [profileResult, wishlistResult, configurationsResult] =
+  const [profileResult, wishlistResult, configurationsResult, unreadResult] =
     await Promise.all([
       supabase
         .from("profiles")
@@ -136,6 +136,14 @@ export async function loadAccount(
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .order("configuration_name"),
+      // For the mark beside "Account" in the site's bar. If notifications
+      // are not set up yet this simply stays unknown.
+      supabase
+        .from("notifications")
+        .select("id", { count: "exact" })
+        .eq("user_id", user.id)
+        .is("read_at", null)
+        .limit(1),
     ]);
 
   const firstError =
@@ -167,7 +175,12 @@ export async function loadAccount(
     });
   }
 
-  return ok({ profile, wishlist, configurations });
+  return ok({
+    profile,
+    wishlist,
+    configurations,
+    unread: unreadResult.error ? null : (unreadResult.count ?? 0),
+  });
 }
 
 /* ---------- Profile ---------- */

@@ -13,6 +13,9 @@ export type Json =
 export type UserRole = "customer" | "admin";
 export type EnquiryStatus = "new" | "in_progress" | "answered" | "closed";
 export type BookingStatus = "pending" | "confirmed" | "completed" | "cancelled";
+export type NotificationKind =
+  "booking_received" | "booking_status" | "enquiry_status" | "account";
+export type DeletionRequestStatus = "pending" | "withdrawn" | "declined";
 
 type Table<Row, Insert, Update = Partial<Insert>> = {
   Row: Row;
@@ -117,8 +120,11 @@ export type EnquiryRow = {
   email: string;
   phone: string | null;
   message: string;
+  /** AUTOVÉRA's reply, written by an administrator. Null until there is one. */
+  response: string | null;
   status: EnquiryStatus;
   created_at: string;
+  updated_at: string;
 };
 
 export type TestDriveBookingRow = {
@@ -131,6 +137,29 @@ export type TestDriveBookingRow = {
   contact_phone: string;
   status: BookingStatus;
   created_at: string;
+  updated_at: string;
+};
+
+/** Written only by the database, when something real happens. */
+export type NotificationRow = {
+  id: string;
+  user_id: string;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  booking_id: string | null;
+  enquiry_id: string | null;
+  read_at: string | null;
+  created_at: string;
+};
+
+export type AccountDeletionRequestRow = {
+  id: string;
+  user_id: string;
+  reason: string | null;
+  status: DeletionRequestStatus;
+  created_at: string;
+  updated_at: string;
 };
 
 export type Database = {
@@ -177,7 +206,7 @@ export type Database = {
         EnquiryRow,
         Pick<EnquiryRow, "name" | "email" | "message"> &
           Partial<Pick<EnquiryRow, "vehicle_id" | "phone">>,
-        Partial<Pick<EnquiryRow, "status">>
+        Partial<Pick<EnquiryRow, "status" | "response">>
       >;
       test_drive_bookings: Table<
         TestDriveBookingRow,
@@ -190,6 +219,17 @@ export type Database = {
           | "contact_phone"
         >,
         Partial<Pick<TestDriveBookingRow, "status">>
+      >;
+      notifications: Table<
+        NotificationRow,
+        // Nobody writes a notification through the web API.
+        never,
+        Partial<Pick<NotificationRow, "read_at">>
+      >;
+      account_deletion_requests: Table<
+        AccountDeletionRequestRow,
+        Partial<Pick<AccountDeletionRequestRow, "reason">>,
+        Partial<Pick<AccountDeletionRequestRow, "status">>
       >;
     };
     Views: Record<never, never>;

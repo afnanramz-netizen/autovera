@@ -248,7 +248,17 @@ export function SavedWhere() {
       {!hydrated ? (
         "\u00a0"
       ) : inAccount ? (
-        "Saved with your AUTOVÉRA account, so they are here wherever you sign in."
+        <>
+          Saved with your AUTOVÉRA account, so they are here wherever you sign
+          in.{" "}
+          <Link
+            href="/account/configurations"
+            className="text-silver hover:text-gold underline underline-offset-2 transition-colors"
+          >
+            Rename or manage them in your account
+          </Link>
+          .
+        </>
       ) : (
         <>
           Saved in this browser, on this device only.{" "}

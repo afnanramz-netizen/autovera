@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,6 +23,7 @@ export function ProfileForm({
   email: string | null;
   initial: ProfileValues;
 }) {
+  const router = useRouter();
   const [status, setStatus] = useState<{
     tone: "error" | "success";
     text: string;
@@ -53,6 +55,8 @@ export function ProfileForm({
       phone: result.data.phone ?? "",
     });
     setStatus({ tone: "success", text: "Your details have been saved." });
+    // The dashboard's sidebar shows the name as well.
+    router.refresh();
   };
 
   return (
