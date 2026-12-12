@@ -18,6 +18,13 @@ const variants = {
     initial: { x: "100%" },
     animate: { x: 0 },
   },
+  // Slides in from the left (the administrator's menu on a narrow screen).
+  drawerLeft: {
+    panel:
+      "mr-auto h-full w-full max-w-[18rem] border-r border-ivory/10 bg-charcoal",
+    initial: { x: "-100%" },
+    animate: { x: 0 },
+  },
   // Centred box (vehicle picker).
   modal: {
     panel:

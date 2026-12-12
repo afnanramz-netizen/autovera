@@ -63,7 +63,7 @@ export async function loadAccount(
   /* 1. Bring the device's own lists into the account. */
 
   const wishes = [...new Set(parsed.data.wishlist)]
-    .map((legacyId) => catalogue.idByLegacyId.get(legacyId))
+    .map((siteId) => catalogue.idBySiteId.get(siteId))
     .filter((id) => id !== undefined)
     .map((vehicle_id) => ({ vehicle_id }));
   if (wishes.length > 0) {
@@ -159,7 +159,7 @@ export async function loadAccount(
     : null;
 
   const wishlist = (wishlistResult.data ?? [])
-    .map((row) => catalogue.legacyIdById.get(row.vehicle_id))
+    .map((row) => catalogue.siteIdById.get(row.vehicle_id))
     .filter((id) => id !== undefined);
 
   const configurations: SavedConfiguration[] = [];

@@ -38,8 +38,10 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ## Backend: accounts and database
 
 Customer accounts, the database and file storage run on Supabase. The
-customer dashboard (everything under `/account`) is built on them. How they
-fit together, and how to set them up step by step, is in
+customer dashboard (everything under `/account`) and the administrator's
+Admin Command Center (everything under `/admin`) are built on them, and the
+public pages read their vehicles from the database (with the built-in list as
+a fallback). How they fit together, and how to set them up step by step, is in
 [docs/backend/README.md](docs/backend/README.md).
 
 ```bash

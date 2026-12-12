@@ -9,6 +9,7 @@ import {
   ListSkeleton,
 } from "@/components/account/dashboard/ui";
 import { requireAccount } from "@/lib/account/dashboard";
+import { getVehicles } from "@/lib/catalogue";
 
 export const metadata: Metadata = { title: "Wishlist" };
 
@@ -22,7 +23,7 @@ async function Wishlist() {
   if (account.state !== "ready") {
     return <AccountProblemNotice problem={account.state} />;
   }
-  return <AccountWishlist />;
+  return <AccountWishlist vehicles={await getVehicles()} />;
 }
 
 export default function AccountWishlistPage() {

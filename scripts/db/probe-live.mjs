@@ -132,6 +132,19 @@ const absent = (answer) =>
   answer.status === 404 || answer.json?.code === "PGRST205";
 const DASHBOARD_TABLES = ["notifications", "account_deletion_requests"];
 let dashboardMissing = false;
+/** The same, for what the administrator update (Phase 10) adds. */
+const ADMIN_TABLES = ["admin_activity", "enquiry_notes", "admin_preferences"];
+const ADMIN_FUNCTIONS = [
+  ["admin_overview", {}],
+  ["admin_trends", { p_since: null, p_bucket: "week" }],
+  ["admin_rankings", { p_limit: 5 }],
+  ["admin_customers", {}],
+  [
+    "admin_reorder_vehicle_images",
+    { p_vehicle: "00000000-0000-4000-8000-000000000000", p_ids: [] },
+  ],
+];
+let adminMissing = false;
 
 console.log(`\nProbing ${new URL(url).host} as a signed-out visitor\n`);
 
@@ -197,6 +210,15 @@ for (const table of DASHBOARD_TABLES) {
   }
   report(nothingGiven(answer), `${table}`, brief(answer));
 }
+for (const table of ADMIN_TABLES) {
+  const answer = await ask("GET", `/rest/v1/${table}?select=*&limit=1`);
+  if (absent(answer)) {
+    adminMissing = true;
+    console.log(`  --    ${table}  (not created yet)`);
+    continue;
+  }
+  report(nothingGiven(answer), `${table}`, brief(answer));
+}
 
 // --- writing: must be refused -------------------------------------------------
 console.log("\nNothing can be written");
@@ -219,6 +241,27 @@ for (const table of DASHBOARD_TABLES) {
   const answer = await ask("POST", `/rest/v1/${table}`, { body: {} });
   if (absent(answer)) continue;
   report(refused(answer), `${table}: add a row`, brief(answer));
+}
+for (const table of ADMIN_TABLES) {
+  const answer = await ask("POST", `/rest/v1/${table}`, { body: {} });
+  if (absent(answer)) continue;
+  report(refused(answer), `${table}: add a row`, brief(answer));
+}
+{
+  // The activity log is written by the database alone: nobody can edit or erase it.
+  for (const method of ["PATCH", "DELETE"]) {
+    const answer = await ask(
+      method,
+      "/rest/v1/admin_activity?id=eq.00000000-0000-4000-8000-000000000000",
+      method === "PATCH" ? { body: { description: "x" } } : {},
+    );
+    if (absent(answer)) continue;
+    report(
+      refused(answer),
+      `admin_activity: ${method === "PATCH" ? "change" : "delete"} a row`,
+      brief(answer),
+    );
+  }
 }
 {
   // These name a row that does not exist, so nothing could change either way.
@@ -249,6 +292,17 @@ for (const name of [
 ]) {
   const answer = await ask("POST", `/rest/v1/rpc/${name}`, { body: {} });
   report(answer.status === 404 || refused(answer), name, brief(answer));
+}
+
+console.log("\nThe administrator's reports cannot be called by a visitor");
+for (const [name, body] of ADMIN_FUNCTIONS) {
+  const answer = await ask("POST", `/rest/v1/rpc/${name}`, { body });
+  if (answer.status === 404 || answer.json?.code === "PGRST202") {
+    adminMissing = true;
+    console.log(`  --    ${name}  (not created yet)`);
+    continue;
+  }
+  report(refused(answer), name, brief(answer));
 }
 
 // --- storage ------------------------------------------------------------------
@@ -317,6 +371,12 @@ console.log("\nAccounts");
 if (dashboardMissing) {
   console.log(
     "\nThe customer dashboard's tables are not in this project yet: run supabase/migrations/20261213100000_customer_dashboard.sql (docs/backend/README.md, step 2).",
+  );
+}
+
+if (adminMissing) {
+  console.log(
+    "\nThe administrator update is not in this project yet: run supabase/migrations/20261214100000_admin_command_center.sql (docs/backend/README.md, step 2).",
   );
 }
 

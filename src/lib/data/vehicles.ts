@@ -3,9 +3,13 @@ import { vehicleModels } from "@/lib/data/vehicle-models";
 import type { Vehicle, VehicleImage } from "@/types";
 
 /*
-  THE single source of vehicle data for the whole site.
-  Homepage, inventory, detail pages, compare and wishlist all read from here.
-  In a later phase this array is replaced by a query to the Supabase "vehicles" table.
+  The built-in vehicle data: the 44 original listings, and the only place the
+  3D models' records are matched to a listing.
+
+  The public pages no longer read this array directly. They read the
+  catalogue in src/lib/catalogue, which asks the Supabase "vehicles" table
+  (where the Admin Command Center writes) and turns to this array only when
+  the database cannot be reached. supabase/seed.sql is generated from it.
 
   Demonstration notes (please read before trusting any number here):
   - Every entry is a DEMONSTRATION LISTING. None of these cars is for sale.
@@ -3034,7 +3038,7 @@ export const vehicles: Vehicle[] = [
   },
 ];
 
-/* ---------- Lookups (these become database queries in a later phase) ---------- */
+/* ---------- Lookups in the built-in list (the pages use src/lib/catalogue) ---------- */
 
 export function getVehicleBySlug(slug: string) {
   return vehicles.find((vehicle) => vehicle.slug === slug);
@@ -3044,9 +3048,17 @@ export function getFeaturedVehicles() {
   return vehicles.filter((vehicle) => vehicle.featured);
 }
 
-/** Other vehicles to suggest: same category first, then same brand. */
-export function getRelatedVehicles(vehicle: Vehicle, limit = 3) {
-  const others = vehicles.filter((item) => item.id !== vehicle.id);
+/**
+ * Other vehicles to suggest: same category first, then same brand. Draws on
+ * `list` (the public pages pass the catalogue they are showing), or on the
+ * built-in list.
+ */
+export function getRelatedVehicles(
+  vehicle: Vehicle,
+  limit = 3,
+  list: readonly Vehicle[] = vehicles,
+) {
+  const others = list.filter((item) => item.id !== vehicle.id);
   const score = (item: Vehicle) =>
     (item.category === vehicle.category ? 2 : 0) +
     (item.brandSlug === vehicle.brandSlug ? 1 : 0);
@@ -3071,9 +3083,13 @@ export function getExplorerModel(vehicle: Vehicle) {
     : null;
 }
 
-/** Vehicles whose 3D model is tested and suitable for the 3D Explorer. */
-export function getExplorerVehicles() {
-  return vehicles.filter((vehicle) => getExplorerModel(vehicle) !== null);
+/**
+ * Vehicles whose 3D model is tested and suitable for the 3D Explorer.
+ * Draws on `list` (the public pages pass the catalogue they are showing), or
+ * on the built-in list.
+ */
+export function getExplorerVehicles(list: readonly Vehicle[] = vehicles) {
+  return list.filter((vehicle) => getExplorerModel(vehicle) !== null);
 }
 
 /**
@@ -3086,9 +3102,12 @@ export function getConfiguratorModel(vehicle: Vehicle) {
     : null;
 }
 
-/** Vehicles whose 3D model is tested and has options the Configurator can change. */
-export function getConfiguratorVehicles() {
-  return vehicles.filter((vehicle) => getConfiguratorModel(vehicle) !== null);
+/**
+ * Vehicles whose 3D model is tested and has options the Configurator can
+ * change. Draws on `list`, or on the built-in list, as above.
+ */
+export function getConfiguratorVehicles(list: readonly Vehicle[] = vehicles) {
+  return list.filter((vehicle) => getConfiguratorModel(vehicle) !== null);
 }
 
 export function vehicleName(vehicle: Vehicle) {

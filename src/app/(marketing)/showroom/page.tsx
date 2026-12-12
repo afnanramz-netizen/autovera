@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { VirtualShowroom } from "@/components/showroom/VirtualShowroom";
+import { getVehicles } from "@/lib/catalogue";
 import { getShowroomCars } from "@/lib/showroom/cars";
 
 export const metadata: Metadata = {
@@ -16,6 +17,6 @@ export const metadata: Metadata = {
   (see src/lib/showroom/cars.ts). The page itself is light; the 3D engine
   and the models are fetched when a visitor presses "Enter the showroom".
 */
-export default function ShowroomPage() {
-  return <VirtualShowroom cars={getShowroomCars()} />;
+export default async function ShowroomPage() {
+  return <VirtualShowroom cars={getShowroomCars(await getVehicles())} />;
 }

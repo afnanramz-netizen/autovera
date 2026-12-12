@@ -12,7 +12,6 @@ import {
   VehicleCardSkeleton,
 } from "@/components/vehicles/VehicleCard";
 import { useHydrated } from "@/hooks/useHydrated";
-import { vehicles } from "@/lib/data/vehicles";
 import { useWishlist } from "@/stores/wishlist";
 import { cn } from "@/lib/utils";
 import type { Vehicle } from "@/types";
@@ -47,17 +46,20 @@ function Frame({
   disagreeing about what the page should contain).
 */
 export function WishlistView({
+  vehicles,
   embedded = false,
   pageSize,
   extras,
 }: {
+  /** The catalogue the saved ids are looked up in. */
+  vehicles: Vehicle[];
   /** True inside the dashboard, which has its own margins and heading. */
   embedded?: boolean;
   /** Show this many to begin with, and a "Show more" button for the rest. */
   pageSize?: number;
   /** Something drawn under each card, e.g. links to the 3D pages. */
   extras?: (vehicle: Vehicle) => ReactNode;
-} = {}) {
+}) {
   const gridClass = embedded ? embeddedGrid : pageGrid;
   const [shown, setShown] = useState(pageSize ?? Infinity);
   const hydrated = useHydrated(useWishlist);

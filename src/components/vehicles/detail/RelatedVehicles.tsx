@@ -3,12 +3,13 @@ import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
+import { getVehicles } from "@/lib/catalogue";
 import { getRelatedVehicles } from "@/lib/data/vehicles";
 import type { Vehicle } from "@/types";
 
 // "You may also like": similar vehicles shown at the end of a vehicle page.
-export function RelatedVehicles({ vehicle }: { vehicle: Vehicle }) {
-  const related = getRelatedVehicles(vehicle);
+export async function RelatedVehicles({ vehicle }: { vehicle: Vehicle }) {
+  const related = getRelatedVehicles(vehicle, 3, await getVehicles());
 
   return (
     <section className="bg-charcoal mt-24 py-24 md:mt-32 md:py-32">

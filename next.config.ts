@@ -1,5 +1,28 @@
 import type { NextConfig } from "next";
 
+/*
+  Photographs an administrator uploads are kept in this project's own public
+  storage bucket ("vehicle-images") and shown from its address. Only that
+  host, and only its public files, are allowed. Nothing here is a secret:
+  the address is the same one the browser already uses.
+*/
+function storagePattern() {
+  try {
+    const { hostname } = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
+    return hostname.endsWith(".supabase.co")
+      ? [
+          {
+            protocol: "https" as const,
+            hostname,
+            pathname: "/storage/v1/object/public/**",
+          },
+        ]
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -19,7 +42,10 @@ const nextConfig: NextConfig = {
   },
   images: {
     // Demo photography is loaded from Unsplash and resized by Next.js.
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com" },
+      ...storagePattern(),
+    ],
   },
   turbopack: {
     rules: {

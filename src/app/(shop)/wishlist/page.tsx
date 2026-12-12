@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { WishlistView } from "@/components/wishlist/WishlistView";
+import { getVehicles } from "@/lib/catalogue";
 
 export const metadata: Metadata = {
   title: "Wishlist",
   description: "The vehicles you have saved at AUTOVÉRA.",
 };
 
-export default function WishlistPage() {
+export default async function WishlistPage() {
+  const vehicles = await getVehicles();
   return (
     <>
       <PageHeader
@@ -20,7 +22,7 @@ export default function WishlistPage() {
         }
         description="The automobiles that caught your eye, kept in one place."
       />
-      <WishlistView />
+      <WishlistView vehicles={vehicles} />
     </>
   );
 }

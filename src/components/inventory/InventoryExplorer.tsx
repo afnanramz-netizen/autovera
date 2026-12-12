@@ -17,8 +17,8 @@ import {
   VehicleCard,
   VehicleCardSkeleton,
 } from "@/components/vehicles/VehicleCard";
-import { vehicles } from "@/lib/data/vehicles";
 import { formatPrice } from "@/lib/format";
+import type { Vehicle } from "@/types";
 import {
   applyFilters,
   buildFilterOptions,
@@ -36,8 +36,6 @@ import {
 /** How many vehicles are shown before "Load More" is needed. */
 const PAGE_SIZE = 12;
 
-const filterOptions = buildFilterOptions(vehicles);
-
 const gridClass =
   "grid gap-6 sm:grid-cols-2 min-[90rem]:grid-cols-3 min-[90rem]:gap-7";
 const cardSizes =
@@ -53,7 +51,10 @@ const wideContainer = "mx-auto w-full max-w-[96rem] px-6 md:px-10";
   That is why a filtered view can be bookmarked, shared or reached from a
   homepage category card.
 */
-export function InventoryExplorer() {
+export function InventoryExplorer({ vehicles }: { vehicles: Vehicle[] }) {
+  // The filter lists are drawn from the listings being shown, so a brand or
+  // a model year added in the admin pages gets its own checkbox.
+  const filterOptions = useMemo(() => buildFilterOptions(vehicles), [vehicles]);
   const searchParams = useSearchParams();
   const queryKey = searchParams.toString();
 
@@ -61,7 +62,10 @@ export function InventoryExplorer() {
     () => parseFilters(new URLSearchParams(queryKey)),
     [queryKey],
   );
-  const results = useMemo(() => applyFilters(vehicles, filters), [filters]);
+  const results = useMemo(
+    () => applyFilters(vehicles, filters),
+    [vehicles, filters],
+  );
   const activeCount = countActiveFilters(filters);
 
   const [drawerOpen, setDrawerOpen] = useState(false);

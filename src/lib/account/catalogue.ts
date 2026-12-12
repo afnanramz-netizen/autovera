@@ -1,15 +1,19 @@
 import "server-only";
 import { databaseFailure, fail, MESSAGES } from "@/lib/actions/shared";
+import { isDatabaseId, siteIdOf } from "@/lib/catalogue/site-id";
 import type { createServerSupabase } from "@/lib/supabase/server";
 
 /*
-  The link between the site's vehicle data (in the code) and the same
-  vehicles in the database.
+  The link between the vehicles the pages show and the same vehicles'
+  database rows.
 
-  The pages are drawn from the code. The database holds a copy of every
-  listing so that a wishlist, an enquiry or a booking has a real vehicle to
-  point at. A listing is known by its slug ("porsche-911-gt3-rs") or by the
-  id the code uses ("atv-001"); the database has its own id for it.
+  The public pages are drawn from the database (src/lib/catalogue). A
+  wishlist, a saved configuration, an enquiry or a booking points at the
+  vehicle's row. A listing is known by its slug ("porsche-911-gt3-rs") or by
+  the id the pages and the browser use, the "site id": the short id the
+  built-in listings have always had ("atv-001"), or, for a listing added in
+  the admin pages, its database id. The database's own id is the one the
+  rows store.
 */
 
 type ServerSupabase = NonNullable<
@@ -27,30 +31,32 @@ export async function readCatalogue(supabase: ServerSupabase) {
   }
 
   const idBySlug = new Map<string, string>();
-  const idByLegacyId = new Map<string, string>();
+  const idBySiteId = new Map<string, string>();
   const slugById = new Map<string, string>();
-  const legacyIdById = new Map<string, string>();
+  const siteIdById = new Map<string, string>();
   for (const row of data) {
     idBySlug.set(row.slug, row.id);
     slugById.set(row.id, row.slug);
-    if (row.legacy_id) {
-      idByLegacyId.set(row.legacy_id, row.id);
-      legacyIdById.set(row.id, row.legacy_id);
-    }
+    idBySiteId.set(siteIdOf(row), row.id);
+    siteIdById.set(row.id, siteIdOf(row));
   }
-  return { catalogue: { idBySlug, idByLegacyId, slugById, legacyIdById } };
+  return { catalogue: { idBySlug, idBySiteId, slugById, siteIdById } };
 }
 
-/** One vehicle's database id, by slug or by the code's id. */
+/** One vehicle's database id, by slug or by the id the pages use. */
 export async function findVehicleId(
   supabase: ServerSupabase,
-  by: { slug: string } | { legacyId: string },
+  by: { slug: string } | { siteId: string },
 ) {
   const query = supabase.from("vehicles").select("id");
   const { data, error } = await (
     "slug" in by
       ? query.eq("slug", by.slug)
-      : query.eq("legacy_id", by.legacyId)
+      : // A built-in listing's site id is its short id; any other's is its
+        // database id.
+        isDatabaseId(by.siteId)
+        ? query.eq("id", by.siteId)
+        : query.eq("legacy_id", by.siteId)
   ).maybeSingle();
   if (error) return { failure: databaseFailure("find vehicle", error) };
   if (!data) return { failure: fail("not-set-up", MESSAGES.noCatalogue) };

@@ -5,6 +5,7 @@ const dots: Record<Availability, string> = {
   Available: "bg-gold",
   Reserved: "bg-muted",
   "Arriving Soon": "bg-silver",
+  Sold: "bg-muted/50",
 };
 
 // Small status label: a coloured dot and the availability in words.

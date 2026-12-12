@@ -10,19 +10,26 @@ import {
   getExplorerModel,
   vehicleName,
 } from "@/lib/data/vehicles";
-import { formatNumber, formatPrice } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Vehicle } from "@/types";
+import {
+  accelerationFigure,
+  mileageFigure,
+  powerFigure,
+  topSpeedFigure,
+  vehicleRef,
+} from "@/lib/vehicles/figures";
 
 // The price and action panel that stays beside the page on large screens.
 export function VehicleSummary({ vehicle }: { vehicle: Vehicle }) {
   const name = vehicleName(vehicle);
 
   const stats = [
-    { label: "Power", value: String(vehicle.powerHp), unit: "hp" },
-    { label: "0–100 km/h", value: vehicle.zeroToHundred.toFixed(1), unit: "s" },
-    { label: "Top speed", value: String(vehicle.topSpeedKmh), unit: "km/h" },
-    { label: "Mileage", value: formatNumber(vehicle.mileageKm), unit: "km" },
+    { label: "Power", ...powerFigure(vehicle) },
+    { label: "0–100 km/h", ...accelerationFigure(vehicle) },
+    { label: "Top speed", ...topSpeedFigure(vehicle) },
+    { label: "Mileage", ...mileageFigure(vehicle) },
   ];
 
   // The 3D Explorer exists for the cars that have a tested 3D model. Where
@@ -69,7 +76,7 @@ export function VehicleSummary({ vehicle }: { vehicle: Vehicle }) {
     <div className="border-ivory/10 bg-card border p-6 md:p-7">
       <div className="flex items-center justify-between gap-4">
         <AvailabilityBadge status={vehicle.availability} />
-        <p className="text-muted text-xs">Ref. {vehicle.id.toUpperCase()}</p>
+        <p className="text-muted text-xs">Ref. {vehicleRef(vehicle)}</p>
       </div>
 
       <p className="text-muted mt-6 text-[0.6rem] tracking-[0.18em] uppercase">
@@ -99,9 +106,16 @@ export function VehicleSummary({ vehicle }: { vehicle: Vehicle }) {
       </dl>
 
       <div className="mt-7 flex flex-col gap-3">
-        <Button href={`/test-drive?vehicle=${vehicle.slug}`} className="h-12">
-          Book a Test Drive
-        </Button>
+        {vehicle.availability === "Sold" ? (
+          <p className="border-ivory/15 text-silver border px-4 py-3.5 text-sm leading-relaxed">
+            This car has been sold, so test drives for it are closed. You can
+            still ask about it, or about something similar.
+          </p>
+        ) : (
+          <Button href={`/test-drive?vehicle=${vehicle.slug}`} className="h-12">
+            Book a Test Drive
+          </Button>
+        )}
         <Button
           href={`/contact?vehicle=${vehicle.slug}`}
           variant="outline"

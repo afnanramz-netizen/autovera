@@ -15,7 +15,8 @@ import type {
 } from "@/lib/account/dashboard-types";
 import { initialsOf } from "@/lib/account/format";
 import { isMissingSchema, isMissingTable } from "@/lib/actions/shared";
-import { getVehicleBySlug, vehicleName } from "@/lib/data/vehicles";
+import { getVehicles } from "@/lib/catalogue";
+import { vehicleName } from "@/lib/data/vehicles";
 import type { UserRole } from "@/lib/supabase/database.types";
 import {
   type createServerSupabase,
@@ -127,30 +128,49 @@ export async function requireAccount(
 /** "today" as the database's calendar writes it. */
 const today = () => new Date().toISOString().slice(0, 10);
 
-function vehicleRef(slug: string | undefined): VehicleRef | null {
-  const vehicle = slug ? getVehicleBySlug(slug) : undefined;
-  if (!vehicle) return null;
+/**
+ * Names vehicles by their database ids, for the dashboard's lists.
+ *
+ * The listing a row points at is looked up in the catalogue the public pages
+ * show. A vehicle that is no longer shown (deleted, or without a photograph)
+ * comes back as null and the page says so, rather than guessing.
+ */
+async function vehiclesFor(supabase: ServerSupabase, ids: (string | null)[]) {
+  const wanted = [...new Set(ids.filter((id) => id !== null))];
+  const slugById = new Map<string, string>();
+  if (wanted.length > 0) {
+    const { data } = await supabase
+      .from("vehicles")
+      .select("id, slug")
+      .in("id", wanted);
+    for (const row of data ?? []) slugById.set(row.id, row.slug);
+  }
+  const bySlug = new Map(
+    (await getVehicles()).map((vehicle) => [vehicle.slug, vehicle]),
+  );
+
   return {
-    slug: vehicle.slug,
-    name: vehicleName(vehicle),
-    year: vehicle.year,
-    image: vehicle.images[0],
-    availability: vehicle.availability,
+    /** The listing's slug, if the public pages show it. */
+    slugOf(vehicleId: string | null): string | undefined {
+      const slug = vehicleId ? slugById.get(vehicleId) : undefined;
+      return slug && bySlug.has(slug) ? slug : undefined;
+    },
+    /** What a dashboard row shows of the vehicle. */
+    ref(vehicleId: string | null): VehicleRef | null {
+      const slug = vehicleId ? slugById.get(vehicleId) : undefined;
+      const vehicle = slug ? bySlug.get(slug) : undefined;
+      if (!vehicle) return null;
+      return {
+        slug: vehicle.slug,
+        name: vehicleName(vehicle),
+        year: vehicle.year,
+        image: vehicle.images[0],
+        availability: vehicle.availability,
+      };
+    },
   };
 }
 
-/** The listing slug for each database vehicle id asked for. */
-async function slugsFor(supabase: ServerSupabase, ids: (string | null)[]) {
-  const wanted = [...new Set(ids.filter((id) => id !== null))];
-  if (wanted.length === 0) return new Map<string, string>();
-  const { data } = await supabase
-    .from("vehicles")
-    .select("id, slug")
-    .in("id", wanted);
-  return new Map((data ?? []).map((row) => [row.id, row.slug]));
-}
-
-/** The private picture, through a link that works for an hour. */
 async function signedAvatar(supabase: ServerSupabase, path: string | null) {
   if (!path) return null;
   try {
@@ -274,7 +294,7 @@ export async function loadOverview(
     return null;
   }
 
-  const slugs = await slugsFor(supabase, [
+  const known = await vehiclesFor(supabase, [
     ...(wishlist.data ?? []).map((row) => row.vehicle_id),
     ...(upcoming.data ?? []).map((row) => row.vehicle_id),
   ]);
@@ -292,7 +312,7 @@ export async function loadOverview(
     },
     upcoming: (upcoming.data ?? []).map((row) => ({
       id: row.id,
-      vehicle: vehicleRef(slugs.get(row.vehicle_id)),
+      vehicle: known.ref(row.vehicle_id),
       date: row.preferred_date,
       time: row.preferred_time.slice(0, 5),
       contactName: row.contact_name,
@@ -302,7 +322,7 @@ export async function loadOverview(
       updatedAt: row.created_at,
     })),
     recentlySaved: (wishlist.data ?? [])
-      .map((row) => vehicleRef(slugs.get(row.vehicle_id)))
+      .map((row) => known.ref(row.vehicle_id))
       .filter((vehicle) => vehicle !== null),
   };
 }
@@ -435,7 +455,7 @@ export async function loadBookings(
   if (result.error) return listFailure(result.error);
 
   const rows = result.data ?? [];
-  const slugs = await slugsFor(
+  const known = await vehiclesFor(
     supabase,
     rows.map((row) => row.vehicle_id),
   );
@@ -448,7 +468,7 @@ export async function loadBookings(
       total,
       items: rows.map((row) => ({
         id: row.id,
-        vehicle: vehicleRef(slugs.get(row.vehicle_id)),
+        vehicle: known.ref(row.vehicle_id),
         date: row.preferred_date,
         time: row.preferred_time.slice(0, 5),
         contactName: row.contact_name,
@@ -508,7 +528,7 @@ export async function loadEnquiries(
   if (result.error) return listFailure(result.error);
 
   const rows = result.data ?? [];
-  const slugs = await slugsFor(
+  const known = await vehiclesFor(
     supabase,
     rows.map((row) => row.vehicle_id),
   );
@@ -522,7 +542,7 @@ export async function loadEnquiries(
       items: rows.map((row) => ({
         id: row.id,
         general: row.vehicle_id === null,
-        vehicle: row.vehicle_id ? vehicleRef(slugs.get(row.vehicle_id)) : null,
+        vehicle: known.ref(row.vehicle_id),
         message: row.message,
         response: row.response,
         status: row.status,
@@ -612,14 +632,14 @@ export async function loadVehicleActivity(
   ]);
   if (bookings.error || enquiries.error) return null;
 
-  const slugs = await slugsFor(supabase, [
+  const known = await vehiclesFor(supabase, [
     ...(bookings.data ?? []).map((row) => row.vehicle_id),
     ...(enquiries.data ?? []).map((row) => row.vehicle_id),
   ]);
   const activity: VehicleActivity = {};
   const at = (vehicleId: string | null) => {
-    const slug = vehicleId ? slugs.get(vehicleId) : undefined;
-    if (!slug || !getVehicleBySlug(slug)) return null;
+    const slug = known.slugOf(vehicleId);
+    if (!slug) return null;
     return (activity[slug] ??= { testDrives: 0, enquiries: 0 });
   };
   for (const row of bookings.data ?? []) {

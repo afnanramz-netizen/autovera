@@ -6,14 +6,18 @@ import { ExplorerDetails } from "@/components/explorer/ExplorerDetails";
 import { ExplorerUnavailable } from "@/components/explorer/ExplorerUnavailable";
 import { buildCatalogue, categorySummary } from "@/lib/configurator/options";
 import { formatNumber } from "@/lib/format";
+import { findVehicle, getVehicles } from "@/lib/catalogue";
 import {
   getConfiguratorModel,
   getConfiguratorVehicles,
   getExplorerModel,
-  getVehicleBySlug,
   vehicleName,
-  vehicles,
 } from "@/lib/data/vehicles";
+import {
+  NOT_LISTED,
+  accelerationFigure,
+  figureText,
+} from "@/lib/vehicles/figures";
 
 /*
   The 3D Configurator: /configurator/<car>
@@ -31,14 +35,14 @@ import {
   OutsideStudio in the layout). The "cannot be configured" page keeps them.
 */
 
-export function generateStaticParams() {
-  return vehicles.map((vehicle) => ({ slug: vehicle.slug }));
+export async function generateStaticParams() {
+  return (await getVehicles()).map((vehicle) => ({ slug: vehicle.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/configurator/[slug]">): Promise<Metadata> {
-  const vehicle = getVehicleBySlug((await params).slug);
+  const vehicle = await findVehicle((await params).slug);
   if (!vehicle) return { title: "Configurator" };
 
   const model = getConfiguratorModel(vehicle);
@@ -71,10 +75,10 @@ async function Content({
 }: {
   params: PageProps<"/configurator/[slug]">["params"];
 }) {
-  const vehicle = getVehicleBySlug((await params).slug);
+  const vehicle = await findVehicle((await params).slug);
   if (!vehicle) notFound();
 
-  const configurable = getConfiguratorVehicles();
+  const configurable = getConfiguratorVehicles(await getVehicles());
   const model = getConfiguratorModel(vehicle);
   const catalogue = model ? buildCatalogue(model) : null;
   if (!model || !catalogue || catalogue.categories.length === 0) {
@@ -115,7 +119,13 @@ async function Content({
         href: `/inventory/${vehicle.slug}`,
         price: vehicle.price,
         figures: [
-          { label: "Power", value: `${formatNumber(vehicle.powerHp)} hp` },
+          {
+            label: "Power",
+            value:
+              vehicle.powerHp == null
+                ? NOT_LISTED
+                : `${formatNumber(vehicle.powerHp)} hp`,
+          },
           ...(vehicle.torqueNm
             ? [
                 {
@@ -126,11 +136,14 @@ async function Content({
             : []),
           {
             label: "0–100 km/h",
-            value: `${vehicle.zeroToHundred.toFixed(1)} s`,
+            value: figureText(accelerationFigure(vehicle)),
           },
           {
             label: "Top speed",
-            value: `${formatNumber(vehicle.topSpeedKmh)} km/h`,
+            value:
+              vehicle.topSpeedKmh == null
+                ? NOT_LISTED
+                : `${formatNumber(vehicle.topSpeedKmh)} km/h`,
           },
           { label: "Engine", value: vehicle.engine },
         ],

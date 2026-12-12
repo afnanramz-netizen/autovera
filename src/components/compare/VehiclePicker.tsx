@@ -4,16 +4,19 @@ import Image from "next/image";
 import { useState } from "react";
 import { Plus, Search, X } from "lucide-react";
 import { Overlay } from "@/components/ui/Overlay";
-import { vehicles } from "@/lib/data/vehicles";
 import { formatPrice, normalizeText } from "@/lib/format";
+import type { Vehicle } from "@/types";
 
 // Pop-up list for choosing a vehicle to add to the comparison.
 export function VehiclePicker({
+  vehicles,
   open,
   onClose,
   excludeIds,
   onPick,
 }: {
+  /** The catalogue to choose from. */
+  vehicles: Vehicle[];
   open: boolean;
   onClose: () => void;
   /** Vehicles already in the comparison are left out of the list. */

@@ -17,7 +17,7 @@ export type FuelType =
   "Petrol" | "Mild Hybrid" | "Hybrid" | "Plug-in Hybrid" | "Electric";
 export type TransmissionType = "Dual-Clutch" | "Automatic" | "Automated Manual";
 export type BodyType = "Coupe" | "Convertible" | "Sedan" | "SUV";
-export type Availability = "Available" | "Reserved" | "Arriving Soon";
+export type Availability = "Available" | "Reserved" | "Arriving Soon" | "Sold";
 
 export type VehicleImage = {
   src: string;
@@ -245,13 +245,18 @@ export type Vehicle = {
   engine: string;
   /** Short engine label for cards, e.g. "4.0L Flat-6". */
   engineShort: string;
-  powerHp: number;
+  /**
+   * The key figures are null when a listing added in the Admin Command Center
+   * leaves them empty. Every built-in listing has all of them. A page shows
+   * "—" for a missing figure; it never shows 0 in its place.
+   */
+  powerHp: number | null;
   torqueNm?: number;
   /** Seconds from 0 to 100 km/h. */
-  zeroToHundred: number;
-  topSpeedKmh: number;
+  zeroToHundred: number | null;
+  topSpeedKmh: number | null;
   /** Illustrative demo mileage in kilometres. */
-  mileageKm: number;
+  mileageKm: number | null;
   exteriorColor: string;
   tagline: string;
   description: string;

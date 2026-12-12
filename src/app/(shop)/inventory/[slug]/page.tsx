@@ -13,17 +13,20 @@ import { VehiclePageSkeleton } from "@/components/vehicles/detail/VehiclePageSke
 import { VehicleSpecs } from "@/components/vehicles/detail/VehicleSpecs";
 import { VehicleSummary } from "@/components/vehicles/detail/VehicleSummary";
 import { getCategory } from "@/lib/data/demo";
-import { getVehicleBySlug, vehicleName, vehicles } from "@/lib/data/vehicles";
+import { findVehicle, getVehicles } from "@/lib/catalogue";
+import { vehicleName } from "@/lib/data/vehicles";
 
 // Tells Next.js which vehicle pages exist so it can build them ahead of time.
-export function generateStaticParams() {
-  return vehicles.map((vehicle) => ({ slug: vehicle.slug }));
+// A listing added in the admin pages after the last build is drawn the first
+// time it is asked for.
+export async function generateStaticParams() {
+  return (await getVehicles()).map((vehicle) => ({ slug: vehicle.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/inventory/[slug]">): Promise<Metadata> {
-  const vehicle = getVehicleBySlug((await params).slug);
+  const vehicle = await findVehicle((await params).slug);
   if (!vehicle) return { title: "Vehicle not found" };
 
   return {
@@ -53,7 +56,7 @@ async function VehicleDetail({
 }: {
   params: PageProps<"/inventory/[slug]">["params"];
 }) {
-  const vehicle = getVehicleBySlug((await params).slug);
+  const vehicle = await findVehicle((await params).slug);
   if (!vehicle) notFound();
 
   const name = vehicleName(vehicle);
@@ -92,7 +95,7 @@ async function VehicleDetail({
                 {category.label}
               </Link>
             </li>
-            <li>{vehicle.exteriorColor}</li>
+            {vehicle.exteriorColor && <li>{vehicle.exteriorColor}</li>}
             <li>
               <AvailabilityBadge status={vehicle.availability} />
             </li>

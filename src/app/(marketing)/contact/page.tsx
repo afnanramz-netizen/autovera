@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   description: "Send an enquiry to AUTOVÉRA.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const choices = await vehicleChoices();
   return (
     <>
       <PageHeader
@@ -59,7 +60,7 @@ export default function ContactPage() {
               only the browser knows. */}
           <Suspense fallback={<FormSkeleton fields={3} />}>
             <SignInGate what="send an enquiry">
-              <EnquiryForm choices={vehicleChoices()} />
+              <EnquiryForm choices={choices} />
             </SignInGate>
           </Suspense>
         </div>

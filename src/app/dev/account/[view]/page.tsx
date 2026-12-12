@@ -58,7 +58,7 @@ import {
   sampleSettings,
 } from "@/lib/account/dev-sample";
 import { buildCatalogue } from "@/lib/configurator/options";
-import { getConfiguratorVehicles } from "@/lib/data/vehicles";
+import { getConfiguratorVehicles, vehicles } from "@/lib/data/vehicles";
 
 const isDevelopment = process.env.NODE_ENV === "development";
 
@@ -176,7 +176,7 @@ function View({ view, state }: { view: AccountPageKey; state: string }) {
       return (
         <>
           <WishlistHeader />
-          <AccountWishlist />
+          <AccountWishlist vehicles={vehicles} />
         </>
       );
     case "vehicles":
@@ -184,6 +184,7 @@ function View({ view, state }: { view: AccountPageKey; state: string }) {
         <>
           <VehiclesHeader />
           <AccountVehicles
+            vehicles={vehicles}
             activity={empty ? {} : problem ? null : sampleActivity}
           />
         </>

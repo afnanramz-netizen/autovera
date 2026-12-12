@@ -10,11 +10,8 @@ import {
   requireUser,
 } from "@/lib/actions/shared";
 import { buildCatalogue, cleanSelection } from "@/lib/configurator/options";
-import {
-  getConfiguratorModel,
-  getVehicleBySlug,
-  vehicles,
-} from "@/lib/data/vehicles";
+import { getVehicles } from "@/lib/catalogue";
+import { getConfiguratorModel, getVehicleBySlug } from "@/lib/data/vehicles";
 import {
   deleteConfigurationSchema,
   saveConfigurationSchema,
@@ -26,8 +23,8 @@ import type { ConfigSelection, SavedConfiguration } from "@/types";
   A signed-in visitor's wishlist and saved configurations.
 
   The browser names a vehicle the way the site's code does (its id or slug).
-  That name is checked against the site's own list here, then looked up in
-  the database. The owner of each row is never taken from the request: the
+  That name is checked against the catalogue the pages show here, then looked
+  up in the database. The owner of each row is never taken from the request: the
   database fills it in from the signed-in session.
 */
 
@@ -38,7 +35,7 @@ export async function setWishlistItem(input: unknown): Promise<ActionResult> {
   const parsed = wishlistItemSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const { vehicleId, saved } = parsed.data;
-  if (!vehicles.some((vehicle) => vehicle.id === vehicleId)) {
+  if (!(await getVehicles()).some((vehicle) => vehicle.id === vehicleId)) {
     return fail("invalid", "That vehicle is not in the collection.");
   }
 
@@ -46,7 +43,7 @@ export async function setWishlistItem(input: unknown): Promise<ActionResult> {
   if (session.failure) return session.failure;
   const { supabase, user } = session;
 
-  const found = await findVehicleId(supabase, { legacyId: vehicleId });
+  const found = await findVehicleId(supabase, { siteId: vehicleId });
   if (found.failure) return found.failure;
 
   const { error } = saved

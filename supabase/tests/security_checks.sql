@@ -126,6 +126,39 @@ as $$
   );
 $$;
 
+-- Runs one query as a given kind of visitor and returns its single value as
+-- text, or "ERR:" and the error's five-character code.
+create or replace function pg_temp.av_value(p_role text, p_uid uuid, p_sql text)
+returns text
+language plpgsql
+as $$
+declare
+  v text;
+begin
+  perform set_config(
+    'request.jwt.claims',
+    case
+      when p_uid is null then json_build_object('role', p_role)::text
+      else json_build_object('sub', p_uid::text, 'role', p_role, 'aud', 'authenticated')::text
+    end,
+    true
+  );
+  perform set_config('request.jwt.claim.sub', coalesce(p_uid::text, ''), true);
+  perform set_config('request.jwt.claim.role', p_role, true);
+  execute format('set local role %I', p_role);
+  begin
+    execute p_sql into v;
+  exception when others then
+    v := 'ERR:' || sqlstate;
+  end;
+  reset role;
+  perform set_config('request.jwt.claims', '', true);
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claim.role', '', true);
+  return v;
+end;
+$$;
+
 create or replace function pg_temp.autovera_security_checks()
 returns table (nr integer, area text, "check" text, passed boolean, expected text, got text)
 language plpgsql
@@ -143,6 +176,17 @@ declare
   n bigint;
   txt text;
   tomorrow text := to_char(current_date + 7, 'YYYY-MM-DD');
+  newcar uuid;
+  builtin uuid;
+  img1 uuid;
+  img2 uuid;
+  enq uuid;
+  bk uuid;
+  bk2 uuid;
+  total_before bigint;
+  total_after bigint;
+  v1 text;
+  v2 text;
 begin
   begin
     -- -----------------------------------------------------------------------
@@ -783,6 +827,432 @@ begin
       'authenticated', boss,
       format('insert into storage.objects (bucket_id, name) values (''vehicle-images'', ''check-%s.jpg'')', tag),
       'rows=1');
+
+    -- -----------------------------------------------------------------------
+    -- The Admin Command Center (migration 5)
+    -- -----------------------------------------------------------------------
+    select v.brand_id into brand from public.vehicles v where v.id = car1;
+
+    -- Foundations ------------------------------------------------------------
+    select count(*) into n
+    from pg_class c
+    join pg_namespace s on s.oid = c.relnamespace
+    where s.nspname = 'public'
+      and c.relrowsecurity
+      and c.relname in ('admin_activity', 'enquiry_notes', 'admin_preferences');
+    results := results || pg_temp.av_fact(
+      'Admin foundations', 'Row level security is on for the three administrator tables', n = 3, n || ' of 3');
+
+    select count(*) into n
+    from unnest(array['admin_activity', 'enquiry_notes', 'admin_preferences']) t
+    where has_table_privilege('anon', 'public.' || t, 'select')
+       or has_table_privilege('anon', 'public.' || t, 'insert')
+       or has_table_privilege('anon', 'public.' || t, 'update')
+       or has_table_privilege('anon', 'public.' || t, 'delete');
+    results := results || pg_temp.av_fact(
+      'Admin foundations', 'Signed-out visitors hold no rights on any administrator table', n = 0,
+      n || ' table(s) with a right');
+
+    results := results || pg_temp.av_fact(
+      'Admin foundations', 'Nobody holds a right to write, change or remove a line of the activity log',
+      not has_table_privilege('authenticated', 'public.admin_activity', 'insert')
+        and not has_table_privilege('authenticated', 'public.admin_activity', 'update')
+        and not has_table_privilege('authenticated', 'public.admin_activity', 'delete')
+        and has_table_privilege('authenticated', 'public.admin_activity', 'select'),
+      '');
+
+    results := results || pg_temp.av_fact(
+      'Admin foundations', 'A note can be added and read, never changed or removed; its author cannot be named by the writer',
+      not has_table_privilege('authenticated', 'public.enquiry_notes', 'update')
+        and not has_table_privilege('authenticated', 'public.enquiry_notes', 'delete')
+        and not has_column_privilege('authenticated', 'public.enquiry_notes', 'admin_id', 'insert')
+        and has_column_privilege('authenticated', 'public.enquiry_notes', 'note', 'insert'),
+      '');
+
+    results := results || pg_temp.av_fact(
+      'Admin foundations', 'A preference row cannot be filed under another account',
+      not has_column_privilege('authenticated', 'public.admin_preferences', 'user_id', 'insert')
+        and not has_column_privilege('authenticated', 'public.admin_preferences', 'user_id', 'update')
+        and not has_table_privilege('authenticated', 'public.admin_preferences', 'delete'),
+      '');
+
+    select count(*) into n
+    from unnest(array[
+      'public.admin_overview()', 'public.admin_trends(timestamptz, text)',
+      'public.admin_rankings(integer)',
+      'public.admin_customers(text, text, text, integer, integer, uuid)',
+      'public.admin_reorder_vehicle_images(uuid, uuid[])'
+    ]) f
+    where has_function_privilege('anon', f, 'execute');
+    results := results || pg_temp.av_fact(
+      'Admin foundations', 'A signed-out visitor cannot call any of the five report functions', n = 0,
+      n || ' callable');
+
+    select count(*) into n
+    from unnest(array[
+      'private.log_admin_action(text, text, text, uuid, jsonb, boolean)',
+      'private.protect_vehicle_columns()', 'private.log_vehicle_change()',
+      'private.log_enquiry_change()', 'private.log_booking_change()', 'private.log_role_change()'
+    ]) f
+    where has_function_privilege('anon', f, 'execute')
+       or has_function_privilege('authenticated', f, 'execute');
+    results := results || pg_temp.av_fact(
+      'Admin foundations', 'None of the new helper functions can be called through the web API', n = 0,
+      n || ' callable');
+
+    select count(*) into n
+    from pg_proc p
+    join pg_namespace s on s.oid = p.pronamespace
+    where s.nspname = 'public' and p.proname = 'admin_customers'
+      and pg_get_function_result(p.oid) ~* '(password|token|session|secret)';
+    results := results || pg_temp.av_fact(
+      'Admin foundations', 'The customer list returns no password, token or session column', n = 0,
+      n || ' such column(s)');
+
+    -- Vehicles: what an administrator may and may not do ---------------------------
+    results := results || pg_temp.av_expect('Admin vehicles', 'An administrator can add a listing',
+      'authenticated', boss,
+      format('insert into public.vehicles (brand_id, name, slug, model_year, price, fuel_type, transmission, body_type) values (%L, %L, %L, 2025, 150000, ''Petrol'', ''Automatic'', ''Coupe'')',
+        brand, 'Admin Check ' || tag, 'admin-check-' || tag),
+      'rows=1');
+    select v.id into newcar from public.vehicles v where v.slug = 'admin-check-' || tag;
+
+    results := results || pg_temp.av_expect('Admin vehicles', 'A customer cannot add a listing',
+      'authenticated', alice,
+      format('insert into public.vehicles (brand_id, name, slug, model_year, price, fuel_type, transmission, body_type) values (%L, ''Nope'', %L, 2025, 1, ''Petrol'', ''Automatic'', ''Coupe'')',
+        brand, 'nope-' || tag),
+      'denied');
+    results := results || pg_temp.av_expect('Admin vehicles', 'A new listing cannot claim a built-in id',
+      'authenticated', boss,
+      format('insert into public.vehicles (brand_id, name, slug, legacy_id, model_year, price, fuel_type, transmission, body_type) values (%L, ''Claim'', %L, %L, 2025, 1, ''Petrol'', ''Automatic'', ''Coupe'')',
+        brand, 'claim-' || tag, 'atv-' || tag),
+      'denied');
+    results := results || pg_temp.av_expect('Admin vehicles', 'A new listing cannot carry a 3D model record',
+      'authenticated', boss,
+      format('insert into public.vehicles (brand_id, name, slug, model_year, price, fuel_type, transmission, body_type, model_3d_url, model_3d) values (%L, ''Model'', %L, 2025, 1, ''Petrol'', ''Automatic'', ''Coupe'', ''/models/x.glb'', ''{}''::jsonb)',
+        brand, 'model-' || tag),
+      'denied');
+    results := results || pg_temp.av_expect('Admin vehicles', 'An administrator can change a listing''s price, description and featured mark',
+      'authenticated', boss,
+      format('update public.vehicles set price = 155000, description = ''Changed by the checks'', featured = true where id = %L', newcar),
+      'rows=1');
+    results := results || pg_temp.av_expect('Admin vehicles', 'A listing''s address cannot be changed',
+      'authenticated', boss,
+      format('update public.vehicles set slug = %L where id = %L', 'moved-' || tag, newcar), 'denied');
+    results := results || pg_temp.av_expect('Admin vehicles', 'A listing''s 3D model record cannot be changed',
+      'authenticated', boss,
+      format('update public.vehicles set model_3d = ''{"x": 1}''::jsonb where id = %L', newcar), 'denied');
+    results := results || pg_temp.av_expect('Admin vehicles', 'A made-up availability is refused',
+      'authenticated', boss,
+      format('update public.vehicles set availability_status = ''Gone'' where id = %L', newcar), 'error:23514');
+    results := results || pg_temp.av_expect('Admin vehicles', 'A customer cannot mark a listing as sold',
+      'authenticated', alice,
+      format('update public.vehicles set availability_status = ''Sold'' where id = %L', newcar), 'blocked');
+    results := results || pg_temp.av_expect('Admin vehicles', 'An administrator can mark a listing as sold',
+      'authenticated', boss,
+      format('update public.vehicles set availability_status = ''Sold'' where id = %L', newcar), 'rows=1');
+
+    insert into public.vehicles (brand_id, name, slug, legacy_id, model_year, price, fuel_type, transmission, body_type)
+    values (brand, 'Built-in Check ' || tag, 'builtin-check-' || tag, 'chk-' || tag, 2024, 1, 'Petrol', 'Automatic', 'Coupe')
+    returning id into builtin;
+    results := results || pg_temp.av_expect('Admin vehicles', 'A built-in listing cannot be deleted through the web API',
+      'authenticated', boss, format('delete from public.vehicles where id = %L', builtin), 'denied');
+    results := results || pg_temp.av_expect('Admin vehicles', 'A built-in listing''s 3D file address cannot be changed',
+      'authenticated', boss,
+      format('update public.vehicles set model_3d_url = ''/models/other.glb'' where id = %L', builtin), 'denied');
+    results := results || pg_temp.av_expect('Admin vehicles', 'A built-in listing''s price can be changed',
+      'authenticated', boss,
+      format('update public.vehicles set price = 2 where id = %L', builtin), 'rows=1');
+    results := results || pg_temp.av_expect('Admin vehicles', 'A customer cannot delete a listing',
+      'authenticated', alice, format('delete from public.vehicles where id = %L', newcar), 'blocked');
+
+    -- Pictures ----------------------------------------------------------------------------
+    results := results || pg_temp.av_expect('Admin pictures', 'An administrator can add a picture',
+      'authenticated', boss,
+      format('insert into public.vehicle_images (vehicle_id, image_url, alt_text, display_order) values (%L, ''https://example.invalid/a.jpg'', ''First'', 0), (%L, ''https://example.invalid/b.jpg'', ''Second'', 1)',
+        newcar, newcar),
+      'rows=2');
+    select i.id into img1 from public.vehicle_images i where i.vehicle_id = newcar and i.display_order = 0;
+    select i.id into img2 from public.vehicle_images i where i.vehicle_id = newcar and i.display_order = 1;
+    results := results || pg_temp.av_expect('Admin pictures', 'A picture whose address is not secure is refused',
+      'authenticated', boss,
+      format('insert into public.vehicle_images (vehicle_id, image_url, display_order) values (%L, ''http://example.invalid/c.jpg'', 2)', newcar),
+      'error:23514');
+    results := results || pg_temp.av_expect('Admin pictures', 'A script address is refused as a picture',
+      'authenticated', boss,
+      format('insert into public.vehicle_images (vehicle_id, image_url, display_order) values (%L, ''javascript:alert(1)'', 2)', newcar),
+      'error:23514');
+    results := results || pg_temp.av_expect('Admin pictures', 'A customer cannot add a picture',
+      'authenticated', alice,
+      format('insert into public.vehicle_images (vehicle_id, image_url, display_order) values (%L, ''https://example.invalid/d.jpg'', 2)', newcar),
+      'denied');
+    results := results || pg_temp.av_expect('Admin pictures', 'A signed-out visitor cannot re-order pictures',
+      'anon', null,
+      format('select public.admin_reorder_vehicle_images(%L, array[%L, %L]::uuid[])', newcar, img2, img1), 'denied');
+    results := results || pg_temp.av_expect('Admin pictures', 'A customer cannot re-order pictures',
+      'authenticated', alice,
+      format('select public.admin_reorder_vehicle_images(%L, array[%L, %L]::uuid[])', newcar, img2, img1), 'denied');
+    results := results || pg_temp.av_expect('Admin pictures', 'Re-ordering must name every picture, once each',
+      'authenticated', boss,
+      format('select public.admin_reorder_vehicle_images(%L, array[%L]::uuid[])', newcar, img1), 'error:22023');
+    results := results || pg_temp.av_expect('Admin pictures', 'An administrator can re-order pictures',
+      'authenticated', boss,
+      format('select public.admin_reorder_vehicle_images(%L, array[%L, %L]::uuid[])', newcar, img2, img1), 'rows=1');
+    select (select i.display_order from public.vehicle_images i where i.id = img2)
+         + 10 * (select i.display_order from public.vehicle_images i where i.id = img1) into n;
+    results := results || pg_temp.av_fact(
+      'Admin pictures', 'The pictures are in the new order (the second is now the cover)', n = 10, 'code ' || n);
+
+    -- The activity log --------------------------------------------------------------------
+    select count(*) into n from public.admin_activity a
+    where a.action = 'vehicle_created' and a.target_id = newcar and a.admin_id = boss;
+    results := results || pg_temp.av_fact(
+      'Admin activity log', 'Adding a listing was logged once, under the administrator''s id', n = 1, n || ' line(s)');
+    select a.details -> 'price' ->> 'to' into txt from public.admin_activity a
+    where a.action = 'vehicle_updated' and a.target_id = newcar order by a.created_at desc limit 1;
+    results := results || pg_temp.av_fact(
+      'Admin activity log', 'A change of price was logged with the new price', txt = '155000.00' or txt = '155000', coalesce(txt, '(none)'));
+    select count(*) into n from public.admin_activity a
+    where a.action = 'vehicle_sold' and a.target_id = newcar and a.admin_id = boss;
+    results := results || pg_temp.av_fact(
+      'Admin activity log', 'Marking a listing as sold was logged as a sale', n = 1, n || ' line(s)');
+    select count(*) into n from public.admin_activity a
+    where a.action = 'vehicle_images_changed' and a.target_id = newcar;
+    results := results || pg_temp.av_fact(
+      'Admin activity log', 'Two pictures added and one re-ordering were logged', n = 3, n || ' line(s)');
+    select count(*) into n from public.admin_activity a
+    where a.target_id = newcar and a.admin_id is distinct from boss;
+    results := results || pg_temp.av_fact(
+      'Admin activity log', 'Every line so far belongs to the administrator who acted; refused attempts left none', n = 0, n || ' stray line(s)');
+
+    select count(*) into total_before from public.admin_activity;
+    update public.vehicles set price = price + 1 where id = builtin;
+    select count(*) into total_after from public.admin_activity;
+    results := results || pg_temp.av_fact(
+      'Admin activity log', 'A change made in the SQL Editor (not through the web API) is not logged as an administrator''s action',
+      total_before = total_after, total_before || ' -> ' || total_after);
+
+    results := results || pg_temp.av_expect('Admin activity log', 'An administrator can delete a listing that is not built in',
+      'authenticated', boss, format('delete from public.vehicles where id = %L', newcar), 'rows=1');
+    select count(*) into n from public.admin_activity a
+    where a.action = 'vehicle_deleted' and a.target_id = newcar and a.admin_id = boss;
+    results := results || pg_temp.av_fact(
+      'Admin activity log', 'Deleting a listing was logged once', n = 1, n || ' line(s)');
+    select count(*) into n from public.admin_activity a
+    where a.action = 'vehicle_images_changed' and a.target_id = newcar;
+    results := results || pg_temp.av_fact(
+      'Admin activity log', 'Deleting a listing does not log each of its pictures as well', n = 3, n || ' line(s)');
+    select count(*) into n from public.vehicle_images i where i.vehicle_id = newcar;
+    results := results || pg_temp.av_fact(
+      'Admin activity log', 'The listing''s pictures went with it', n = 0, n || ' left');
+
+    results := results || pg_temp.av_expect('Admin activity log', 'An administrator can read the log',
+      'authenticated', boss, 'select * from public.admin_activity', 'rows>=5');
+    results := results || pg_temp.av_expect('Admin activity log', 'A customer sees none of it',
+      'authenticated', alice, 'select * from public.admin_activity', 'rows=0');
+    results := results || pg_temp.av_expect('Admin activity log', 'A signed-out visitor cannot read it',
+      'anon', null, 'select * from public.admin_activity', 'denied');
+    results := results || pg_temp.av_expect('Admin activity log', 'Even an administrator cannot write a line',
+      'authenticated', boss,
+      'insert into public.admin_activity (action, description) values (''vehicle_created'', ''Forged'')', 'denied');
+    results := results || pg_temp.av_expect('Admin activity log', 'Even an administrator cannot change a line',
+      'authenticated', boss, 'update public.admin_activity set description = ''Edited''', 'denied');
+    results := results || pg_temp.av_expect('Admin activity log', 'Even an administrator cannot remove a line',
+      'authenticated', boss, 'delete from public.admin_activity', 'denied');
+
+    -- Enquiries, notes and bookings, as bob sent them -------------------------------------------
+    perform pg_temp.av_try('authenticated', bob,
+      format('insert into public.enquiries (vehicle_id, name, email, message) values (%L, ''Bob Example'', ''bob-%s@example.invalid'', %L)',
+        car1, tag, 'About the car, for the administrator checks ' || tag));
+    select e.id into enq from public.enquiries e
+    where e.user_id = bob and e.message like '%administrator checks ' || tag;
+
+    results := results || pg_temp.av_expect('Admin enquiries', 'A customer cannot change the status of their own enquiry',
+      'authenticated', bob, format('update public.enquiries set status = ''closed'' where id = %L', enq), 'blocked');
+    results := results || pg_temp.av_expect('Admin enquiries', 'Another customer cannot change it either',
+      'authenticated', alice, format('update public.enquiries set status = ''closed'' where id = %L', enq), 'blocked');
+    results := results || pg_temp.av_expect('Admin enquiries', 'An administrator can set the status',
+      'authenticated', boss, format('update public.enquiries set status = ''in_progress'' where id = %L', enq), 'rows=1');
+    results := results || pg_temp.av_expect('Admin enquiries', 'An administrator can write a reply',
+      'authenticated', boss,
+      format('update public.enquiries set response = %L where id = %L', 'Thank you for asking. ' || tag, enq), 'rows=1');
+    select count(*) into n from public.admin_activity a
+    where a.target_id = enq and a.action in ('enquiry_status_changed', 'enquiry_replied');
+    results := results || pg_temp.av_fact(
+      'Admin enquiries', 'The status change and the reply were each logged once, and nothing else was', n = 2, n || ' line(s)');
+    select a.details ->> 'to' into txt from public.admin_activity a
+    where a.target_id = enq and a.action = 'enquiry_status_changed';
+    results := results || pg_temp.av_fact(
+      'Admin enquiries', 'The log says what the status became', txt = 'in_progress', coalesce(txt, '(none)'));
+    select count(*) into n from public.admin_activity a
+    where a.target_id = enq and (a.description like '%' || tag || '%' or a.details::text like '%Thank you%');
+    results := results || pg_temp.av_fact(
+      'Admin enquiries', 'The log holds neither the customer''s message nor the reply', n = 0, n || ' line(s) with text');
+
+    results := results || pg_temp.av_expect('Admin enquiries', 'An administrator can add an internal note',
+      'authenticated', boss,
+      format('insert into public.enquiry_notes (enquiry_id, note) values (%L, %L)', enq, 'Rang the customer. ' || tag), 'rows=1');
+    results := results || pg_temp.av_expect('Admin enquiries', 'A customer cannot add a note',
+      'authenticated', bob, format('insert into public.enquiry_notes (enquiry_id, note) values (%L, ''Mine'')', enq), 'denied');
+    results := results || pg_temp.av_expect('Admin enquiries', 'A note cannot be written in another administrator''s name',
+      'authenticated', boss,
+      format('insert into public.enquiry_notes (enquiry_id, admin_id, note) values (%L, %L, ''Forged'')', enq, alice), 'denied');
+    results := results || pg_temp.av_expect('Admin enquiries', 'The customer who sent the enquiry cannot read the notes on it',
+      'authenticated', bob, 'select * from public.enquiry_notes', 'rows=0');
+    results := results || pg_temp.av_expect('Admin enquiries', 'A signed-out visitor cannot read notes',
+      'anon', null, 'select * from public.enquiry_notes', 'denied');
+    results := results || pg_temp.av_expect('Admin enquiries', 'An administrator can read the notes',
+      'authenticated', boss, 'select * from public.enquiry_notes', 'rows>=1');
+    results := results || pg_temp.av_expect('Admin enquiries', 'A note cannot be edited',
+      'authenticated', boss, 'update public.enquiry_notes set note = ''Edited''', 'denied');
+    results := results || pg_temp.av_expect('Admin enquiries', 'A note cannot be removed',
+      'authenticated', boss, 'delete from public.enquiry_notes', 'denied');
+    select count(*) into n from public.enquiry_notes x where x.enquiry_id = enq and x.admin_id = boss;
+    results := results || pg_temp.av_fact(
+      'Admin enquiries', 'The note carries the id of the administrator who wrote it', n = 1, n || ' note(s)');
+    select count(*) into n from public.admin_activity a
+    where a.target_id = enq and a.action = 'enquiry_note_added' and a.description not like '%' || tag || '%';
+    results := results || pg_temp.av_fact(
+      'Admin enquiries', 'Adding a note was logged, without the note''s words', n = 1, n || ' line(s)');
+
+    perform pg_temp.av_try('authenticated', bob,
+      format('insert into public.test_drive_bookings (vehicle_id, preferred_date, preferred_time, contact_name, contact_phone) values (%L, %L, ''10:00'', ''Bob Example'', ''+44 20 0000 0000'')',
+        car1, to_char(current_date + 20, 'YYYY-MM-DD')));
+    perform pg_temp.av_try('authenticated', bob,
+      format('insert into public.test_drive_bookings (vehicle_id, preferred_date, preferred_time, contact_name, contact_phone) values (%L, %L, ''11:00'', ''Bob Example'', ''+44 20 0000 0000'')',
+        car1, to_char(current_date + 21, 'YYYY-MM-DD')));
+    select b.id into bk from public.test_drive_bookings b
+    where b.user_id = bob and b.preferred_date = current_date + 20;
+    select b.id into bk2 from public.test_drive_bookings b
+    where b.user_id = bob and b.preferred_date = current_date + 21;
+    results := results || pg_temp.av_expect('Admin bookings', 'An administrator can confirm a request',
+      'authenticated', boss, format('update public.test_drive_bookings set status = ''confirmed'' where id = %L', bk), 'rows=1');
+    results := results || pg_temp.av_expect('Admin bookings', 'A customer can still withdraw their own pending request',
+      'authenticated', bob, format('update public.test_drive_bookings set status = ''cancelled'' where id = %L', bk2), 'rows=1');
+    select count(*) into n from public.admin_activity a
+    where a.target_id = bk and a.action = 'booking_status_changed' and a.details ->> 'to' = 'confirmed' and a.admin_id = boss;
+    results := results || pg_temp.av_fact(
+      'Admin bookings', 'The confirmation was logged once, under the administrator''s id', n = 1, n || ' line(s)');
+    select count(*) into n from public.admin_activity a where a.target_id = bk2;
+    results := results || pg_temp.av_fact(
+      'Admin bookings', 'A customer''s own withdrawal is not logged as an administrator''s action', n = 0, n || ' line(s)');
+
+    -- Roles are only ever changed in the SQL Editor, and that is written down ----------------------
+    update public.profiles set role = 'admin' where id = sneak;
+    update public.profiles set role = 'customer' where id = sneak;
+    select count(*) into n from public.admin_activity a
+    where a.action = 'role_changed' and a.target_id = sneak and a.admin_id is null;
+    results := results || pg_temp.av_fact(
+      'Admin activity log', 'A change of role made in the SQL Editor is logged, with no administrator named', n = 2, n || ' line(s)');
+    select count(*) into n from public.admin_activity a
+    where a.action = 'role_changed' and a.target_id = boss and a.details ->> 'to' = 'admin';
+    results := results || pg_temp.av_fact(
+      'Admin activity log', 'The promotion of the checks'' own administrator was logged too', n = 1, n || ' line(s)');
+    select count(*) into n from public.admin_activity a
+    where a.description ~* '(example|@)';
+    results := results || pg_temp.av_fact(
+      'Admin activity log', 'No line of the log holds a customer''s name or email address', n = 0, n || ' line(s)');
+
+    -- Dashboard preferences -----------------------------------------------------------------------------
+    results := results || pg_temp.av_expect('Admin preferences', 'An administrator can save their own preferences',
+      'authenticated', boss,
+      'insert into public.admin_preferences (page_size, analytics_range, vehicle_view) values (20, ''90d'', ''table'')', 'rows=1');
+    results := results || pg_temp.av_expect('Admin preferences', 'There is only one row each',
+      'authenticated', boss,
+      'insert into public.admin_preferences (page_size) values (10)', 'error:23505');
+    results := results || pg_temp.av_expect('Admin preferences', 'An administrator can change them',
+      'authenticated', boss, 'update public.admin_preferences set page_size = 50, vehicle_view = ''grid''', 'rows=1');
+    results := results || pg_temp.av_expect('Admin preferences', 'A made-up value is refused',
+      'authenticated', boss, 'update public.admin_preferences set page_size = 7', 'error:23514');
+    results := results || pg_temp.av_expect('Admin preferences', 'A customer cannot save preferences',
+      'authenticated', alice, 'insert into public.admin_preferences (page_size) values (10)', 'denied');
+    results := results || pg_temp.av_expect('Admin preferences', 'A customer sees nobody''s preferences',
+      'authenticated', alice, 'select * from public.admin_preferences', 'rows=0');
+    results := results || pg_temp.av_expect('Admin preferences', 'A preference row cannot be written for someone else',
+      'authenticated', boss,
+      format('insert into public.admin_preferences (user_id, page_size) values (%L, 10)', alice), 'denied');
+    select count(*) into n from public.admin_activity a where a.action = 'settings_updated' and a.admin_id = boss;
+    results := results || pg_temp.av_fact(
+      'Admin preferences', 'Saving and changing them was logged', n = 2, n || ' line(s)');
+
+    -- The report functions -------------------------------------------------------------------------------
+    select pg_temp.av_value('authenticated', alice, 'select public.admin_overview()::text') into v1;
+    select pg_temp.av_value('anon', null, 'select public.admin_overview()::text') into v2;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'The overview refuses a customer and a signed-out visitor', v1 = 'ERR:42501' and v2 = 'ERR:42501', v1 || ' / ' || v2);
+    select pg_temp.av_value('authenticated', boss, 'select (public.admin_overview() -> ''vehicles'' ->> ''total'')') into v1;
+    select count(*)::text into v2 from public.vehicles;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'The overview counts every vehicle', v1 = v2, v1 || ' vs ' || v2);
+    select pg_temp.av_value('authenticated', boss,
+      'select (select sum(x::int) from jsonb_each_text(public.admin_overview() -> ''enquiries'') e(k, x) where k <> ''total'')::text') into v1;
+    select count(*)::text into v2 from public.enquiries;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'The enquiry statuses add up to the number of enquiries', v1 = v2, v1 || ' vs ' || v2);
+    select pg_temp.av_value('authenticated', boss, 'select (public.admin_overview() ->> ''customers'')') into v1;
+    select count(*)::text into v2 from public.profiles where role = 'customer';
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'The overview counts customers, not administrators', v1 = v2, v1 || ' vs ' || v2);
+
+    select pg_temp.av_value('authenticated', boss,
+      'select coalesce(sum((x ->> ''n'')::int), 0)::text from jsonb_array_elements(public.admin_trends(null, ''week'') -> ''bookings'') x') into v1;
+    select count(*)::text into v2 from public.test_drive_bookings;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'Booking trends add up to every request ever made', v1 = v2, v1 || ' vs ' || v2);
+    select pg_temp.av_value('authenticated', boss,
+      'select coalesce(sum((x ->> ''n'')::int), 0)::text from jsonb_array_elements(public.admin_trends(now() + interval ''1 day'', ''day'') -> ''enquiries'') x') into v1;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'A date range with nothing in it gives nothing', v1 = '0', v1);
+    select pg_temp.av_value('authenticated', boss, 'select public.admin_trends(null, ''decade'')::text') into v1;
+    select pg_temp.av_value('authenticated', alice, 'select public.admin_trends(null, ''week'')::text') into v2;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'Trends refuse a made-up bucket and refuse a customer', v1 = 'ERR:22023' and v2 = 'ERR:42501', v1 || ' / ' || v2);
+
+    select pg_temp.av_value('authenticated', boss,
+      'select sum((x ->> ''vehicles'')::int)::text from jsonb_array_elements(public.admin_rankings(5) -> ''brands'') x') into v1;
+    select count(*)::text into v2 from public.vehicles;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'The brands'' vehicles add up to every vehicle', v1 = v2, v1 || ' vs ' || v2);
+    select pg_temp.av_value('authenticated', boss,
+      'select jsonb_array_length(public.admin_rankings(1000) -> ''saved'')::text') into v1;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'A ranking never returns more than twenty names', v1::int <= 20, v1);
+    select pg_temp.av_value('authenticated', alice, 'select public.admin_rankings(5)::text') into v1;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'Rankings refuse a customer', v1 = 'ERR:42501', v1);
+
+    select pg_temp.av_value('authenticated', boss, 'select total_count::text from public.admin_customers(null, null, ''newest'', 1, 0) limit 1') into v1;
+    select count(*)::text into v2 from public.profiles;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'The customer list knows how many accounts there are', v1 = v2, v1 || ' vs ' || v2);
+    select pg_temp.av_value('authenticated', boss, format('select count(*)::text from public.admin_customers(%L, null, ''name'', 100, 0)', tag)) into v1;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'Searching finds the four accounts of the checks', v1 = '4', v1);
+    select pg_temp.av_value('authenticated', boss, 'select count(*)::text from public.admin_customers(''%'', null, ''name'', 100, 0)') into v1;
+    select pg_temp.av_value('authenticated', boss, 'select count(*)::text from public.admin_customers(''_'', null, ''name'', 100, 0)') into v2;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'Search symbols are taken literally: "%" and "_" do not match everything', v1 = '0' and v2 = '0', v1 || ' / ' || v2);
+    select pg_temp.av_value('authenticated', boss, 'select count(*)::text from public.admin_customers(null, ''admin'', ''newest'', 100, 0)') into v1;
+    select count(*)::text into v2 from public.profiles where role = 'admin';
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'The customer list can be narrowed to administrators', v1 = v2, v1 || ' vs ' || v2);
+    select pg_temp.av_value('authenticated', alice, 'select count(*)::text from public.admin_customers(null, null, ''newest'', 100, 0)') into v1;
+    select pg_temp.av_value('anon', null, 'select count(*)::text from public.admin_customers(null, null, ''newest'', 100, 0)') into v2;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'The customer list refuses a customer and a signed-out visitor', v1 = 'ERR:42501' and v2 = 'ERR:42501', v1 || ' / ' || v2);
+    select pg_temp.av_value('authenticated', boss, 'select count(*)::text from public.admin_customers(null, null, ''random'', 100, 0)') into v1;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'The customer list refuses a made-up sort order', v1 = 'ERR:22023', v1);
+    select pg_temp.av_value('authenticated', boss,
+      format('select (enquiry_count::text || '','' || email_confirmed::text) from public.admin_customers(null, null, ''newest'', 1, 0, %L)', alice)) into v1;
+    select count(*)::text || ',false' into v2 from public.enquiries e where e.user_id = alice;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'A customer''s row carries their enquiry count and says their email is not confirmed yet', v1 = v2, v1 || ' vs ' || v2);
+    update auth.users set email_confirmed_at = now() where id = alice;
+    select pg_temp.av_value('authenticated', boss,
+      format('select email_confirmed::text from public.admin_customers(null, null, ''newest'', 1, 0, %L)', alice)) into v1;
+    results := results || pg_temp.av_fact(
+      'Admin reports', 'Once confirmed, the list says so', v1 = 'true', v1);
 
     -- -----------------------------------------------------------------------
     -- What happens when an administrator deletes an account

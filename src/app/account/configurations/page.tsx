@@ -11,14 +11,15 @@ import {
 } from "@/components/account/dashboard/ui";
 import { requireAccount } from "@/lib/account/dashboard";
 import { buildCatalogue } from "@/lib/configurator/options";
+import { getVehicles } from "@/lib/catalogue";
 import { getConfiguratorVehicles } from "@/lib/data/vehicles";
 
 export const metadata: Metadata = { title: "Configurations" };
 
 /** What the list needs to describe a configuration and link to it. */
-function configurableCars(): ConfigurableCars {
+async function configurableCars(): Promise<ConfigurableCars> {
   return Object.fromEntries(
-    getConfiguratorVehicles().flatMap((vehicle) =>
+    getConfiguratorVehicles(await getVehicles()).flatMap((vehicle) =>
       vehicle.model3d
         ? [
             [
@@ -40,7 +41,7 @@ async function Configurations() {
   if (account.state !== "ready") {
     return <AccountProblemNotice problem={account.state} />;
   }
-  return <AccountConfigurations cars={configurableCars()} />;
+  return <AccountConfigurations cars={await configurableCars()} />;
 }
 
 export default function AccountConfigurationsPage() {

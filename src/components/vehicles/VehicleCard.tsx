@@ -8,6 +8,11 @@ import { getExplorerModel, vehicleName } from "@/lib/data/vehicles";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Vehicle } from "@/types";
+import {
+  accelerationFigure,
+  figureText,
+  powerFigure,
+} from "@/lib/vehicles/figures";
 
 // One vehicle as a card. Used on the homepage, inventory and wishlist.
 export function VehicleCard({
@@ -88,17 +93,23 @@ export function VehicleCard({
         </h3>
 
         <dl className="text-muted mt-4 mb-6 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-          <div>
-            <dt className="sr-only">Engine</dt>
-            <dd>{vehicle.engineShort}</dd>
-          </div>
+          {vehicle.engineShort && (
+            <div>
+              <dt className="sr-only">Engine</dt>
+              <dd>{vehicle.engineShort}</dd>
+            </div>
+          )}
           <div>
             <dt className="sr-only">Power</dt>
-            <dd>{vehicle.powerHp} hp</dd>
+            <dd>{figureText(powerFigure(vehicle))}</dd>
           </div>
           <div>
             <dt className="sr-only">0 to 100 km/h</dt>
-            <dd>0–100 in {vehicle.zeroToHundred.toFixed(1)} s</dd>
+            <dd>
+              {vehicle.zeroToHundred == null
+                ? "0–100: —"
+                : `0–100 in ${figureText(accelerationFigure(vehicle))}`}
+            </dd>
           </div>
         </dl>
 

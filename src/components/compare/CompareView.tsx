@@ -9,11 +9,18 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { useHydrated } from "@/hooks/useHydrated";
 import { getCategory } from "@/lib/data/demo";
-import { vehicleName, vehicles } from "@/lib/data/vehicles";
-import { formatMileage, formatPrice } from "@/lib/format";
+import { vehicleName } from "@/lib/data/vehicles";
+import { formatPrice } from "@/lib/format";
 import { MAX_COMPARE, useCompare } from "@/stores/compare";
 import { cn } from "@/lib/utils";
 import type { Vehicle } from "@/types";
+import {
+  accelerationFigure,
+  figureText,
+  mileageFigure,
+  powerFigure,
+  topSpeedFigure,
+} from "@/lib/vehicles/figures";
 
 /*
   One line of the comparison.
@@ -42,11 +49,11 @@ const rows: Row[] = [
     best: "highest",
   },
   { label: "Category", text: (v) => getCategory(v.category).label },
-  { label: "Engine", text: (v) => v.engineShort },
+  { label: "Engine", text: (v) => v.engineShort || "—" },
   {
     label: "Power",
-    text: (v) => `${v.powerHp} hp`,
-    number: (v) => v.powerHp,
+    text: (v) => figureText(powerFigure(v)),
+    number: (v) => v.powerHp ?? undefined,
     best: "highest",
   },
   {
@@ -57,24 +64,24 @@ const rows: Row[] = [
   },
   {
     label: "0–100 km/h",
-    text: (v) => `${v.zeroToHundred.toFixed(1)} s`,
-    number: (v) => v.zeroToHundred,
+    text: (v) => figureText(accelerationFigure(v)),
+    number: (v) => v.zeroToHundred ?? undefined,
     best: "lowest",
   },
   {
     label: "Top speed",
-    text: (v) => `${v.topSpeedKmh} km/h`,
-    number: (v) => v.topSpeedKmh,
+    text: (v) => figureText(topSpeedFigure(v)),
+    number: (v) => v.topSpeedKmh ?? undefined,
     best: "highest",
   },
   { label: "Fuel type", text: (v) => v.fuelType },
-  { label: "Transmission", text: (v) => v.transmissionDetail },
-  { label: "Drivetrain", text: (v) => v.drivetrain },
+  { label: "Transmission", text: (v) => v.transmissionDetail || "—" },
+  { label: "Drivetrain", text: (v) => v.drivetrain || "—" },
   { label: "Body type", text: (v) => v.bodyType },
   {
     label: "Mileage",
-    text: (v) => formatMileage(v.mileageKm),
-    number: (v) => v.mileageKm,
+    text: (v) => figureText(mileageFigure(v)),
+    number: (v) => v.mileageKm ?? undefined,
     best: "lowest",
   },
 ];
@@ -84,7 +91,7 @@ const rows: Row[] = [
 const rowGrid =
   "grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-x-3 md:grid-cols-[10rem_repeat(3,minmax(0,1fr))] md:gap-x-6 lg:grid-cols-[12rem_repeat(3,minmax(0,1fr))]";
 
-export function CompareView() {
+export function CompareView({ vehicles }: { vehicles: Vehicle[] }) {
   const hydrated = useHydrated(useCompare);
   const ids = useCompare((state) => state.ids);
   const add = useCompare((state) => state.add);
@@ -102,6 +109,7 @@ export function CompareView() {
 
   const picker = (
     <VehiclePicker
+      vehicles={vehicles}
       open={pickerOpen}
       onClose={() => setPickerOpen(false)}
       excludeIds={ids}

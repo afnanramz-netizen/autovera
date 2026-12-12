@@ -7,6 +7,11 @@ import { vehicleName } from "@/lib/data/vehicles";
 import { formatNumber, formatPrice } from "@/lib/format";
 import type { Vehicle, VehicleModel3d } from "@/types";
 import { ExplorerCarLinks } from "./ExplorerCarLinks";
+import {
+  accelerationFigure,
+  powerFigure,
+  topSpeedFigure,
+} from "@/lib/vehicles/figures";
 
 /*
   Everything under the 3D view: what the model shows and what it leaves out,
@@ -47,9 +52,9 @@ export function ExplorerDetails({
   ];
 
   const stats = [
-    { label: "Power", value: String(vehicle.powerHp), unit: "hp" },
-    { label: "0–100 km/h", value: vehicle.zeroToHundred.toFixed(1), unit: "s" },
-    { label: "Top speed", value: String(vehicle.topSpeedKmh), unit: "km/h" },
+    { label: "Power", ...powerFigure(vehicle) },
+    { label: "0–100 km/h", ...accelerationFigure(vehicle) },
+    { label: "Top speed", ...topSpeedFigure(vehicle) },
   ];
 
   return (
@@ -136,7 +141,9 @@ export function ExplorerDetails({
               {listingName}
             </h2>
             <p className="text-muted mt-1 text-xs">
-              {vehicle.year} · {vehicle.exteriorColor}
+              {[vehicle.year, vehicle.exteriorColor]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
 
             <dl className="border-ivory/10 mt-6 grid grid-cols-3 gap-4 border-t pt-6">
@@ -186,13 +193,15 @@ export function ExplorerDetails({
                   {crossLink.label}
                 </Button>
               )}
-              <Button
-                href={`/test-drive?vehicle=${vehicle.slug}`}
-                variant="outline"
-                className="h-12"
-              >
-                Book a Test Drive
-              </Button>
+              {vehicle.availability !== "Sold" && (
+                <Button
+                  href={`/test-drive?vehicle=${vehicle.slug}`}
+                  variant="outline"
+                  className="h-12"
+                >
+                  Book a Test Drive
+                </Button>
+              )}
             </div>
           </div>
         </aside>

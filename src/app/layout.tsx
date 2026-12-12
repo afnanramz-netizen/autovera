@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -7,7 +8,7 @@ import { AccountSync } from "@/components/providers/AccountSync";
 import { ClientEffects } from "@/components/providers/ClientEffects";
 import { NoticeBar } from "@/components/ui/NoticeBar";
 import { Preloader } from "@/components/ui/Preloader";
-import { CompareTray } from "@/components/vehicles/CompareTray";
+import { CompareTrayLoader } from "@/components/vehicles/CompareTrayLoader";
 import { siteConfig } from "@/lib/constants";
 import "./globals.css";
 
@@ -57,7 +58,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
         </OutsideStudio>
         <OutsideStudio>
-          <CompareTray />
+          <Suspense fallback={null}>
+            <CompareTrayLoader />
+          </Suspense>
         </OutsideStudio>
         <NoticeBar />
       </body>

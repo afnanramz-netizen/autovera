@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { clearAccountCopies } from "@/lib/account/sync";
 import { signOut, signOutEverywhere } from "@/lib/actions/auth";
@@ -18,11 +18,17 @@ export function SignOutButton({
   variant = "outline",
   everywhere = false,
   className,
+  children,
 }: {
   variant?: "outline" | "ghost";
   /** Sign out on every device. */
   everywhere?: boolean;
   className?: string;
+  /**
+   * Draws the trigger itself (the administrator's sidebar uses an icon).
+   * What happens when it is pressed stays exactly the same.
+   */
+  children?: (control: { leaving: boolean; leave: () => void }) => ReactNode;
 }) {
   const [leaving, setLeaving] = useState(false);
 
@@ -55,6 +61,8 @@ export function SignOutButton({
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
   }
+
+  if (children) return <>{children({ leaving, leave })}</>;
 
   return (
     <Button
