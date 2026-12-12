@@ -205,6 +205,25 @@ section("robots.txt and sitemap.xml");
     hidden.join(", "),
   );
   check("sitemap has no duplicate address", new Set(urls).size === urls.length);
+  check(
+    "sitemap lists About, Privacy and Terms",
+    ["/about", "/privacy", "/terms"].every((u) => urls.includes(u)),
+  );
+}
+
+section("About, Privacy and Terms are written, not placeholders");
+for (const path of ["/about", "/privacy", "/terms"]) {
+  const { status, text } = await get(path);
+  const words = text
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  check(
+    `${path} has real content (not the "coming soon" page)`,
+    status === 200 && !text.includes("In the atelier") && words > 400,
+    `${words} words`,
+  );
 }
 
 /* ---------- structured data ---------- */

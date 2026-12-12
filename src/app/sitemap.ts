@@ -6,9 +6,7 @@ import { absoluteUrl } from "@/lib/site";
 /*
   Every public page a search engine should know about.
 
-  Left out on purpose: About, Privacy and Terms while they are "coming soon"
-  pages (add them to the list below once they are written), the account and
-  admin pages, the sign-in forms, the
+  Left out on purpose: the account and admin pages, the sign-in forms, the
   wishlist and the comparison (they are personal or empty until used), and the
   3D pages of cars that have no tested 3D model yet.
 
@@ -22,6 +20,9 @@ const PAGES = [
   { path: "/showroom", priority: 0.7 },
   { path: "/test-drive", priority: 0.6 },
   { path: "/contact", priority: 0.5 },
+  { path: "/about", priority: 0.4 },
+  { path: "/privacy", priority: 0.2 },
+  { path: "/terms", priority: 0.2 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

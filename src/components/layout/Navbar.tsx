@@ -77,7 +77,7 @@ export function Navbar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "tracking-luxe text-[0.7rem] font-medium whitespace-nowrap uppercase transition-colors duration-300",
+                  "tracking-luxe inline-flex min-h-6 items-center text-[0.7rem] font-medium whitespace-nowrap uppercase transition-colors duration-300",
                   active ? "text-gold" : "text-silver hover:text-ivory",
                 )}
               >
@@ -120,7 +120,7 @@ export function Navbar() {
               target="_blank"
               rel="noopener"
               title="Open the Admin Command Center in a new tab"
-              className="tracking-luxe text-gold hover:text-gold-soft hidden items-center gap-2 text-[0.7rem] font-medium uppercase transition-colors sm:flex"
+              className="tracking-luxe text-gold hover:text-gold-soft hidden min-h-6 items-center gap-2 text-[0.7rem] font-medium uppercase transition-colors sm:flex"
             >
               <ShieldCheck className="size-4" strokeWidth={1.4} />
               Admin
@@ -131,7 +131,7 @@ export function Navbar() {
             href={accountHref}
             aria-current={inAccount ? "page" : undefined}
             className={cn(
-              "tracking-luxe hidden items-center gap-2.5 text-[0.7rem] font-medium uppercase transition-colors sm:flex",
+              "tracking-luxe hidden min-h-6 items-center gap-2.5 text-[0.7rem] font-medium uppercase transition-colors sm:flex",
               inAccount ? "text-gold" : "text-silver hover:text-gold",
             )}
           >
