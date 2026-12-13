@@ -10,6 +10,7 @@ export const mainNav = [
   { label: "Explore Cars", href: "/inventory" },
   { label: "Configurator", href: "/configurator" },
   { label: "Showroom", href: "/showroom" },
+  { label: "Car Finder", href: "/finder" },
   { label: "Compare", href: "/compare" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
