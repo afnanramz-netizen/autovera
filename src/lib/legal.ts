@@ -8,7 +8,7 @@
   description and nobody qualified has checked it. While it is false, the two
   pages say so. Set it to true only once a lawyer has read them.
 */
-export const legalUpdated = "12 December 2026";
+export const legalUpdated = "13 December 2026";
 export const legalReviewed = false;
 
 /*

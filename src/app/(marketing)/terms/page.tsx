@@ -36,7 +36,7 @@ const sections: LegalSection[] = [
             "No vehicle on the site is for sale, and nothing can be bought here.",
             "Every price is illustrative. A price is not an offer of sale.",
             "Specifications, years, availability and statuses such as “Reserved” or “Sold” are demonstration content and may be wrong or made up.",
-            "The showroom address, telephone number and email on the site are placeholders. There is no showroom.",
+            "There is no real showroom or dealership. The address, telephone number and email on the site are the contact details of Afnan Ramz, who made this project, so that anyone can get in touch about it.",
             "An enquiry or a test-drive request is stored with your account, and that is all. No dealer reads it and nobody is obliged to reply.",
           ]}
         />

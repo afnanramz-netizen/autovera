@@ -52,7 +52,9 @@ export default async function ContactPage() {
             ))}
           </dl>
           <p className="text-muted/80 mt-6 text-xs leading-relaxed">
-            These contact details are placeholders, not a real showroom.
+            AUTOVÉRA is an imagined showroom, so there is nothing to visit.
+            These are the contact details of Afnan Ramz, who made this portfolio
+            project.
           </p>
         </aside>
 

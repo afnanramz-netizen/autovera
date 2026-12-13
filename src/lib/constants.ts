@@ -39,11 +39,13 @@ export const footerNav = [
   },
 ] as const;
 
-// Placeholder details. Replace with real ones before launch.
+// The site owner's own contact details (shown in the footer and on /contact).
+// The Contact page and the Terms say these belong to the project's maker and
+// that there is no real showroom. Change those sentences if these change.
 export const contactInfo = [
-  { label: "Showroom", value: "Address to be announced" },
-  { label: "Email", value: "concierge@autovera.example" },
-  { label: "Telephone", value: "+00 000 000 0000" },
+  { label: "Showroom", value: "Sanigawan Road" },
+  { label: "Email", value: "afnanramz3579@gmail.com" },
+  { label: "Telephone", value: "7355312008" },
 ] as const;
 
 export const socialLinks = [
