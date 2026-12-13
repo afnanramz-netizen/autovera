@@ -60,12 +60,12 @@ export function Navbar() {
           : "border-transparent bg-transparent",
       )}
     >
-      {/* From 2xl the row is wider than the page: seven links and the
+      {/* From 2xl the row is wider than the page: eight links and the
           "Book a Viewing" button do not fit in the page's own width. */}
-      <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-6 md:px-10 2xl:max-w-[90rem]">
+      <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-6 md:px-10 2xl:max-w-[100rem]">
         <Logo />
 
-        <nav aria-label="Main" className="hidden items-center gap-8 xl:flex">
+        <nav aria-label="Main" className="hidden items-center gap-5 xl:flex">
           {mainNav.map((item) => {
             const active =
               item.href === "/"
@@ -123,7 +123,9 @@ export function Navbar() {
               className="tracking-luxe text-gold hover:text-gold-soft hidden min-h-6 items-center gap-2 text-[0.7rem] font-medium uppercase transition-colors sm:flex"
             >
               <ShieldCheck className="size-4" strokeWidth={1.4} />
-              Admin
+              {/* The word is kept for screen readers; it is drawn only on
+                  very wide screens, where the row has room for it. */}
+              <span className="max-[1799px]:sr-only">Admin</span>
               <span className="sr-only">(opens in a new tab)</span>
             </Link>
           )}
